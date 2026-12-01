@@ -1,0 +1,102 @@
+[
+ {
+  "id": "project-start",
+  "date": "2026-11-30",
+  "kind": "milestone",
+  "title": "The hunt begins",
+  "summary": "The project starts with one goal: find a third Wieferich prime, or a pattern that says where to look.",
+  "details": "Only 1093 and 3511 are known. The first day went into theory: can the two known primes be explained by a formula, a pattern in their digits, or a shortcut that avoids testing primes one by one?"
+ },
+ {
+  "id": "theory-routes-closed",
+  "date": "2026-11-30",
+  "kind": "null result",
+  "title": "Nine shortcut ideas tested and ruled out",
+  "summary": "Every attempted shortcut failed for a stated reason. No pattern predicts a Wieferich prime better than chance.",
+  "details": "Ideas tried included a derivative analogue for integers, lattice methods, formulas from sums of two squares, a faster batch algorithm, and predicting hits from features of the prime. A test on 7,539 known generalised Wieferich pairs found that no feature beats the simple rule that a prime p is a hit with probability about 1/p.\n\nA null result is still a result: it says the only way forward is a faster search."
+ },
+ {
+  "id": "frontier-scanner-live",
+  "date": "2026-11-30",
+  "kind": "milestone",
+  "title": "Search opens beyond 2^64",
+  "summary": "A scanner starts testing every prime above 2^64, where earlier searches stopped."
+ },
+ {
+  "id": "kwss-total-11",
+  "date": "2026-12-01",
+  "kind": "discovery",
+  "title": "First new primes: 11 open cases of a Wall-Sun-Sun generalisation solved",
+  "summary": "For 11 values of k where no k-Wall-Sun-Sun prime was known, the search found one. Each was verified independently.",
+  "details": "A k-Wall-Sun-Sun prime is the analogue of a Wieferich prime for a family of Fibonacci-like sequences. A public table lists the smallest known example for each k, with gaps where none is known. These are 11 of those gaps. The numbers are withheld until they are reported."
+ },
+ {
+  "id": "frontier-speed-10x",
+  "date": "2026-12-01",
+  "kind": "speed-up",
+  "title": "Main scanner now about 10 times faster than the first version",
+  "summary": "Seven rounds of rewriting took the Wieferich scanner to roughly 10 times its original speed, with identical output at every step.",
+  "details": "The gains came from a better sieve, a different way of representing numbers modulo p squared, hand-written machine code for the inner loop, and halving the exponent. Each new version had to reproduce the previous version's output byte for byte before it replaced it."
+ },
+ {
+  "id": "kwss-total-21",
+  "date": "2026-12-01",
+  "kind": "discovery",
+  "title": "k-Wall-Sun-Sun search finished to 10^12: 21 cases solved",
+  "summary": "The run over all primes below one trillion is complete. 21 previously open values of k now have a known prime; 34 remain open.",
+  "details": "For the 34 values still open, any k-Wall-Sun-Sun prime must be larger than one trillion."
+ },
+ {
+  "id": "kwss-certified-19",
+  "date": "2026-12-01",
+  "kind": "verification",
+  "title": "19 of the 21 new primes certified as the smallest for their k",
+  "summary": "A second, independently written program re-scanned the full range below each prime and found nothing smaller.",
+  "details": "The remaining two re-scans are still running."
+ },
+ {
+  "id": "gw-total-5",
+  "date": "2026-12-01",
+  "kind": "discovery",
+  "title": "Five new generalised Wieferich primes beyond the published tables",
+  "summary": "A search over about nine thousand bases at once, past the limit of the published tables, found five new primes.",
+  "details": "A generalised Wieferich prime to base a is a prime p with p squared dividing a^(p-1) - 1. Published tables cover a range of bases up to a fixed limit on p. This search continues past that limit. The pairs are withheld until they are reported."
+ },
+ {
+  "id": "swarm-first-machine",
+  "date": "2026-12-01",
+  "kind": "milestone",
+  "title": "A second computer joins the search",
+  "summary": "The search can now be shared between computers. The first outside machine passed its self-test and began returning verified work."
+ },
+ {
+  "id": "nm-1p16e-12",
+  "date": "2026-12-01",
+  "kind": "near miss",
+  "title": "Closest near miss so far: 1.2 parts in a trillion",
+  "summary": "One prime above 2^64 came within about 1.2e-12 of being a Wieferich prime, relative to its size.",
+  "details": "With hundreds of billions of primes tested, a near miss this close is about what chance predicts. It is not a hit, but it shows the test is sensitive at this scale."
+ },
+ {
+  "id": "gw-total-7",
+  "date": "2026-12-01",
+  "kind": "discovery",
+  "title": "Two more generalised Wieferich primes: seven in total",
+  "summary": "The all-bases search found two more new primes, both verified independently."
+ },
+ {
+  "id": "avx512-kernel-verified",
+  "date": "2026-12-01",
+  "kind": "speed-up",
+  "title": "AVX-512 scanner verified on real hardware: 1.9 times faster per core",
+  "summary": "A version of the scanner that tests eight candidates at once passed every check on a third computer and ran 1.9 times faster than the standard version on the same core.",
+  "details": "This version had only ever been tested under emulation. On its first real run it reproduced the reference output exactly on every test range."
+ },
+ {
+  "id": "frontier-2e13",
+  "date": "2026-12-01",
+  "kind": "coverage",
+  "title": "Every prime up to 2^64 + 2 × 10^13 tested",
+  "summary": "The main search has now covered every prime from 2^64 to 2^64 + 2 × 10^13 with no Wieferich prime."
+ }
+]
