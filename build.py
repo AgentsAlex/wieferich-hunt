@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Static site builder. Standard library only.
 
-Reads discoveries.json and status.json, writes the site into _site/.
+Reads discoveries.json, status.json and about.md, writes the site into _site/.
 Run:  python3 build.py
 """
 import html
@@ -18,37 +18,122 @@ REPO_URL = os.environ.get("SITE_REPO_URL", "https://github.com/AgentsAlex/wiefer
 TITLE = "The Wieferich Hunt"
 
 CSS = """
-:root{--bg:#fbfaf7;--fg:#1d1c1a;--muted:#6b6862;--line:#e3e0d8;--card:#fff;--accent:#8a3b12;--tag:#f1ede3}
-@media (prefers-color-scheme:dark){:root{--bg:#161513;--fg:#ece9e2;--muted:#a09c93;--line:#33302b;--card:#1f1d1a;--accent:#e9a36f;--tag:#2a2723}}
+:root{--bg:#f6f1e7;--bg2:#efe8da;--fg:#211d18;--muted:#6f685d;--line:#dcd3c2;--card:#fffdf8;--accent:#b4501a;
+--gold:#b8860b;--dot:#211d18;--glow:rgba(180,80,26,.35)}
+@media (prefers-color-scheme:dark){:root{--bg:#0e1016;--bg2:#141722;--fg:#ece7dc;--muted:#9a958a;--line:#262a38;
+--card:#151824;--accent:#f0a35e;--gold:#f3c969;--dot:#cfd6ee;--glow:rgba(240,163,94,.45)}}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--fg);font:17px/1.6 Georgia,'Iowan Old Style','Times New Roman',serif}
-.wrap{max-width:46rem;margin:0 auto;padding:0 1.1rem}
-header{border-bottom:1px solid var(--line);padding:1rem 0}
-header .wrap{display:flex;flex-wrap:wrap;gap:.4rem 1.4rem;align-items:baseline;justify-content:space-between}
-.brand{font-weight:700;font-size:1.15rem;color:var(--fg);text-decoration:none}
-nav a{margin-right:1.1rem;color:var(--muted);text-decoration:none;font:15px/1.4 system-ui,sans-serif}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--fg);font:17px/1.65 Georgia,'Iowan Old Style','Palatino Linotype',serif}
+.wrap{max-width:50rem;margin:0 auto;padding:0 1.2rem}
+header{padding:1rem 0;position:sticky;top:0;background:color-mix(in srgb,var(--bg) 88%,transparent);
+backdrop-filter:blur(8px);border-bottom:1px solid var(--line);z-index:5}
+header .wrap{display:flex;flex-wrap:wrap;gap:.3rem 1.4rem;align-items:baseline;justify-content:space-between}
+.brand{font-weight:700;font-size:1.1rem;color:var(--fg);text-decoration:none;letter-spacing:.01em}
+.brand i{color:var(--accent);font-style:normal}
+nav a{margin-left:1.1rem;color:var(--muted);text-decoration:none;font:15px/1.4 system-ui,sans-serif}
+nav a:first-child{margin-left:0}
 nav a:hover,nav a.on{color:var(--accent)}
-main{padding:2rem 0 3rem}
-h1{font-size:2rem;line-height:1.2;margin:.2rem 0 1rem}
-h2{font-size:1.3rem;margin:2.2rem 0 .6rem}
+main{padding:1.5rem 0 3.5rem}
+h1{font-size:clamp(2rem,6vw,3.1rem);line-height:1.12;margin:.2rem 0 1rem;font-weight:700;letter-spacing:-.01em}
+h2{font-size:1.35rem;margin:2.6rem 0 .7rem}
+h2::before{content:"";display:inline-block;width:.55rem;height:.55rem;border-radius:50%;background:var(--accent);
+margin-right:.6rem;vertical-align:middle}
 a{color:var(--accent)}
-.lead{font-size:1.15rem}
+.lead{font-size:1.14rem}
 .muted,.meta{color:var(--muted);font:14px/1.5 system-ui,sans-serif}
-.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(13rem,1fr));gap:.8rem;margin:1rem 0}
-.stat{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:.8rem 1rem}
-.stat b{display:block;font-size:1.45rem;line-height:1.25;font-variant-numeric:tabular-nums}
+.sans{font-family:system-ui,sans-serif}
+
+/* hero */
+.hero{display:grid;grid-template-columns:1fr;gap:1rem;align-items:center;margin-top:.5rem}
+@media (min-width:46rem){.hero{grid-template-columns:1.05fr .95fr;gap:2rem}}
+.eyebrow{font:600 12.5px/1 system-ui,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:var(--accent)}
+.spiral{width:100%;max-width:26rem;margin:0 auto;display:block}
+.spiral .p{fill:var(--dot);opacity:.42}
+.spiral .w{fill:var(--gold)}
+.spiral .ring{fill:none;stroke:var(--gold);stroke-width:.35;transform-box:fill-box;transform-origin:center;
+animation:ping 3.2s ease-out infinite}
+.spiral .ring.b{animation-delay:1.6s}
+.spiral text{font:600 2.6px system-ui,sans-serif;fill:var(--gold)}
+.spiral .q{fill:var(--accent);animation:blink 2.4s ease-in-out infinite}
+.spiral .qt{fill:var(--accent);font-size:3.4px}
+.spiral .trail{stroke:var(--accent);stroke-width:.25;stroke-dasharray:.8 1.1;opacity:.7;fill:none;
+animation:dash 12s linear infinite}
+@keyframes ping{0%{transform:scale(.6);opacity:.9}100%{transform:scale(3.4);opacity:0}}
+@keyframes blink{0%,100%{opacity:.25}50%{opacity:1}}
+@keyframes dash{to{stroke-dashoffset:-19}}
+.cap{font:13px/1.45 system-ui,sans-serif;color:var(--muted);text-align:center;margin:.4rem auto 0;max-width:24rem}
+
+/* live counter */
+.live{margin:1.4rem 0 .4rem;padding:1.1rem 1.2rem;border:1px solid var(--line);border-radius:14px;
+background:linear-gradient(135deg,var(--card),var(--bg2))}
+.live .n{font:700 clamp(1.7rem,6.2vw,2.9rem)/1.1 ui-monospace,'SF Mono',Menlo,Consolas,monospace;
+font-variant-numeric:tabular-nums;letter-spacing:-.02em;word-break:break-all}
+.live .l{font:14px/1.4 system-ui,sans-serif;color:var(--muted);margin-top:.35rem}
+.dotlive{display:inline-block;width:.55rem;height:.55rem;border-radius:50%;background:#3fb46b;margin-right:.45rem;
+box-shadow:0 0 0 0 rgba(63,180,107,.6);animation:beat 2s infinite}
+@keyframes beat{70%{box-shadow:0 0 0 .5rem rgba(63,180,107,0)}100%{box-shadow:0 0 0 0 rgba(63,180,107,0)}}
+
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(14rem,1fr));gap:.8rem;margin:1rem 0}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:.85rem 1rem;position:relative;overflow:hidden}
+.stat::after{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--accent);opacity:.55}
+.stat b{display:block;font-size:1.4rem;line-height:1.25;font-variant-numeric:tabular-nums}
 .stat span{color:var(--muted);font:14px/1.4 system-ui,sans-serif}
-.entry{border-top:1px solid var(--line);padding:1.1rem 0}
-.entry h3{margin:.15rem 0 .3rem;font-size:1.15rem}
+.stat.big b{color:var(--accent)}
+
+/* closeness gauge */
+.gauge{margin:1rem 0 .3rem}
+.gauge svg{width:100%;height:auto;display:block}
+.gauge .ax{stroke:var(--line);stroke-width:1}
+.gauge .tk{stroke:var(--muted);stroke-width:1;opacity:.6}
+.gauge text{font:11px system-ui,sans-serif;fill:var(--muted)}
+.gauge .us{fill:var(--accent)}
+.gauge .ust{fill:var(--accent);font-weight:600}
+.gauge .hit{fill:var(--gold)}
+.gauge .hitt{fill:var(--gold);font-weight:600}
+.gauge .bar{stroke:var(--accent);stroke-width:4;stroke-linecap:round;opacity:.85}
+
+/* timeline */
+.tl{position:relative;margin:1rem 0 0;padding-left:1.5rem}
+.tl::before{content:"";position:absolute;left:.3rem;top:.5rem;bottom:.5rem;width:1px;background:var(--line)}
+.entry{position:relative;padding:.75rem 0 1rem}
+.entry::before{content:"";position:absolute;left:-1.5rem;top:1.25rem;width:.65rem;height:.65rem;border-radius:50%;
+background:var(--bg);border:2px solid var(--muted)}
+.entry.k-discovery::before{background:var(--gold);border-color:var(--gold);box-shadow:0 0 .6rem var(--glow)}
+.entry.k-near-miss::before{border-color:var(--accent)}
+.entry.k-speed-up::before{border-color:#3fb46b}
+.entry.k-verification::before{border-color:#5b8def}
+.entry h3{margin:.1rem 0 .25rem;font-size:1.16rem;line-height:1.3}
 .entry h3 a{color:var(--fg);text-decoration:none}
 .entry h3 a:hover{color:var(--accent)}
-.entry p{margin:.3rem 0}
-.tag{display:inline-block;background:var(--tag);border-radius:999px;padding:.05rem .6rem;margin-left:.5rem;font:12px/1.6 system-ui,sans-serif;color:var(--muted)}
-.year{font:600 14px/1 system-ui,sans-serif;color:var(--muted);letter-spacing:.06em;margin:2rem 0 .4rem}
+.entry p{margin:.25rem 0}
+.tag{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:0 .6rem;margin-left:.5rem;
+font:12px/1.7 system-ui,sans-serif;color:var(--muted)}
+.month{font:600 12.5px/1 system-ui,sans-serif;color:var(--muted);letter-spacing:.14em;margin:2rem 0 .2rem -1.5rem}
 .pager{display:flex;justify-content:space-between;gap:1rem;margin-top:2.5rem;font:15px/1.4 system-ui,sans-serif}
-.note{background:var(--tag);border-radius:8px;padding:.7rem 1rem;font:15px/1.5 system-ui,sans-serif}
+.note{border-left:3px solid var(--gold);background:var(--bg2);border-radius:0 8px 8px 0;padding:.7rem 1rem;
+font:15px/1.5 system-ui,sans-serif}
+.eq{font:italic 1.25rem/1.5 Georgia,serif;text-align:center;margin:1.2rem 0;color:var(--fg)}
+.eq sup{font-size:.7em}
 footer{border-top:1px solid var(--line);padding:1.2rem 0 2.5rem}
 code{font-size:.9em}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+"""
+
+JS = """
+(function(){
+  var el=document.getElementById('live-n'); if(!el) return;
+  var S=null;
+  function fmt(n){return Math.floor(n).toString().replace(/\\B(?=(\\d{3})+(?!\\d))/g,',');}
+  function tick(){ if(!S||!S._primes) return;
+    var dt=Math.min(Math.max(Date.now()/1000-S._epoch,0),3*3600);
+    el.textContent=fmt(S._primes+(S._rate||0)*dt); }
+  function load(){ fetch('status.json?t='+Date.now()).then(function(r){return r.json();}).then(function(s){
+      S=s; var c=document.querySelectorAll('.stat b');
+      (s.stats||[]).forEach(function(x,i){ if(c[i]) c[i].textContent=x.value; });
+      var u=document.getElementById('upd'); if(u) u.textContent=s.updated; tick(); }).catch(function(){}); }
+  load(); setInterval(load,60000); setInterval(tick,90);
+})();
 """
 
 
@@ -87,25 +172,94 @@ def commit_for(entry_id):
         return None
 
 
-def page(path, title, body, active=""):
-    depth = path.count("/")
-    up = "../" * depth
+def spiral_svg(n=61):
+    """Ulam spiral of 1..n*n: primes as dots, the two known Wieferich primes highlighted."""
+    N = n * n
+    sieve = bytearray([1]) * (N + 1)
+    sieve[0] = sieve[1] = 0
+    for i in range(2, int(N ** 0.5) + 1):
+        if sieve[i]:
+            sieve[i * i::i] = bytearray(len(sieve[i * i::i]))
+    x = y = 0
+    dx, dy = 1, 0
+    seg, done, turns = 1, 0, 0
+    pos = {}
+    dots = []
+    for k in range(1, N + 1):
+        if sieve[k]:
+            pos[k] = (x, y)
+            if k not in (1093, 3511):
+                dots.append('<circle cx="%d" cy="%d" r=".33"/>' % (x, -y))
+        x += dx
+        y += dy
+        done += 1
+        if done == seg:
+            done = 0
+            dx, dy = -dy, dx
+            turns += 1
+            if turns % 2 == 0:
+                seg += 1
+    h = n // 2
+    parts = ['<svg class="spiral" viewBox="%d %d %d %d" role="img" aria-label="A spiral of the numbers 1 to %d with '
+             'primes marked as dots. The two known Wieferich primes, 1093 and 3511, are highlighted.">'
+             % (-h - 3, -h - 3, n + 13, n + 6, N), '<g class="p">', "".join(dots), "</g>"]
+    for k, cls, ax in ((1093, "", 1), (3511, " b", -1)):
+        px, py = pos[k]
+        py = -py
+        parts.append('<circle class="ring%s" cx="%d" cy="%d" r="1"/><circle class="w" cx="%d" cy="%d" r=".85"/>'
+                     % (cls, px, py, px, py))
+        parts.append('<text x="%.1f" y="%.1f" text-anchor="%s">%d</text>'
+                     % (px + 1.8 * ax, py - 1.4, "start" if ax > 0 else "end", k))
+    # the open question, out beyond the edge of the picture
+    parts.append('<path class="trail" d="M %d %d C %d %d, %d %d, %d %d"/>' % (h, -6, h + 3, -9, h + 5, -13, h + 6.5, -16))
+    parts.append('<circle class="q" cx="%.1f" cy="%d" r="1.1"/><text class="qt" x="%.1f" y="%d" text-anchor="middle">?</text>'
+                 % (h + 6.5, -18, h + 6.5, -21))
+    parts.append("</svg>")
+    return "".join(parts)
+
+
+def gauge_svg(x):
+    """Log scale from 1 down to 1/p: where the closest near miss sits."""
+    import math
+    lo, hi = 0.0, 19.3          # -log10: 1 ... about 1/p for p near 2^64
+    v = -math.log10(x) if x else 0
+    W, L, R = 420, 16, 404
+    px = lambda t: L + (R - L) * t / hi
+    out = ['<svg viewBox="0 0 %d 78" role="img" aria-label="Scale of closeness. Our closest near miss is at %.1e. '
+           'A true hit is exactly zero, below the smallest non-zero value of about 5e-20.">' % (W, x),
+           '<line class="ax" x1="%d" y1="40" x2="%d" y2="40"/>' % (L, R),
+           '<line class="bar" x1="%d" y1="40" x2="%.1f" y2="40"/>' % (L, px(v))]
+    for t in range(0, 20, 6):
+        out.append('<line class="tk" x1="%.1f" y1="35" x2="%.1f" y2="45"/><text x="%.1f" y="62" text-anchor="middle">%s</text>'
+                   % (px(t), px(t), px(t), "1" if t == 0 else "10⁻" + "".join("⁰¹²³⁴⁵⁶⁷⁸⁹"[int(c)] for c in str(t))))
+    out.append('<circle class="us" cx="%.1f" cy="40" r="6"/><text class="ust" x="%.1f" y="22" text-anchor="middle">closest so far</text>'
+               % (px(v), px(v)))
+    out.append('<circle class="hit" cx="%d" cy="40" r="5"/><text class="hitt" x="%d" y="22" text-anchor="end">a hit: exactly 0</text>'
+               % (R, R))
+    out.append("</svg>")
+    return "".join(out)
+
+
+def page(path, title, body, active="", script=""):
+    up = "../" * path.count("/")
     nav = [("", "Home", "home"), ("discoveries/", "Discoveries", "disc"), ("about/", "How it works", "about")]
     links = "".join('<a href="%s"%s>%s</a>' % ((up + href) or "./", ' class="on"' if key == active else "", name)
                     for href, name, key in nav)
+    now = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M")
     doc = """<!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="A search for the third Wieferich prime, and a log of everything found along the way.">
 <title>%s</title>
 <link rel="stylesheet" href="%sstyle.css">
 <link rel="alternate" type="application/atom+xml" title="Discoveries" href="%sfeed.xml">
 </head><body>
-<header><div class="wrap"><a class="brand" href="%s">%s</a><nav>%s</nav></div></header>
+<header><div class="wrap"><a class="brand" href="%s">The Wieferich <i>Hunt</i></a><nav>%s</nav></div></header>
 <main><div class="wrap">%s</div></main>
 <footer><div class="wrap muted">Built automatically from <a href="%s">the repository</a>. Last build: %s UTC.</div></footer>
-</body></html>
-""" % (esc(title if title == TITLE else title + " · " + TITLE), up, up, up or "./", TITLE, links, body, REPO_URL,
-       datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M"))
+%s</body></html>
+""" % (esc(title if title == TITLE else title + " · " + TITLE), up, up, up or "./", links, body, REPO_URL, now,
+       "<script>%s</script>" % script if script else "")
     full = os.path.join(OUT, path)
     os.makedirs(os.path.dirname(full), exist_ok=True)
     with open(full, "w", encoding="utf-8") as f:
@@ -121,11 +275,15 @@ def entry_link(e):
     return "%s/blob/main/discoveries.json" % REPO_URL, "log file"
 
 
+def kind_class(e):
+    return "k-" + re.sub(r"[^a-z]+", "-", e.get("kind", "result").lower())
+
+
 def entry_card(e, up):
-    return ('<div class="entry"><div class="meta">%s<span class="tag">%s</span></div>'
+    return ('<div class="entry %s"><div class="meta">%s<span class="tag">%s</span></div>'
             '<h3><a href="%sdiscoveries/%s/">%s</a></h3><p>%s</p></div>'
-            % (esc(nice_date(e["date"])), esc(e.get("kind", "result")), up, esc(e["id"]), esc(e["title"]),
-               md_inline(e["summary"])))
+            % (kind_class(e), esc(nice_date(e["date"])), esc(e.get("kind", "result")), up, esc(e["id"]),
+               esc(e["title"]), md_inline(e["summary"])))
 
 
 def main():
@@ -145,41 +303,63 @@ def main():
             raise SystemExit("duplicate id %r" % e["id"])
         ids.add(e["id"])
         e["_n"] = i
-    # newest first; within a day, later in the file = newer
-    entries.sort(key=lambda e: (e["date"], e["_n"]), reverse=True)
+    entries.sort(key=lambda e: (e["date"], e["_n"]), reverse=True)   # newest first; later in the file = newer
 
     shutil.rmtree(OUT, ignore_errors=True)
     os.makedirs(OUT)
-    with open(os.path.join(OUT, "style.css"), "w") as f:
+    with open(os.path.join(OUT, "style.css"), "w", encoding="utf-8") as f:
         f.write(CSS)
     open(os.path.join(OUT, ".nojekyll"), "w").close()
+    shutil.copy(os.path.join(ROOT, "status.json"), os.path.join(OUT, "status.json"))
 
     # ---- home
-    stats = "".join('<div class="stat"><b>%s</b><span>%s</span></div>' % (esc(s["value"]), esc(s["label"]))
-                    for s in status.get("stats", []))
-    home = """<h1>%s</h1>
-<div class="lead">%s</div>
+    stats = "".join('<div class="stat%s"><b>%s</b><span>%s</span></div>' % (" big" if i == 0 else "", esc(s["value"]), esc(s["label"]))
+                    for i, s in enumerate(status.get("stats", [])))
+    primes = status.get("_primes")
+    live = ""
+    if primes:
+        live = ('<div class="live"><div class="n" id="live-n">{:,}</div><div class="l"><span class="dotlive"></span>'
+                'primes above 2<sup>64</sup> tested so far. The count between updates is an estimate from the '
+                'current rate.</div></div>').format(primes)
+    nm = status.get("_best_nm")
+    gauge = ""
+    if nm:
+        gauge = ('<h2>How close is the closest?</h2><p>Each prime gets a score between 0 and 1. A Wieferich prime scores '
+                 'exactly 0. With this many primes tested, chance alone should produce a score about this small, so a '
+                 'near miss is a sign the search is working, not a sign that a hit is near.</p>'
+                 '<div class="gauge">%s</div>' % gauge_svg(nm))
+    home = """<div class="hero"><div>
+<div class="eyebrow">Two known since 1922</div>
+<h1>%s</h1>
+<div class="lead">%s</div></div>
+<div>%s<p class="cap">The first 3,721 numbers wound into a spiral, primes as dots. Only two of them, 1093 and 3511,
+are Wieferich primes. The third, if it exists, lies far beyond this picture.</p></div></div>
+<p class="eq">p is a Wieferich prime when&nbsp; p<sup>2</sup> divides 2<sup>p−1</sup> − 1</p>
+%s
 <h2>Where things stand</h2>
-<p class="meta">Status as of %s.</p>
+<p class="meta">Status as of <span id="upd">%s</span>. This page refreshes its numbers by itself.</p>
 <div class="stats">%s</div>
 %s
-<h2>Latest entries</h2>
 %s
+<h2>Latest entries</h2>
+<div class="tl">%s</div>
 <p><a href="discoveries/">All %d entries →</a></p>
-""" % (esc(status.get("headline", TITLE)), paragraphs(status.get("intro", "")), esc(status.get("updated", "")), stats,
-       ('<p class="note">%s</p>' % md_inline(status["note"])) if status.get("note") else "",
+""" % (esc(status.get("headline", TITLE)), paragraphs(status.get("intro", "")), spiral_svg(), live,
+       esc(status.get("updated", "")), stats,
+       ('<p class="note">%s</p>' % md_inline(status["note"])) if status.get("note") else "", gauge,
        "".join(entry_card(e, "") for e in entries[:5]), len(entries))
-    page("index.html", TITLE, home, "home")
+    page("index.html", TITLE, home, "home", JS)
 
     # ---- discoveries index
     body, last = ["<h1>Discoveries</h1><p class=\"muted\">Every result, however small, newest first. %d entries. "
-                  "<a href=\"../feed.xml\">Feed</a></p>" % len(entries)], None
+                  "<a href=\"../feed.xml\">Feed</a></p><div class=\"tl\">" % len(entries)], None
     for e in entries:
         month = datetime.strptime(e["date"], "%Y-%m-%d").strftime("%B %Y").upper()
         if month != last:
-            body.append('<div class="year">%s</div>' % month)
+            body.append('<div class="month">%s</div>' % month)
             last = month
         body.append(entry_card(e, "../"))
+    body.append("</div>")
     page("discoveries/index.html", "Discoveries", "".join(body), "disc")
 
     # ---- one page per entry

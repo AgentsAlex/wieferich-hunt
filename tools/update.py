@@ -104,8 +104,7 @@ status = {
              "of closely related kinds.",
     "stats": [
         {"value": "No" if frontier_hits == 0 else "YES", "label": "third Wieferich prime found yet"},
-        {"value": "{:,} billion".format(round(frontier_primes / 1e9)), "label": "primes above 2^64 tested, in order"},
-        {"value": "2^64 + " + sci(frontier_d), "label": "every prime tested up to here"},
+                {"value": "2^64 + " + sci(frontier_d), "label": "every prime tested up to here"},
         {"value": sci(nm) if nm else "-", "label": "closest near miss (0 would be a hit)"},
         {"value": str(kw_solved), "label": "open k-Wall-Sun-Sun cases solved (%d certified smallest)" % len(cert)},
         {"value": str(gw), "label": "new generalised Wieferich primes"},
@@ -156,6 +155,18 @@ if nm and prev and nm < prev * 0.999:
         "A prime above 2^64 came within %s of being a Wieferich prime, relative to its size. The previous best was %s."
         % (sci(nm), sci(prev)))
 status["_best_nm"] = nm
+# live counter: total primes, and the rate over the last hour of finished chunks (primes per second)
+import time
+recent = 0
+for fn in glob.glob(os.path.join(P, "frontier/out/chunk_*.txt")):
+    if time.time() - os.path.getmtime(fn) < 3600:
+        with open(fn) as f:
+            for ln in f:
+                if ln.startswith("DONE"):
+                    recent += int(ln.split()[6])
+status["_primes"] = frontier_primes
+status["_rate"] = round(recent / 3600.0, 1)
+status["_epoch"] = int(time.time())
 
 with open(os.path.join(HERE, "status.json"), "w", encoding="utf-8") as f:
     json.dump(status, f, indent=1, ensure_ascii=False)
