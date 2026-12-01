@@ -98,5 +98,12 @@
   "kind": "coverage",
   "title": "Every prime up to 2^64 + 2 × 10^13 tested",
   "summary": "The main search has now covered every prime from 2^64 to 2^64 + 2 × 10^13 with no Wieferich prime."
+ },
+ {
+  "id": "nm-5p03e-13",
+  "date": "2026-12-01",
+  "kind": "near miss",
+  "title": "New closest near miss: 5.0 × 10^-13",
+  "summary": "A prime above 2^64 came within 5.0 × 10^-13 of being a Wieferich prime, relative to its size. The previous best was 1.2 × 10^-12."
  }
 ]
