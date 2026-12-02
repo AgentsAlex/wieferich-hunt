@@ -1,5 +1,5 @@
 {
- "updated": "2 December 2026, 00:54 (Pacific time)",
+ "updated": "2 December 2026, 00:57 (Pacific time)",
  "headline": "Looking for the third Wieferich prime",
  "intro": "Only two Wieferich primes are known: **1093** and **3511**, both found over a century ago. Every prime up to about 2^64 has been checked by earlier searches without finding another.\n\nThis project searches beyond that point, and logs everything it finds along the way, including near misses and new primes of closely related kinds.",
  "stats": [
@@ -28,9 +28,9 @@
  "_best_nm": 3.864559128342667e-14,
  "_best_q": 356451,
  "_primes": 36184965835213,
- "_inflight": 164397670459,
+ "_inflight": 263331692805,
  "_rate": 525365503.0,
- "_epoch": 1796201672,
+ "_epoch": 1796201861,
  "_pieces": 373744,
  "_next": [
   1796202392
@@ -972,21 +972,133 @@
    "id": "kwss-open",
    "name": "k-Wall-Sun-Sun primes, 55 open k up to 1024",
    "family": "Lucas",
-   "state": "finished",
+   "state": "running",
    "blurb": "Looks for the first prime of each of the 55 values of k up to 1024 for which no such prime was known.",
    "tests": "whether p^2 divides the Lucas number U_(p-(D/p))(k, -1), D = k^2 + 4",
    "range": "primes below 10^12, then above",
-   "covered": "complete to 10^12 for all 55 k (21 solved, 19 certified smallest); 34 still open above 10^12, continuation planned",
-   "primes": 37607616071,
-   "pace": 0.0,
-   "pace_text": "finished",
+   "covered": "complete to 10^12 for all 55 k (21 solved); above that, every prime to 1.5 × 10^12 for the 34 open k",
+   "primes": 55562913982,
+   "pace": 9975165.5,
+   "pace_text": "9.98 million primes per second",
    "eta_text": "continuation above 10^12 planned",
-   "found": 21,
-   "found_text": "21 of 55 solved, 19 certified smallest",
-   "best": null,
-   "top": [],
-   "recent": [],
+   "found": 22,
+   "found_text": "21 of 55 solved, 19 certified smallest (1 from Argus)",
+   "best": {
+    "x": 5.545810266460822e-12,
+    "q": 3
+   },
+   "top": [
+    {
+     "x": 5.545810266460822e-12,
+     "q": 3,
+     "t": 1796201831
+    },
+    {
+     "x": 6.01828179708326e-12,
+     "q": 4,
+     "t": 1796201831
+    },
+    {
+     "x": 8.890075616398306e-12,
+     "q": 5,
+     "t": 1796201831
+    },
+    {
+     "x": 9.640378420132176e-12,
+     "q": 7,
+     "t": 1796201831
+    },
+    {
+     "x": 1.0744883398517028e-11,
+     "q": 8,
+     "t": 1796201831
+    },
+    {
+     "x": 1.1837730281782279e-11,
+     "q": 6,
+     "t": 1796201831
+    },
+    {
+     "x": 1.4345991615628273e-11,
+     "q": -9,
+     "t": 1796201831
+    },
+    {
+     "x": 1.734415199418481e-11,
+     "q": 12,
+     "t": 1796201831
+    },
+    {
+     "x": 2.0793214225075183e-11,
+     "q": 15,
+     "t": 1796201831
+    },
+    {
+     "x": 2.1051875793279434e-11,
+     "q": -15,
+     "t": 1796201831
+    }
+   ],
+   "recent": [
+    {
+     "t": 1796201831,
+     "x": 3.525679025778608e-11,
+     "q": -19
+    },
+    {
+     "t": 1796201831,
+     "x": 3.3576882657108206e-11,
+     "q": 23
+    },
+    {
+     "t": 1796201831,
+     "x": 3.3562414995294366e-11,
+     "q": 24
+    },
+    {
+     "t": 1796201831,
+     "x": 3.34743963934979e-11,
+     "q": 21
+    },
+    {
+     "t": 1796201831,
+     "x": 3.1149826420865224e-11,
+     "q": -20
+    },
+    {
+     "t": 1796201831,
+     "x": 3.110705211181195e-11,
+     "q": 17
+    },
+    {
+     "t": 1796201831,
+     "x": 3.011013286061065e-11,
+     "q": -17
+    },
+    {
+     "t": 1796201831,
+     "x": 2.8174195996764512e-11,
+     "q": -18
+    },
+    {
+     "t": 1796201831,
+     "x": 2.6600474046902313e-11,
+     "q": -17
+    },
+    {
+     "t": 1796201831,
+     "x": 2.494124894872864e-11,
+     "q": 18
+    }
+   ],
    "batches": [
+    {
+     "t": 1796201831,
+     "primes": 17955297911,
+     "x": 5.545810266460822e-12,
+     "q": 3,
+     "hits": 1
+    },
     {
      "t": 1796149952,
      "primes": 36040795,
@@ -1049,19 +1161,12 @@
      "x": null,
      "q": null,
      "hits": 0
-    },
-    {
-     "t": 1796149738,
-     "primes": 36199285,
-     "x": null,
-     "q": null,
-     "hits": 0
     }
    ],
-   "batch_count": 1000,
+   "batch_count": 1001,
    "last_unit": {
-    "t": 1796149952,
-    "primes": 36040795
+    "t": 1796201831,
+    "primes": 17955297911
    },
    "next_due": null,
    "finds": [
@@ -1190,6 +1295,11 @@
      "size": "10^11",
      "status": "smallest so far",
      "n": 21
+    },
+    {
+     "t": 1796201831,
+     "size": "about 1.2 × 10^12",
+     "n": 22
     }
    ]
   },
@@ -1670,8 +1780,8 @@
    "range": "primes from 10^8 to about 2.5 × 10^10",
    "covered": "every prime from 10^8 to 2 × 10^10",
    "primes": 876445261,
-   "pace": 486914.0,
-   "pace_text": "486,914 primes per second",
+   "pace": 0.0,
+   "pace_text": "between batches",
    "eta_text": "",
    "found": 24,
    "found_text": "a first prime found for 24 of the 91 open cases",
@@ -2238,8 +2348,8 @@
   }
  ],
  "totals": {
-  "primes": 36252255586643,
-  "finds": 132,
-  "searches_running": 6
+  "primes": 36270210884554,
+  "finds": 133,
+  "searches_running": 7
  }
 }
