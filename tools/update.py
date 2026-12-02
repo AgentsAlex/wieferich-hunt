@@ -202,6 +202,7 @@ if ulist:
     lu = max(ulist, key=lambda u: u["t"])
     last_unit = {"t": lu["t"], "primes": lu["prp"], "n": lu["last"] - lu["first"] + 1}
 top.sort()
+top100 = top[:100]
 top = top[:40]
 recent = sorted(recent, reverse=True)[:60]
 
@@ -322,7 +323,7 @@ status = {
     },
     "_batches": [{"t": u["t"], "primes": u["prp"], "x": u["close"][0][0] if u["close"] else None,
                   "q": u["close"][0][1] if u["close"] else None}
-                 for u in sorted(ulist, key=lambda u: -u["t"])[:12]],
+                 for u in sorted(ulist, key=lambda u: -u["t"])[:10]],
     "_batch_count": len(ulist),
     "_searches": [
         {"name": "Wieferich primes, base 2", "where": "primes 2^64 + d",
@@ -437,7 +438,7 @@ def make(sid, name, family, blurb, tests, rng, covered, state, batches, primes, 
         "best": {"x": tp[0][0], "q": tp[0][1]} if tp else None,
         "top": [{"x": x, "q": q, "t": t} for x, q, t in tp],
         "recent": [{"t": t, "x": x, "q": q} for t, x, q in rc],
-        "batches": [dict(b) for b in reversed(batches[-12:])],
+        "batches": [dict(b) for b in reversed(batches[-10:])],
         "batch_count": len(batches),
         "last_unit": {"t": batches[-1]["t"], "primes": batches[-1]["primes"]} if batches else None,
         "next_due": next_due_,
@@ -635,6 +636,17 @@ if nm and prev and nm < prev * 0.999:
         "A prime above 2^64 came within %s of being a Wieferich prime, relative to its size. Its Fermat quotient is "
         "**%s**; a Wieferich prime has quotient 0. The previous best was %s." % (sci(nm), "{:,}".format(nm_q), sci(prev)))
 
+# the long lists for the "All near misses" page: closest 100, latest 100 close calls, every batch (up to 1000)
+with open(os.path.join(HERE, "nearmiss.json"), "w", encoding="utf-8") as f:
+    json.dump({"epoch": int(now),
+               "top": [{"x": x, "q": a, "t": t} for x, a, lab, t in top100],
+               "recent": [{"t": t, "x": x, "q": a} for t, x, a, lab in close15[:100]],
+               "batches": [{"t": u["t"], "primes": u["prp"], "x": u["close"][0][0] if u["close"] else None,
+                            "q": u["close"][0][1] if u["close"] else None}
+                           for u in sorted(ulist, key=lambda u: -u["t"])[:1000]],
+               "batch_count": len(ulist)}, f, ensure_ascii=False)
+    f.write("\n")
+
 for name in ("status.json", "live.json"):
     with open(os.path.join(HERE, name), "w", encoding="utf-8") as f:
         json.dump(status, f, indent=1, ensure_ascii=False)
@@ -649,9 +661,9 @@ if added:
 
 if "--push" in sys.argv:
     run = lambda *a: subprocess.run(a, cwd=HERE, check=True)
-    if subprocess.run(["git", "status", "--porcelain", "status.json", "discoveries.json"], cwd=HERE,
+    if subprocess.run(["git", "status", "--porcelain", "status.json", "discoveries.json", "nearmiss.json"], cwd=HERE,
                       capture_output=True, text=True).stdout.strip():
-        run("git", "add", "status.json", "discoveries.json")
+        run("git", "add", "status.json", "discoveries.json", "nearmiss.json")
         run("git", "commit", "-q", "-m", "update: " + (", ".join(added) if added else "status"))
         run("git", "pull", "-q", "--rebase", "--autostash")
         run("git", "push", "-q")

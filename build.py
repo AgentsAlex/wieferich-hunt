@@ -826,8 +826,9 @@ the most recent close calls, and the nearest miss in each batch of results. &ldq
 <div class="nmgrid">
 <div class="cell"><h3>Ten closest so far</h3><p class="cap">Table 1. Ranked by closeness.</p>{top}</div>
 <div class="cell"><h3>Latest close calls</h3><p class="cap">Table 2. Quotient within 15,000,000.</p>{recent}</div>
-<div class="cell wide"><h3>Closest in each batch</h3><p class="cap">Table 3. Nearest miss in each of the latest batches.</p>{batch}</div>
+<div class="cell wide"><h3>Closest in each batch</h3><p class="cap">Table 3. Nearest miss in each of the latest ten batches.</p>{batch}</div>
 </div>
+<p><a href="near-misses/">All near misses: the closest 100, the latest 100 close calls and every batch →</a></p>
 <p class="meta">Refreshes about once a minute. Results appear here after they have been checked.</p>
 <h2 id="recent">Recent discoveries</h2>
 <div class="tl two">{cards}</div>
@@ -842,6 +843,59 @@ the most recent close calls, and the nearest miss in each batch of results. &ldq
            cards="".join(entry_card(e, "") for e in disc[:6]), ndisc=len(disc),
            joinlink=' &nbsp;&middot;&nbsp; <a href="join/">Join the hunt &rarr;</a>' if HAS_JOIN else "")
     page("index.html", TITLE, home, "home", JS)
+
+    # ---- all near misses: the long tables (closest 100, latest 100 close calls, every batch up to 1000)
+    try:
+        with open(os.path.join(ROOT, "nearmiss.json"), encoding="utf-8") as f:
+            NM = json.load(f)
+    except (OSError, ValueError):
+        NM = None
+    if NM:
+        shutil.copy(os.path.join(ROOT, "nearmiss.json"), os.path.join(OUT, "nearmiss.json"))
+        nmjs = """
+(function(){
+  function fmt(n){return Math.floor(n).toString().replace(/\\B(?=(\\d{3})+(?!\\d))/g,',');}
+  function q(n){return n===null||n===undefined?'':(n<0?'\\u2212':'')+fmt(Math.abs(n));}
+  function xs(x){ if(!x) return '-'; var e=x.toExponential(2).split('e'); return '<span class="nw">'+e[0]+' \\u00d7 10<sup>'+String(parseInt(e[1],10)).replace('-','\\u2212')+'</sup></span>'; }
+  function ago(t){var d=Math.max(0,Date.now()/1000-t); if(d<90) return 'just now'; if(d<5400) return Math.round(d/60)+' min ago';
+    if(d<129600) return Math.round(d/3600)+' h ago'; return Math.round(d/86400)+' days ago';}
+  var D=null;
+  function draw(){ if(!D) return; var a=document.getElementById('all-top'),b=document.getElementById('all-recent'),c=document.getElementById('all-batch'),n=document.getElementById('all-n');
+    if(a) a.innerHTML=(D.top||[]).map(function(r,i){return '<tr><td>'+(i+1)+'</td><td>'+xs(r.x)+'</td><td class="num">'+q(r.q)+'</td><td>'+ago(r.t)+'</td></tr>';}).join('');
+    if(b) b.innerHTML=(D.recent||[]).map(function(r){return '<tr><td>'+ago(r.t)+'</td><td>'+xs(r.x)+'</td><td class="num">'+q(r.q)+'</td></tr>';}).join('');
+    if(c) c.innerHTML=(D.batches||[]).map(function(r,i){return '<tr><td>'+((D.batch_count||D.batches.length)-i)+'</td><td>'+ago(r.t)+'</td><td>'+(r.primes/1e12).toFixed(2)+' trillion</td><td>'+xs(r.x)+'</td><td class="num">'+q(r.q)+'</td></tr>';}).join('');
+    if(n) n.textContent=fmt(D.batch_count||0); }
+  function load(){ fetch('https://raw.githubusercontent.com/AgentsAlex/wieferich-hunt/live/nearmiss.json?t='+Date.now())
+      .then(function(r){ if(!r.ok) throw 0; return r.json(); })
+      .catch(function(){ return fetch('../nearmiss.json?t='+Date.now()).then(function(r){return r.json();}); })
+      .then(function(d){ if(d&&(!D||d.epoch>=D.epoch)){ D=d; draw(); } }).catch(function(){}); }
+  load(); setInterval(load,120000); setInterval(draw,30000);
+})();
+"""
+        nb = NM.get("batch_count", len(NM.get("batches", [])))
+        brows = "".join("<tr><td>%d</td><td>%s</td><td>%.2f trillion</td><td>%s</td><td class=\"num\">%s</td></tr>"
+                        % (nb - i, datetime.fromtimestamp(r["t"], timezone.utc).strftime("%-d %b %H:%M UTC"), r["primes"] / 1e12,
+                           xsci(r["x"]) if r["x"] else "-",
+                           "" if r["q"] is None else ("−" if r["q"] < 0 else "") + "{:,}".format(abs(r["q"])))
+                        for i, r in enumerate(NM.get("batches", [])))
+        allnm = """<p class="crumb"><a href="../">Home</a> / Near misses</p>
+<h1>All near misses</h1>
+<p class="lead">The long versions of the three near-miss tables for the base-2 search: the hundred closest approaches so far,
+the latest hundred close calls, and the nearest miss in every batch of results.</p>
+<p class="meta">A Wieferich prime has Fermat quotient exactly 0. &ldquo;Closeness&rdquo; is the size of the quotient relative
+to the prime. These lists refresh by themselves every couple of minutes.</p>
+<h2 id="closest">The hundred closest so far</h2>
+<p class="cap">Table 1. Ranked by closeness.</p>%s
+<h2 id="calls">Latest close calls</h2>
+<p class="cap">Table 2. The most recent hundred with quotient within 15,000,000, newest first.</p>%s
+<h2 id="batches">Closest in each batch</h2>
+<p class="cap">Table 3. Every batch checked so far (<span id="all-n">%s</span>), newest first, up to the latest thousand.</p>%s
+""" % (table(["#", "closeness", "=quotient", "found"], "all-top", nm_rows(NM.get("top"), True), "nm rank"),
+       table(["when", "closeness", "=quotient"], "all-recent", nm_rows(NM.get("recent"), False)),
+       "{:,}".format(nb),
+       table(["batch", "checked", "primes", "closeness", "=quotient"], "all-batch", brows))
+        page("near-misses/index.html", "All near misses", allnm, "home", nmjs,
+             desc="The hundred closest approaches to a third Wieferich prime, the latest close calls, and the nearest miss in every batch.")
 
     # ---- discoveries index (results) and coverage index (how far each search has reached)
     def index_page(lst, path, title, intro, key):
