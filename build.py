@@ -280,7 +280,7 @@ JS = """
   function ago(t){var d=Math.max(0,Date.now()/1000-t); if(d<90) return 'just now'; if(d<5400) return Math.round(d/60)+' min ago';
     if(d<129600) return Math.round(d/3600)+' h ago'; return Math.round(d/86400)+' days ago';}
   function rows(list,rank){ return (list||[]).map(function(r,i){ return '<tr><td>'+(rank?i+1:ago(r.t))+'</td><td>'+xs(r.x)+
-    '</td><td class="num">'+q(r.q)+'</td>'+(rank?'<td>'+ago(r.t)+'</td>':'')+'</tr>'; }).join(''); }
+    '</td><td class="num">'+q(r.q)+'</td>'+(rank?'<td>'+ago(r.t)+'</td>':'')+'<td>'+(r.m||'')+'</td></tr>'; }).join(''); }
   function big(n){ return n>=1e12?(n/1e12).toFixed(2)+' trillion':n>=1e9?(n/1e9).toFixed(2)+' billion':n>=1e6?(n/1e6).toFixed(1)+' million':fmt(n); }
   function nextLine(){ var n=document.getElementById('next'), l=document.getElementById('last'); if(!S) return; var now=Date.now()/1000;
     if(l&&S._last_unit) l.textContent=big(S._last_unit.primes)+', '+ago(S._last_unit.t);
@@ -307,7 +307,7 @@ JS = """
     if(a) a.innerHTML=rows(s._top,true); if(b) b.innerHTML=rows(s._recent,false);
     var bt=document.getElementById('nm-batch'); if(bt&&s._batches) bt.innerHTML=s._batches.map(function(r){
       return '<tr><td>'+ago(r.t)+'</td><td>'+(r.primes/1e12).toFixed(2)+' trillion</td><td>'+(r.x?xs(r.x):'-')+
-        '</td><td class="num">'+(r.q===null?'':q(r.q))+'</td></tr>'; }).join('');
+        '</td><td class="num">'+(r.q===null?'':q(r.q))+'</td><td>'+(r.m||'')+'</td></tr>'; }).join('');
     var r=document.getElementById('rate'); if(r) r.textContent=big(s._rate||0);
     var nr=document.getElementById('nrun'); if(nr&&s.searches&&s.searches.length) nr.textContent=s.searches.filter(function(x){return x.state==='running';}).length+' of '+s.searches.length;
     nextLine();
@@ -529,8 +529,8 @@ def nm_rows(lst, rank):
     for i, r in enumerate(lst or []):
         when = datetime.fromtimestamp(r["t"]).strftime("%-d %b %H:%M")
         qq = ("−" if r["q"] < 0 else "") + "{:,}".format(abs(r["q"]))
-        out.append("<tr><td>%s</td><td>%s</td><td class=\"num\">%s</td>%s</tr>"
-                   % (i + 1 if rank else when, xsci(r["x"]), qq, ("<td>%s</td>" % when) if rank else ""))
+        out.append("<tr><td>%s</td><td>%s</td><td class=\"num\">%s</td>%s<td>%s</td></tr>"
+                   % (i + 1 if rank else when, xsci(r["x"]), qq, ("<td>%s</td>" % when) if rank else "", esc(r.get("m") or "")))
     return "".join(out)
 
 
@@ -574,8 +574,8 @@ def batch_rows(lst):
     for r in lst or []:
         when = datetime.fromtimestamp(r["t"]).strftime("%-d %b %H:%M")
         qq = "" if r["q"] is None else ("−" if r["q"] < 0 else "") + "{:,}".format(abs(r["q"]))
-        out.append("<tr><td>%s</td><td>%.2f trillion</td><td>%s</td><td class=\"num\">%s</td></tr>"
-                   % (when, r["primes"] / 1e12, xsci(r["x"]) if r["x"] else "-", qq))
+        out.append("<tr><td>%s</td><td>%.2f trillion</td><td>%s</td><td class=\"num\">%s</td><td>%s</td></tr>"
+                   % (when, r["primes"] / 1e12, xsci(r["x"]) if r["x"] else "-", qq, esc(r.get("m") or "")))
     return "".join(out)
 
 
@@ -840,9 +840,9 @@ the most recent close calls, and the nearest miss in each batch of results. &ldq
            live=live, upd=esc(status.get("updated", "")), stats=stats, note=note, gauge=gauge,
            searches=table(SEARCH_HEAD, "searches", search_rows(status.get("_searches"), "", status), "nm srch").replace(
                '<tbody id="searches"', '<tbody id="searches" data-links="%d"' % (1 if HAS_SRCH else 0), 1),
-           top=table(["#", "closeness", "=quotient", "found"], "nm-top", nm_rows(status.get("_top"), True), "nm rank"),
-           recent=table(["when", "closeness", "=quotient"], "nm-recent", nm_rows(status.get("_recent"), False)),
-           batch=table(["checked", "primes", "closeness", "=quotient"], "nm-batch", batch_rows(status.get("_batches"))),
+           top=table(["#", "closeness", "=quotient", "found", "from"], "nm-top", nm_rows(status.get("_top"), True), "nm rank"),
+           recent=table(["when", "closeness", "=quotient", "from"], "nm-recent", nm_rows(status.get("_recent"), False)),
+           batch=table(["checked", "primes", "closeness", "=quotient", "from"], "nm-batch", batch_rows(status.get("_batches"))),
            cards="".join(entry_card(e, "") for e in disc[:6]), ndisc=len(disc),
            joinlink=' &nbsp;&middot;&nbsp; <a href="join/">Join the hunt &rarr;</a>' if HAS_JOIN else "")
     page("index.html", TITLE, home, "home", JS)
@@ -864,9 +864,9 @@ the most recent close calls, and the nearest miss in each batch of results. &ldq
     if(d<129600) return Math.round(d/3600)+' h ago'; return Math.round(d/86400)+' days ago';}
   var D=null;
   function draw(){ if(!D) return; var a=document.getElementById('all-top'),b=document.getElementById('all-recent'),c=document.getElementById('all-batch'),n=document.getElementById('all-n');
-    if(a) a.innerHTML=(D.top||[]).map(function(r,i){return '<tr><td>'+(i+1)+'</td><td>'+xs(r.x)+'</td><td class="num">'+q(r.q)+'</td><td>'+ago(r.t)+'</td></tr>';}).join('');
-    if(b) b.innerHTML=(D.recent||[]).map(function(r){return '<tr><td>'+ago(r.t)+'</td><td>'+xs(r.x)+'</td><td class="num">'+q(r.q)+'</td></tr>';}).join('');
-    if(c) c.innerHTML=(D.batches||[]).map(function(r,i){return '<tr><td>'+((D.batch_count||D.batches.length)-i)+'</td><td>'+ago(r.t)+'</td><td>'+(r.primes/1e12).toFixed(2)+' trillion</td><td>'+xs(r.x)+'</td><td class="num">'+q(r.q)+'</td></tr>';}).join('');
+    if(a) a.innerHTML=(D.top||[]).map(function(r,i){return '<tr><td>'+(i+1)+'</td><td>'+xs(r.x)+'</td><td class="num">'+q(r.q)+'</td><td>'+ago(r.t)+'</td><td>'+(r.m||'')+'</td></tr>';}).join('');
+    if(b) b.innerHTML=(D.recent||[]).map(function(r){return '<tr><td>'+ago(r.t)+'</td><td>'+xs(r.x)+'</td><td class="num">'+q(r.q)+'</td><td>'+(r.m||'')+'</td></tr>';}).join('');
+    if(c) c.innerHTML=(D.batches||[]).map(function(r,i){return '<tr><td>'+((D.batch_count||D.batches.length)-i)+'</td><td>'+ago(r.t)+'</td><td>'+(r.primes/1e12).toFixed(2)+' trillion</td><td>'+xs(r.x)+'</td><td class="num">'+q(r.q)+'</td><td>'+(r.m||'')+'</td></tr>';}).join('');
     if(n) n.textContent=fmt(D.batch_count||0); }
   function load(){ fetch('https://raw.githubusercontent.com/AgentsAlex/wieferich-hunt/live/nearmiss.json?t='+Date.now())
       .then(function(r){ if(!r.ok) throw 0; return r.json(); })
@@ -876,10 +876,10 @@ the most recent close calls, and the nearest miss in each batch of results. &ldq
 })();
 """
         nb = NM.get("batch_count", len(NM.get("batches", [])))
-        brows = "".join("<tr><td>%d</td><td>%s</td><td>%.2f trillion</td><td>%s</td><td class=\"num\">%s</td></tr>"
+        brows = "".join("<tr><td>%d</td><td>%s</td><td>%.2f trillion</td><td>%s</td><td class=\"num\">%s</td><td>%s</td></tr>"
                         % (nb - i, datetime.fromtimestamp(r["t"], timezone.utc).strftime("%-d %b %H:%M UTC"), r["primes"] / 1e12,
                            xsci(r["x"]) if r["x"] else "-",
-                           "" if r["q"] is None else ("−" if r["q"] < 0 else "") + "{:,}".format(abs(r["q"])))
+                           "" if r["q"] is None else ("−" if r["q"] < 0 else "") + "{:,}".format(abs(r["q"])), esc(r.get("m") or ""))
                         for i, r in enumerate(NM.get("batches", [])))
         allnm = """<p class="crumb"><a href="../">Home</a> / Near misses</p>
 <h1>All near misses</h1>
@@ -893,10 +893,10 @@ to the prime. These lists refresh by themselves every couple of minutes.</p>
 <p class="cap">Table 2. The most recent hundred with quotient within 15,000,000, newest first.</p>%s
 <h2 id="batches">Closest in each batch</h2>
 <p class="cap">Table 3. Every batch checked so far (<span id="all-n">%s</span>), newest first, up to the latest thousand.</p>%s
-""" % (table(["#", "closeness", "=quotient", "found"], "all-top", nm_rows(NM.get("top"), True), "nm rank"),
-       table(["when", "closeness", "=quotient"], "all-recent", nm_rows(NM.get("recent"), False)),
+""" % (table(["#", "closeness", "=quotient", "found", "from"], "all-top", nm_rows(NM.get("top"), True), "nm rank"),
+       table(["when", "closeness", "=quotient", "from"], "all-recent", nm_rows(NM.get("recent"), False)),
        "{:,}".format(nb),
-       table(["batch", "checked", "primes", "closeness", "=quotient"], "all-batch", brows))
+       table(["batch", "checked", "primes", "closeness", "=quotient", "from"], "all-batch", brows))
         page("near-misses/index.html", "All near misses", allnm, "home", nmjs,
              desc="The hundred closest approaches to a third Wieferich prime, the latest close calls, and the nearest miss in every batch.")
 
@@ -921,29 +921,47 @@ to the prime. These lists refresh by themselves every couple of minutes.</p>
             no, one = KIND.get(r["s"], DEF)
             h = int(r.get("hits") or 0)
             got = ('<b class="bt-hit">%d %s%s</b>' % (h, one, "" if h == 1 else "s")) if h else "near misses only"
-            return ('<tr data-s="%s"><td>%s</td><td><a href="../searches/%s/">%s</a></td><td>%s</td><td class="num">%s</td>'
+            return ('<tr data-s="%s"><td>%s</td><td>%s</td><td><a href="../searches/%s/">%s</a></td><td>%s</td><td class="num">%s</td>'
                     '<td>%s</td><td>%s</td><td class="num">%s</td></tr>'
-                    % (esc(r["s"]), datetime.fromtimestamp(r["t"], timezone.utc).strftime("%-d %b %H:%M UTC"), esc(r["s"]),
+                    % (esc(r["s"]), datetime.fromtimestamp(r["t"], timezone.utc).strftime("%-d %b %H:%M UTC"), esc(r.get("m") or ""), esc(r["s"]),
                        sup(names.get(r["s"], r["s"])), sup(r.get("r", "")), "{:,}".format(int(r["primes"])), got,
                        "&ndash;" if h else no, qtxt(r.get("q"))))
 
         day = [r for r in BT["batches"] if BT["epoch"] - r["t"] < 86400]
-        chips = '<button type="button" class="bt-chip on" data-s="">All searches</button>' + "".join(
-            '<button type="button" class="bt-chip" data-s="%s">%s</button>' % (esc(k), sup(v)) for k, v in names.items()
+        machs = [m for m in BT.get("machines", []) if isinstance(m, dict) and m.get("name")]
+
+        def mrow(m):
+            return ('<tr><td><b>%s</b></td><td class="num">%s</td><td class="num">%s</td><td class="num">%s</td><td class="num">%s</td>'
+                    '<td class="num">%s</td><td>%s</td></tr>'
+                    % (esc(m["name"]), "{:,}".format(int(m.get("batches") or 0)) if m.get("batches") else "&ndash;",
+                       "{:,}".format(int(m.get("primes") or 0) + int(m.get("early") or 0)),
+                       "{:,}".format(int(m.get("finds") or 0)) if m.get("batches") else "&ndash;",
+                       qtxt(m.get("q")) or "&ndash;", xsci(m["x"]) if m.get("x") else "&ndash;",
+                       datetime.fromtimestamp(m["t"], timezone.utc).strftime("%-d %b %H:%M UTC") if m.get("t") else ""))
+
+        mchips = '<button type="button" class="bt-chip bt-m on" data-m="">All contributors</button>' + "".join(
+            '<button type="button" class="bt-chip bt-m" data-m="%s">%s</button>' % (esc(m["name"]), esc(m["name"]))
+            for m in machs if m.get("batches"))
+        chips = '<button type="button" class="bt-chip bt-s on" data-s="">All searches</button>' + "".join(
+            '<button type="button" class="bt-chip bt-s" data-s="%s">%s</button>' % (esc(k), sup(v)) for k, v in names.items()
             if any(r["s"] == k for r in BT["batches"]))
         btjs = """
 (function(){
-  var KIND=%s, DEF=%s, D=null, F='';
+  var KIND=%s, DEF=%s, D=null, F='', FM='';
   function fmt(n){return Math.floor(n).toString().replace(/\\B(?=(\\d{3})+(?!\\d))/g,',');}
   function q(n){return n===null||n===undefined?'':(n<0?'\\u2212':'')+fmt(Math.abs(n));}
   function esc(t){return String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;');}
   function sup(t){return esc(t).replace(/\\^(-?\\d+)/g,function(m,a){return '<sup>'+a.replace('-','\\u2212')+'</sup>';}).replace('U_n','U<sub>n</sub>');}
   function ago(t){var d=Math.max(0,Date.now()/1000-t); if(d<90) return 'just now'; if(d<5400) return Math.round(d/60)+' min ago';
     if(d<129600) return Math.round(d/3600)+' h ago'; return Math.round(d/86400)+' days ago';}
+  function xs(x){ if(!x) return '\u2013'; var e=x.toExponential(2).split('e'); return '<span class="nw">'+e[0]+' \u00d7 10<sup>'+String(parseInt(e[1],10)).replace('-','\u2212')+'</sup></span>'; }
   function draw(){ if(!D) return; var tb=document.getElementById('bt-rows'); if(!tb) return;
-    var rows=(D.batches||[]).filter(function(r){return !F||r.s===F;});
+    var mt=document.getElementById('bt-mach'); if(mt&&D.machines) mt.innerHTML=D.machines.map(function(m){
+      return '<tr><td><b>'+esc(m.name)+'</b></td><td class="num">'+(m.batches?fmt(m.batches):'\u2013')+'</td><td class="num">'+fmt((m.primes||0)+(m.early||0))+
+        '</td><td class="num">'+(m.batches?fmt(m.finds||0):'\u2013')+'</td><td class="num">'+(q(m.q)||'\u2013')+'</td><td class="num">'+xs(m.x)+'</td><td>'+(m.t?ago(m.t):'')+'</td></tr>';}).join('');
+    var rows=(D.batches||[]).filter(function(r){return (!F||r.s===F)&&(!FM||r.m===FM);});
     tb.innerHTML=rows.map(function(r){ var k=KIND[r.s]||DEF, h=r.hits||0;
-      return '<tr><td>'+ago(r.t)+'</td><td><a href="../searches/'+esc(r.s)+'/">'+sup((D.names||{})[r.s]||r.s)+'</a></td><td>'+sup(r.r||'')+'</td><td class="num">'+fmt(r.primes)+'</td><td>'+
+      return '<tr><td>'+ago(r.t)+'</td><td>'+esc(r.m||'')+'</td><td><a href="../searches/'+esc(r.s)+'/">'+sup((D.names||{})[r.s]||r.s)+'</a></td><td>'+sup(r.r||'')+'</td><td class="num">'+fmt(r.primes)+'</td><td>'+
         (h?'<b class="bt-hit">'+h+' '+k[1]+(h==1?'':'s')+'</b>':'near misses only')+'</td><td>'+(h?'\\u2013':k[0])+'</td><td class="num">'+q(r.q)+'</td></tr>';}).join('');
     var now=D.epoch, day=(D.batches||[]).filter(function(r){return now-r.t<86400;});
     var set=function(id,v){var e=document.getElementById(id); if(e) e.textContent=v;};
@@ -951,9 +969,10 @@ to the prime. These lists refresh by themselves every couple of minutes.</p>
     set('bt-primes',fmt(day.reduce(function(a,r){return a+r.primes;},0)));
     set('bt-finds',fmt(day.reduce(function(a,r){return a+(r.hits||0);},0)));
     set('bt-shown',fmt(rows.length)); }
-  var chips=document.querySelectorAll('.bt-chip');
-  for(var i=0;i<chips.length;i++) chips[i].addEventListener('click',function(){ F=this.getAttribute('data-s');
-    for(var j=0;j<chips.length;j++) chips[j].classList.toggle('on',chips[j]===this); draw(); });
+  function group(sel,attr,set){ var c=document.querySelectorAll(sel);
+    for(var i=0;i<c.length;i++) c[i].addEventListener('click',function(){ set(this.getAttribute(attr));
+      for(var j=0;j<c.length;j++) c[j].classList.toggle('on',c[j]===this); draw(); }); }
+  group('.bt-s','data-s',function(v){F=v;}); group('.bt-m','data-m',function(v){FM=v;});
   function load(){ fetch('https://raw.githubusercontent.com/AgentsAlex/wieferich-hunt/live/batches.json?t='+Date.now(),{cache:'no-store'})
       .then(function(r){ if(!r.ok) throw 0; return r.json(); })
       .catch(function(){ return fetch('../batches.json?t='+Date.now()).then(function(r){return r.json();}); })
@@ -978,17 +997,25 @@ only counts are shown.</div></div>
 <tr><td><span>Primes tested in them</span></td><td><b id="bt-primes">{pday}</b></td></tr>
 <tr><td><span>New primes of related kinds in them</span></td><td><b id="bt-finds">{fday}</b></td></tr>
 <tr><td><span>Wieferich primes in any batch</span></td><td><b>0</b></td></tr></tbody></table></div></div>
+<h2 id="contributors">Contributors</h2>
+<p class="cap">Each contributor to the search has a name, taken from a star. &ldquo;Primes tested&rdquo; counts every search; the closest
+quotient is that contributor&rsquo;s nearest miss in the base-2 search. The 28 new primes found before results arrived in batches are not
+attributed to a contributor.</p>
+{mtbl}
 <h2 id="list">All batches, newest first</h2>
 <p class="cap">Showing <span id="bt-shown">{shown}</span> batches (up to the latest thousand). &ldquo;Closest quotient&rdquo; is the nearest miss in the
 batch: a hit has quotient exactly 0. The list refreshes by itself.</p>
 <div class="bt-chips" role="group" aria-label="Filter by search">{chips}</div>
+<div class="bt-chips" role="group" aria-label="Filter by contributor">{mchips}</div>
 {tbl}
 <p class="meta">The list starts when results began to arrive in batches (1 December 2026); earlier work is summarised on the
 <a href="../coverage/">Coverage</a> page.</p>
 """.format(n="{:,}".format(BT.get("count", 0)), nday="{:,}".format(len(day)),
            pday="{:,}".format(sum(int(r["primes"]) for r in day)), fday="{:,}".format(sum(int(r.get("hits") or 0) for r in day)),
-           shown="{:,}".format(len(BT["batches"])), chips=chips,
-           tbl=table(["checked", "search", "range covered", "=primes tested", "contained", "did not contain", "=closest quotient"],
+           shown="{:,}".format(len(BT["batches"])), chips=chips, mchips=mchips,
+           mtbl=table(["contributor", "=batches", "=primes tested", "=new primes", "=closest quotient", "=closeness", "last delivery"],
+                      "bt-mach", "".join(mrow(m) for m in machs), "nm wrap"),
+           tbl=table(["checked", "from", "search", "range covered", "=primes tested", "contained", "did not contain", "=closest quotient"],
                      "bt-rows", "".join(brow(r) for r in BT["batches"]), "nm wrap"))
         page("batches/index.html", "Batches", bt_css + bat, "bat", btjs,
              desc="Every batch of results from every search: what it covered, what it contained, and what it did not contain.")

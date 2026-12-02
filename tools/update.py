@@ -24,8 +24,8 @@ CACHE = os.path.join(HERE, ".cache.json")
 WINDOW = 1200          # seconds: window for the measured rate of the CPU swarm
 RECENT_X = 1e-10       # a "close call" for the live feed
 SOURCES = [            # (directory, file-name pattern, label, counts toward the windowed rate)
-    ("frontier/out", r"chunk_(\d+)\.txt$", "laptop", False),
-    ("dist/data/results/frontier", r"chunk(\d+)_a\d+\.txt$", "Swarm", True),
+    ("frontier/out", r"chunk_(\d+)\.txt$", "Polaris", False),
+    ("dist/data/results/frontier", r"chunk(\d+)_a\d+\.txt$", "Pleiades", True),
     ("frontier/forge", r"chunk_(\d+)\.txt$", "Forge", False),
 ]
 
@@ -49,9 +49,9 @@ def sci(x):
 # ---- incremental scan of every checked result file (new files only)
 try:
     C = json.load(open(CACHE))
-    assert C.get("v") == 2
+    assert C.get("v") == 3
 except Exception:
-    C = {"v": 2, "files": {}, "chunks": [], "primes": 0, "hits": 0, "top": [], "recent": [], "arrivals": []}
+    C = {"v": 3, "files": {}, "chunks": [], "primes": 0, "hits": 0, "top": [], "recent": [], "arrivals": [], "by": {}}
 seen_files = C["files"]
 chunks = set(C["chunks"])
 now = time.time()
@@ -66,6 +66,10 @@ for d, rx, label, windowed in SOURCES:
             if not m or ent.name in done_names:
                 continue
             k = int(m.group(1))
+            if label == "Forge":              # results delivered range by range before batches existed
+                lab_ = "Altair" if 6000 <= k <= 16383 else "Vega"
+            else:
+                lab_ = label
             prp, nms, hits, ok = 0, [], 0, False
             with open(ent.path) as f:
                 for ln in f:
@@ -86,13 +90,17 @@ for d, rx, label, windowed in SOURCES:
             mt = int(ent.stat().st_mtime)
             C["primes"] += prp
             C["hits"] += hits
+            e_ = C["by"].setdefault(lab_, [0, 0, 0])
+            e_[0] += 1
+            e_[1] += prp
+            e_[2] = max(e_[2], mt)
             if windowed:
                 C["arrivals"].append([mt, prp])
             for x, a in nms:
                 if x < RECENT_X:
-                    C["recent"].append([mt, x, a, label])
+                    C["recent"].append([mt, x, a, lab_])
                 if len(C["top"]) < 40 or x < C["top"][-1][0]:
-                    C["top"].append([x, a, label, mt])
+                    C["top"].append([x, a, lab_, mt])
                     C["top"].sort()
                     del C["top"][40:]
 C["chunks"] = sorted(chunks)
@@ -114,8 +122,8 @@ try:
         unit_primes += u["prp"]
         unit_chunks += u["last"] - u["first"] + 1
         for x, a in u["close"]:
-            recent.append([u["t"], x, a, u.get("by", "Forge")])
-            top.append([x, a, u.get("by", "Forge"), u["t"]])
+            recent.append([u["t"], x, a, u.get("by") or ""])
+            top.append([x, a, u.get("by") or "", u["t"]])
 except OSError:
     pass
 
@@ -215,7 +223,7 @@ for x, a, lab, t in [tuple(v) for v in C["top"]]:
 for u in ulist:
     for x, a in u["close"]:
         if abs(a) <= QMAX:
-            close15[(u["t"], a)] = [u["t"], x, a, "x"]
+            close15[(u["t"], a)] = [u["t"], x, a, u.get("by") or ""]
 close15 = sorted(close15.values(), reverse=True)
 
 # contiguous coverage from chunk 0 (single chunks, then unit ranges)
@@ -322,7 +330,7 @@ status = {
                for i, (pp, mt, c) in enumerate(finds_kw)],
     },
     "_batches": [{"t": u["t"], "primes": u["prp"], "x": u["close"][0][0] if u["close"] else None,
-                  "q": u["close"][0][1] if u["close"] else None}
+                  "q": u["close"][0][1] if u["close"] else None, "m": u.get("by") or ""}
                  for u in sorted(ulist, key=lambda u: -u["t"])[:10]],
     "_batch_count": len(ulist),
     "_searches": [
@@ -339,8 +347,8 @@ status = {
          "done": "complete to 10^12", "pace": "finished", "eta": "",
          "found": "%d cases solved, %d certified smallest" % (kw_solved, len(cert))},
     ],
-    "_top": [{"x": x, "q": a, "t": t} for x, a, lab, t in top[:10]],
-    "_recent": [{"t": t, "x": x, "q": a} for t, x, a, lab in close15[:10]],
+    "_top": [{"x": x, "q": a, "t": t, "m": lab} for x, a, lab, t in top[:10]],
+    "_recent": [{"t": t, "x": x, "q": a, "m": lab} for t, x, a, lab in close15[:10]],
 }
 
 # ================= "searches": one clearly separated record per search (schema in DATA.md)
@@ -527,12 +535,13 @@ for fn in glob.glob(os.path.join(P, "multibase/run3/mb3_*_L2003.txt")):
         ab_files[int(m.group(1)) // 10 ** 9] = (int(os.path.getmtime(fn)), pr_, hi_, ok_)
     except OSError:
         pass
-ab_ledger = []
+ab_ledger, ab_by = [], {}
 try:
     for ln in open(os.path.join(P, "multibase/allbases_units.jsonl")):
         try:
             u = json.loads(ln)
             ab_ledger.append((int(u["first"]), int(u["last"]), int(u["t"]), int(u["primes"]), int(u.get("hits", 0))))
+            ab_by[(int(u["first"]), int(u["last"]))] = u.get("by") or ""
         except (ValueError, KeyError, TypeError):
             pass
 except OSError:
@@ -716,10 +725,10 @@ def big_txt(x):
 allb = []
 for u in ulist:
     c0 = u["close"][0] if u["close"] else [None, None]
-    allb.append({"t": u["t"], "s": "wieferich2", "primes": u["prp"], "hits": 0, "x": c0[0], "q": c0[1],
+    allb.append({"t": u["t"], "s": "wieferich2", "primes": u["prp"], "hits": 0, "x": c0[0], "q": c0[1], "m": u.get("by") or "",
                  "r": "2^64 + d, d from %s to %s" % (big_txt(u["first"] * 2 ** 32), big_txt((u["last"] + 1) * 2 ** 32))})
 for a_, b_, t_, pr_, h_ in ab_ledger:
-    allb.append({"t": t_, "s": "allbases", "primes": pr_, "hits": h_, "x": None, "q": None,
+    allb.append({"t": t_, "s": "allbases", "primes": pr_, "hits": h_, "x": None, "q": None, "m": ab_by.get((a_, b_), ""),
                  "r": "%s to %s" % (big_txt(a_ * 10 ** 9), big_txt((b_ + 1) * 10 ** 9))})
 for x_ in searches:
     if x_["id"] == "wieferich2":
@@ -731,20 +740,44 @@ for x_ in searches:
         c0 = u["close"][0] if u["close"] else [None, None]
         r_ = ("%s to %s" % (big_txt(u["lo"]), big_txt(u["hi"]))
               if isinstance(u.get("lo"), (int, float)) and isinstance(u.get("hi"), (int, float)) else "")
-        allb.append({"t": u["t"], "s": x_["id"], "primes": u["primes"], "hits": u["hits"], "x": c0[0], "q": c0[1], "r": r_})
+        allb.append({"t": u["t"], "s": x_["id"], "primes": u["primes"], "hits": u["hits"], "x": c0[0], "q": c0[1], "r": r_,
+                     "m": u.get("by") or ""})
 allb.sort(key=lambda b: -b["t"])
+# per machine: batches delivered, primes tested (all searches), new primes, its closest base-2 near miss, last delivery.
+# "early" = base-2 primes delivered range by range before results came in batches.
+mach = {}
+for lab_, (n_, pr_, t_) in C.get("by", {}).items():
+    mach[lab_] = {"name": lab_, "batches": 0, "primes": 0, "early": pr_, "finds": 0, "x": None, "q": None, "t": t_}
+for b_ in allb:
+    if not b_["m"]:
+        continue
+    e_ = mach.setdefault(b_["m"], {"name": b_["m"], "batches": 0, "primes": 0, "early": 0, "finds": 0, "x": None, "q": None, "t": 0})
+    e_["batches"] += 1
+    e_["primes"] += b_["primes"]
+    e_["finds"] += b_["hits"]
+    e_["t"] = max(e_["t"], b_["t"])
+for x, a, lab, t in top:
+    e_ = mach.get(lab)
+    if e_ is not None and (e_["x"] is None or x < e_["x"]):
+        e_["x"], e_["q"] = x, a
+for u in ulist:                               # a machine's best may lie outside the overall top list
+    e_ = mach.get(u.get("by") or "")
+    if e_ is not None and u["close"] and (e_["x"] is None or u["close"][0][0] < e_["x"]):
+        e_["x"], e_["q"] = u["close"][0]
+machines = sorted(mach.values(), key=lambda e: -(e["primes"] + e["early"]))
 with open(os.path.join(HERE, "batches.json"), "w", encoding="utf-8") as f:
     json.dump({"epoch": int(now), "count": len(allb),
                "names": {x_["id"]: x_["name"] for x_ in searches},
+               "machines": machines,
                "batches": allb[:1000]}, f, ensure_ascii=False)
     f.write("\n")
 
 with open(os.path.join(HERE, "nearmiss.json"), "w", encoding="utf-8") as f:
     json.dump({"epoch": int(now),
-               "top": [{"x": x, "q": a, "t": t} for x, a, lab, t in top100],
-               "recent": [{"t": t, "x": x, "q": a} for t, x, a, lab in close15[:100]],
+               "top": [{"x": x, "q": a, "t": t, "m": lab} for x, a, lab, t in top100],
+               "recent": [{"t": t, "x": x, "q": a, "m": lab} for t, x, a, lab in close15[:100]],
                "batches": [{"t": u["t"], "primes": u["prp"], "x": u["close"][0][0] if u["close"] else None,
-                            "q": u["close"][0][1] if u["close"] else None}
+                            "q": u["close"][0][1] if u["close"] else None, "m": u.get("by") or ""}
                            for u in sorted(ulist, key=lambda u: -u["t"])[:1000]],
                "batch_count": len(ulist)}, f, ensure_ascii=False)
     f.write("\n")
