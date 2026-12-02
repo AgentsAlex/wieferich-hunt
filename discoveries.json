@@ -413,5 +413,19 @@
   "kind": "coverage",
   "title": "Every prime up to 2^64 + 192 × 10^13 tested",
   "summary": "The main search has now covered every prime from 2^64 to 2^64 + 192 × 10^13 with no Wieferich prime."
+ },
+ {
+  "id": "frontier-197e13",
+  "date": "2026-12-02",
+  "kind": "coverage",
+  "title": "Every prime up to 2^64 + 197 × 10^13 tested",
+  "summary": "The main search has now covered every prime from 2^64 to 2^64 + 197 × 10^13 with no Wieferich prime."
+ },
+ {
+  "id": "nm-9p33e-15",
+  "date": "2026-12-02",
+  "kind": "near miss",
+  "title": "New closest near miss: 9.3 × 10^-15",
+  "summary": "A prime above 2^64 came within 9.3 × 10^-15 of being a Wieferich prime, relative to its size. Its Fermat quotient is **86,090**; a Wieferich prime has quotient 0. The previous best was 3.9 × 10^-14."
  }
 ]
