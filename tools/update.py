@@ -394,7 +394,7 @@ UNI_PLAN = {
     "kwss-high": (4194304, 10 ** 10, 193, "every prime from 2^22 to %s"),
     "lucas-q1": (10 ** 8, 25 * 10 ** 9, 91, "every prime from 10^8 to %s"),
     "kwss-small": (65 * 10 ** 10, 10 ** 12, None, "every prime up to %s"),
-    "lucas-41": (25 * 10 ** 9, 10 ** 12, None, "every prime from 2.5 × 10^10 to %s"),
+    "lucas-41": (25 * 10 ** 9, 10 ** 14, None, "every prime from 2.5 × 10^10 to %s"),
     "kwss-open": (10 ** 12, 10 ** 13, None,
                   "complete to 10^12 for all 55 k (21 solved); above that, every prime to %s for the 34 open k"),
 }
@@ -637,7 +637,7 @@ PLANNED = [
      "about 65% of the range was scanned earlier, with nothing new; the remainder is planned"),
     ("lucas-41", "Lucas sequence (P, Q) = (4, 1)", "Lucas",
      "Looks for a third prime of this kind for the sequence with P = 4, Q = 1.",
-     "whether p^2 divides U_(p-(D/p))(4, 1), D = 12", "primes from 2.5 × 10^10 to 10^12", "not started"),
+     "whether p^2 divides U_(p-(D/p))(4, 1), D = 12", "primes from 2.5 × 10^10 to 10^14", "not started"),
 ]
 for sid, name, fam, blurb, tests, rng, cov in PLANNED:
     searches.append(make(sid, name, fam, blurb, tests, rng, cov, "planned", [], 0, 0, "none yet"))
