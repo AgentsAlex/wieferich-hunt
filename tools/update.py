@@ -189,6 +189,36 @@ try:
             cert.add(m.group(1))
 except OSError:
     pass
+# ---- individual finds for the "New primes" page: when, and the rough size only (no values)
+import math
+finds_gw, finds_kw = [], []
+for fn in glob.glob(os.path.join(P, "multibase/run3/mb3_*.txt")):
+    mt = int(os.path.getmtime(fn))
+    with open(fn) as f:
+        for ln in f:
+            pr = ln.split()
+            if len(pr) == 2 and pr[0].isdigit() and pr[1].isdigit():
+                finds_gw.append((int(pr[1]), mt))
+finds_gw.sort()
+kbest = {}
+for fn in glob.glob(os.path.join(P, "kwss/out/chunk_*.txt")):
+    mt = int(os.path.getmtime(fn))
+    with open(fn) as f:
+        for ln in f:
+            pr = ln.split()
+            if len(pr) == 2 and pr[0].isdigit() and pr[1].isdigit():
+                k, pp = int(pr[0]), int(pr[1])
+                if k not in kbest or pp < kbest[k][0]:
+                    kbest[k] = (pp, mt)
+for k, (pp, mt) in sorted(kbest.items(), key=lambda kv: kv[1][0]):
+    finds_kw.append((pp, mt, str(k) in cert))
+
+
+def size2(n):
+    e = int(math.floor(math.log10(n)))
+    return "%.1f × 10^%d" % (n / 10.0 ** e, e)
+
+
 nm, nm_q = (top[0][0], top[0][1]) if top else (None, None)
 today = datetime.now().strftime("%Y-%m-%d")
 
@@ -211,6 +241,11 @@ status = {
     "_best_nm": nm, "_best_q": nm_q,
     "_primes": C["primes"] + unit_primes, "_inflight": int(inflight), "_rate": round(rate, 1), "_epoch": int(now), "_pieces": len(chunks) + unit_chunks,
     "_next": sorted(next_due), "_last_unit": last_unit,
+    "_finds": {
+        "gw": [{"n": i + 1, "t": mt, "size": size2(pp)} for i, (pp, mt) in enumerate(finds_gw)],
+        "kw": [{"n": i + 1, "t": mt, "size": "10^%d" % int(math.floor(math.log10(pp))), "smallest": c}
+               for i, (pp, mt, c) in enumerate(finds_kw)],
+    },
     "_batches": [{"t": u["t"], "primes": u["prp"], "x": u["close"][0][0] if u["close"] else None,
                   "q": u["close"][0][1] if u["close"] else None}
                  for u in sorted(ulist, key=lambda u: -u["t"])[:12]],

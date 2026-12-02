@@ -91,7 +91,7 @@ table.srch tbody tr:first-child td{font-weight:400}
 table.srch b{font-weight:600}
 table.nm td.num{text-align:right;padding-right:1rem}
 table.nm th:nth-child(3){text-align:right;padding-right:1rem}
-table.nm tbody tr:first-child td{font-weight:600}
+.nmgrid table.nm tbody tr:first-child td{font-weight:600}
 .nmgrid{display:grid;grid-template-columns:1fr;gap:1.4rem;margin:.6rem 0}
 @media (min-width:46rem){.nmgrid{grid-template-columns:1fr 1fr}}
 h3.sub{font-variant:small-caps;letter-spacing:.06em;font-weight:600;margin:1.4rem 0 .2rem}
@@ -330,7 +330,8 @@ def batch_rows(lst):
 
 def page(path, title, body, active="", script=""):
     up = "../" * path.count("/")
-    nav = [("", "Home", "home"), ("discoveries/", "Discoveries", "disc"), ("coverage/", "Coverage", "cov"),
+    nav = [("", "Home", "home"), ("discoveries/", "Discoveries", "disc"), ("primes/", "New primes", "pr"),
+           ("coverage/", "Coverage", "cov"),
            ("about/", "How it works", "about")]
     links = "".join('<a href="%s"%s>%s</a>' % ((up + href) or "./", ' class="on"' if key == active else "", name)
                     for href, name, key in nav)
@@ -502,6 +503,35 @@ about <span id="rate">%s</span> primes per second.</p>
                 name, esc(nice_date(e["date"])), esc(e.get("kind", "result")), esc(e["title"]), md_inline(e["summary"]),
                 paragraphs(e.get("details", "")), esc(url), esc(label), pager)
             page("%s/%s/index.html" % (sec, e["id"]), e["title"], b, key)
+
+    # ---- new primes: one row per find, with its date and rough size only
+    fd = status.get("_finds") or {}
+
+    def when(t):
+        return datetime.fromtimestamp(t, timezone.utc).strftime("%-d %b %Y, %H:%M UTC")
+
+    gw_rows = "".join("<tr><td>%d</td><td>%s</td><td>about %s</td></tr>" % (r["n"], when(r["t"]), esc(r["size"]))
+                      for r in reversed(fd.get("gw", [])))
+    kw_rows = "".join("<tr><td>%d</td><td>%s</td><td>between %s and 10 times that</td><td>%s</td></tr>"
+                      % (r["n"], when(r["t"]), esc(r["size"]), "certified smallest" if r["smallest"] else "smallest so far; re-scan under way")
+                      for r in reversed(fd.get("kw", [])))
+    pr = """<h1>New primes</h1>
+<p class="lead">Every individual prime the searches have found, as it is found. A third Wieferich prime would head this page.</p>
+<p class="note">Each prime here has been verified independently with exact arithmetic. The primes themselves, and the
+bases or sequences they belong to, are withheld until they have been reported; this page records when each was found
+and roughly how large it is.</p>
+<h2>Wieferich primes, base 2</h2>
+<p>None yet. Known: 1093 and 3511.</p>
+<h2>Generalised Wieferich primes</h2>
+<p>Primes <i>p</i> with <i>b</i><sup><i>p</i>&minus;1</sup> &equiv; 1 (mod <i>p</i><sup>2</sup>) for some base <i>b</i> from 1053 to 10125, beyond the limit of the
+published tables. %d found.</p>
+<table class="nm"><thead><tr><th>#</th><th>found</th><th>size of the prime</th></tr></thead><tbody>%s</tbody></table>
+<h2>k-Wall-Sun-Sun primes</h2>
+<p>The analogue of a Wieferich prime for a family of Fibonacci-like sequences. Each of these settles a value of
+<i>k</i> for which no such prime was known. %d found.</p>
+<table class="nm"><thead><tr><th>#</th><th>found</th><th>size of the prime</th><th>status</th></tr></thead><tbody>%s</tbody></table>
+""" % (len(fd.get("gw", [])), gw_rows, len(fd.get("kw", [])), kw_rows)
+    page("primes/index.html", "New primes", pr, "pr")
 
     # ---- about
     with open(os.path.join(ROOT, "about.md"), encoding="utf-8") as f:
