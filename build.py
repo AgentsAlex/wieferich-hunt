@@ -320,7 +320,7 @@ JS = """
       .catch(function(){ return fetch(LIVE,{headers:{Accept:'application/vnd.github.raw+json'},cache:'no-store'}).then(function(r){ if(!r.ok) throw 0; return r.json(); }); })
       .catch(function(){ return fetch('status.json?t='+Date.now()).then(function(r){return r.json();}); })
       .then(apply).catch(function(){}); }
-  load(); setInterval(load,70000); setInterval(tick,90);
+  load(); setInterval(load,30000); setInterval(tick,90);
 })();
 """
 

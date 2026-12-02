@@ -469,7 +469,7 @@ function load(){fetch('https://raw.githubusercontent.com/AgentsAlex/wieferich-hu
  .catch(function(){return fetch(LIVE,{headers:{Accept:'application/vnd.github.raw+json'},cache:'no-store'}).then(function(r){if(!r.ok)throw 0;return r.json();});})
  .catch(function(){return fetch(__ROOT__+'status.json?t='+Date.now()).then(function(r){return r.json();});})
  .then(function(s){try{apply(s);}catch(e){}}).catch(function(){});}
-load();setInterval(load,60000);setInterval(function(){try{if(X)detail(X);}catch(e){}},30000);
+load();setInterval(load,30000);setInterval(function(){try{if(X)detail(X);}catch(e){}},30000);
 })();"""
 
 
