@@ -1,5 +1,5 @@
 {
- "updated": "1 December 2026, 18:44 (Pacific time)",
+ "updated": "1 December 2026, 18:45 (Pacific time)",
  "headline": "Looking for the third Wieferich prime",
  "intro": "Only two Wieferich primes are known: **1093** and **3511**, both found over a century ago. Every prime up to about 2^64 has been checked by earlier searches without finding another.\n\nThis project searches beyond that point, and logs everything it finds along the way, including near misses and new primes of closely related kinds.",
  "stats": [
@@ -8,7 +8,7 @@
    "label": "third Wieferich prime found yet"
   },
   {
-   "value": "2^64 + 1.4 × 10^14",
+   "value": "2^64 + 1.9 × 10^14",
    "label": "every prime tested up to here, without a gap"
   },
   {
@@ -27,18 +27,18 @@
  "note": "New primes are listed by count only. Their values are withheld until they have been reported.",
  "_best_nm": 7.998976734188071e-14,
  "_best_q": -737781,
- "_primes": 3172519515025,
- "_inflight": 0,
- "_rate": 0.0,
- "_epoch": 1796179491,
- "_chunks": 32768,
+ "_primes": 4362214428551,
+ "_inflight": 24097798126,
+ "_rate": 1321883237.3,
+ "_epoch": 1796179512,
+ "_chunks": 45056,
  "_searches": [
   {
    "name": "Wieferich primes, base 2",
    "where": "primes 2^64 + d",
-   "done": "every prime to 2^64 + 1.4 × 10^14",
-   "pace": "between units",
-   "eta": "",
+   "done": "every prime to 2^64 + 1.9 × 10^14",
+   "pace": "13.7 chunks of 2^32 per second",
+   "eta": "about 28 days to reach 2^64 + 2^57 at this pace",
    "found": "none; closest quotient -737,781"
   },
   {
@@ -102,83 +102,83 @@
    "t": 1796157365
   },
   {
+   "x": 1.2273826098615823e-12,
+   "q": 11320698,
+   "by": "Forge",
+   "t": 1796179494
+  },
+  {
+   "x": 1.291794077867256e-12,
+   "q": 11914819,
+   "by": "Forge",
+   "t": 1796179494
+  },
+  {
    "x": 1.4781352372817492e-12,
    "q": 13633420,
    "by": "Swarm",
    "t": 1796174202
-  },
-  {
-   "x": 1.7633012160959283e-12,
-   "q": 16263684,
-   "by": "Forge",
-   "t": 1796172119
-  },
-  {
-   "x": 1.8115312805954168e-12,
-   "q": 16708458,
-   "by": "Swarm",
-   "t": 1796172596
   }
  ],
  "_recent": [
   {
-   "t": 1796174702,
-   "x": 9.128123772160334e-11,
-   "q": 841921974,
+   "t": 1796179494,
+   "x": 9.935340585036313e-11,
+   "q": -916380581,
    "by": "Forge"
   },
   {
-   "t": 1796174702,
-   "x": 7.732346217461853e-12,
-   "q": 71318404,
+   "t": 1796179494,
+   "x": 9.895656837363133e-11,
+   "q": 912720623,
    "by": "Forge"
   },
   {
-   "t": 1796174510,
-   "x": 9.95196182508747e-11,
-   "q": -917908630,
+   "t": 1796179494,
+   "x": 9.540921956343501e-11,
+   "q": -880002692,
    "by": "Forge"
   },
   {
-   "t": 1796174510,
-   "x": 9.846176521671489e-11,
-   "q": -908152908,
+   "t": 1796179494,
+   "x": 9.429889663955783e-11,
+   "q": 869762806,
    "by": "Forge"
   },
   {
-   "t": 1796174510,
-   "x": 9.757643128017873e-11,
-   "q": 899985778,
+   "t": 1796179494,
+   "x": 9.32313282451828e-11,
+   "q": 859915156,
    "by": "Forge"
   },
   {
-   "t": 1796174510,
-   "x": 9.73277171762983e-11,
-   "q": -897692222,
+   "t": 1796179494,
+   "x": 9.295191274535157e-11,
+   "q": 857337462,
    "by": "Forge"
   },
   {
-   "t": 1796174510,
-   "x": 9.707986876216661e-11,
-   "q": -895406837,
+   "t": 1796179494,
+   "x": 9.278486652366196e-11,
+   "q": -855797168,
    "by": "Forge"
   },
   {
-   "t": 1796174510,
-   "x": 9.316543475752968e-11,
-   "q": -859302040,
+   "t": 1796179494,
+   "x": 9.102674828253147e-11,
+   "q": -839580969,
    "by": "Forge"
   },
   {
-   "t": 1796174510,
-   "x": 9.281240396015404e-11,
-   "q": 856045247,
+   "t": 1796179494,
+   "x": 8.988312329950198e-11,
+   "q": -829033910,
    "by": "Forge"
   },
   {
-   "t": 1796174510,
-   "x": 9.177637561490112e-11,
-   "q": -846490773,
+   "t": 1796179494,
+   "x": 8.96929015105935e-11,
+   "q": 827279429,
    "by": "Forge"
   }
  ]
