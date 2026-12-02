@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
-"""Refresh status.json and add log entries from the search project's own result files.
+"""Refresh status.json (and live.json) and add log entries from the search project's own result files.
 
 Runs on the coordinating computer (not in GitHub Actions):
-    python3 tools/update.py /path/to/project            # rewrite status.json, append new entries
-    python3 tools/update.py /path/to/project --push     # ... then commit and push if anything changed
+    python3 tools/update.py /path/to/project            # rewrite status.json + live.json, append new log entries
+    python3 tools/update.py /path/to/project --push     # ... then commit and push main if anything changed
 
-Only COUNTS and coverage are written. Prime values, bases and k values are never copied to this repository.
+Only counts, coverage, closeness values and Fermat quotients are written. Prime values, bases and k values are never
+copied to this repository.
 """
 import glob
 import json
@@ -13,11 +14,20 @@ import os
 import re
 import subprocess
 import sys
+import time
 from datetime import datetime
 
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 P = sys.argv[1]
 TWO64 = 2 ** 64
+CACHE = os.path.join(HERE, ".cache.json")
+WINDOW = 1200          # seconds: window for the measured rate of the CPU swarm
+RECENT_X = 1e-10       # a "close call" for the live feed
+SOURCES = [            # (directory, file-name pattern, label, counts toward the windowed rate)
+    ("frontier/out", r"chunk_(\d+)\.txt$", "laptop", False),
+    ("dist/data/results/frontier", r"chunk(\d+)_a\d+\.txt$", "Swarm", True),
+    ("frontier/forge", r"chunk_(\d+)\.txt$", "Forge", False),
+]
 
 
 def lines(pattern):
@@ -31,59 +41,87 @@ def lines(pattern):
     return out
 
 
-def contiguous(pattern, unit):
-    """Number of finished chunks 0..n-1 (files containing a DONE line), times unit."""
-    n = 0
-    while True:
-        fn = os.path.join(P, pattern % n)
-        try:
-            with open(fn) as f:
-                if "DONE" not in f.read():
-                    break
-        except OSError:
-            break
-        n += 1
-    return n * unit
-
-
-def primes_in(pattern, field):
-    t = 0
-    for fn in glob.glob(os.path.join(P, pattern)):
-        with open(fn) as f:
-            for ln in f:
-                if ln.startswith("DONE"):
-                    p = ln.split()
-                    try:
-                        t += int(p[field])
-                    except (IndexError, ValueError):
-                        pass
-    return t
-
-
 def sci(x):
     m, e = ("%.1e" % x).split("e")
     return "%s × 10^%d" % (m, int(e))
 
 
-def best_near_miss():
-    """(closeness, quotient) of the closest near miss in every checked result held here."""
-    best = None
-    for pat in ("frontier/out/chunk_*.txt", "dist/data/results/frontier/chunk*_a*.txt", "frontier/forge/chunk_*.txt"):
-        for fn in glob.glob(os.path.join(P, pat)):
-            with open(fn) as f:
+# ---- incremental scan of every checked result file (new files only)
+try:
+    C = json.load(open(CACHE))
+    assert C.get("v") == 2
+except Exception:
+    C = {"v": 2, "files": {}, "chunks": [], "primes": 0, "hits": 0, "top": [], "recent": [], "arrivals": []}
+seen_files = C["files"]
+chunks = set(C["chunks"])
+now = time.time()
+for d, rx, label, windowed in SOURCES:
+    full = os.path.join(P, d)
+    if not os.path.isdir(full):
+        continue
+    done_names = seen_files.setdefault(d, {})
+    with os.scandir(full) as it:
+        for ent in it:
+            m = re.search(rx, ent.name)
+            if not m or ent.name in done_names:
+                continue
+            k = int(m.group(1))
+            prp, nms, hits, ok = 0, [], 0, False
+            with open(ent.path) as f:
                 for ln in f:
                     if ln.startswith("NM"):
-                        _, d, a = ln.split()[:3]
-                        x = 2 * abs(int(a)) / (TWO64 + int(d))
-                        if best is None or x < best[0]:
-                            best = (x, int(a))
-    return best if best else (None, None)
+                        _, dd, a = ln.split()[:3]
+                        nms.append((2 * abs(int(a)) / (TWO64 + int(dd)), int(a)))
+                    elif ln.startswith("HIT"):
+                        hits += 1
+                    elif ln.startswith("DONE"):
+                        prp = int(ln.split()[6])
+                        ok = True
+            if not ok:
+                continue                      # unfinished file: look again next time
+            done_names[ent.name] = 1
+            if k in chunks:
+                continue                      # the same chunk from a second source: count once
+            chunks.add(k)
+            mt = int(ent.stat().st_mtime)
+            C["primes"] += prp
+            C["hits"] += hits
+            if windowed:
+                C["arrivals"].append([mt, prp])
+            for x, a in nms:
+                if x < RECENT_X:
+                    C["recent"].append([mt, x, a, label])
+                if len(C["top"]) < 40 or x < C["top"][-1][0]:
+                    C["top"].append([x, a, label, mt])
+                    C["top"].sort()
+                    del C["top"][40:]
+C["chunks"] = sorted(chunks)
+C["recent"] = sorted(C["recent"], reverse=True)[:60]
+C["arrivals"] = [a for a in C["arrivals"] if now - a[0] < 3 * WINDOW]
+json.dump(C, open(CACHE + ".tmp", "w"))
+os.replace(CACHE + ".tmp", CACHE)
 
+# contiguous coverage from chunk 0
+cont = 0
+while cont in chunks:
+    cont += 1
+frontier_d = cont * 2 ** 32
 
-frontier_d = contiguous("frontier/out/chunk_%d.txt", 2 ** 32)
-wss_d = contiguous("wss/out/wss_%d.txt", 2 ** 32)
-frontier_primes = primes_in("frontier/out/chunk_*.txt", 6)
-frontier_hits = sum(1 for ln in lines("frontier/out/chunk_*.txt") if ln.startswith("HIT"))
+# ---- rate: CPU swarm arrivals in the window + the Forge's last unit over the time between its last two units
+rate = sum(p for t, p in C["arrivals"] if now - t < WINDOW) / float(WINDOW)
+try:
+    led = [ln.split() for ln in open(os.path.join(P, "ops/forge_units/ledger.txt")) if ln.strip()]
+    by = {}
+    for t, name, prp, machine in led[-40:]:
+        by.setdefault(machine, []).append((int(t), int(prp)))
+    for machine, u in by.items():
+        if len(u) >= 2:
+            gap = u[-1][0] - u[-2][0]
+            if 0 < gap and now - u[-1][0] < 2 * gap + 300:
+                rate += u[-1][1] / float(gap)
+except OSError:
+    pass
+
 gw = len(lines("multibase/run3/mb3_*.txt"))
 kw_solved = len({ln.split()[0] for ln in lines("kwss/out/chunk_*.txt") if ln.split()[0].isdigit()})
 cert = set()
@@ -94,7 +132,7 @@ try:
             cert.add(m.group(1))
 except OSError:
     pass
-nm, nm_q = best_near_miss()
+nm, nm_q = (C["top"][0][0], C["top"][0][1]) if C["top"] else (None, None)
 today = datetime.now().strftime("%Y-%m-%d")
 
 status = {
@@ -105,13 +143,18 @@ status = {
              "beyond that point, and logs everything it finds along the way, including near misses and new primes "
              "of closely related kinds.",
     "stats": [
-        {"value": "No" if frontier_hits == 0 else "YES", "label": "third Wieferich prime found yet"},
-                {"value": "2^64 + " + sci(frontier_d), "label": "every prime tested up to here"},
-        {"value": sci(nm) if nm else "-", "label": "closest near miss, quotient {:,} (0 would be a hit)".format(nm_q) if nm_q else "closest near miss"},
+        {"value": "No" if C["hits"] == 0 else "YES", "label": "third Wieferich prime found yet"},
+        {"value": "2^64 + " + sci(frontier_d), "label": "every prime tested up to here, without a gap"},
+        {"value": sci(nm) if nm else "-",
+         "label": "closest near miss, quotient {:,} (0 would be a hit)".format(nm_q) if nm_q else "closest near miss"},
         {"value": str(kw_solved), "label": "open k-Wall-Sun-Sun cases solved (%d certified smallest)" % len(cert)},
         {"value": str(gw), "label": "new generalised Wieferich primes"},
     ],
     "note": "New primes are listed by count only. Their values are withheld until they have been reported.",
+    "_best_nm": nm, "_best_q": nm_q,
+    "_primes": C["primes"], "_rate": round(rate, 1), "_epoch": int(now), "_chunks": len(chunks),
+    "_top": [{"x": x, "q": a, "by": lab, "t": t} for x, a, lab, t in C["top"][:10]],
+    "_recent": [{"t": t, "x": x, "q": a, "by": lab} for t, x, a, lab in C["recent"][:10]],
 }
 
 with open(os.path.join(HERE, "discoveries.json"), encoding="utf-8") as f:
@@ -127,8 +170,8 @@ def add(id_, kind, title, summary):
         added.append(id_)
 
 
-if frontier_hits:
-    add("wieferich-hit-%d" % frontier_hits, "discovery", "A candidate third Wieferich prime",
+if C["hits"]:
+    add("wieferich-hit-%d" % C["hits"], "discovery", "A candidate third Wieferich prime",
         "The scanner has reported a hit. It is being verified independently before anything more is said.")
 have_gw = max([int(i.split("-")[-1]) for i in ids if i.startswith("gw-total-")] or [0])
 if gw > have_gw:
@@ -152,45 +195,21 @@ try:
 except (OSError, ValueError):
     pass
 if nm and prev and nm < prev * 0.999:
-    add("nm-" + ("%.2e" % nm).replace(".", "p").replace("e-", "e-"), "near miss",
-        "New closest near miss: %s" % sci(nm),
+    add("nm-" + ("%.2e" % nm).replace(".", "p"), "near miss", "New closest near miss: %s" % sci(nm),
         "A prime above 2^64 came within %s of being a Wieferich prime, relative to its size. Its Fermat quotient is "
         "**%s**; a Wieferich prime has quotient 0. The previous best was %s." % (sci(nm), "{:,}".format(nm_q), sci(prev)))
-status["_best_nm"] = nm
-status["_best_q"] = nm_q
-# live counter: every chunk whose result has been received and checked, from this computer and from the others.
-# Rate = primes in results that arrived in the last 20 minutes, per second.
-import time
-WINDOW = 1200
-seen, total, recent = set(), 0, 0
-sources = [("frontier/out/chunk_*.txt", r"chunk_(\d+)\.txt$"), ("dist/data/results/frontier/chunk*_a*.txt", r"chunk(\d+)_a\d+\.txt$"),
-           ("frontier/forge/chunk_*.txt", r"chunk_(\d+)\.txt$")]
-for pat, rx in sources:
-    for fn in glob.glob(os.path.join(P, pat)):
-        m = re.search(rx, fn)
-        if not m or int(m.group(1)) in seen:
-            continue
-        with open(fn) as f:
-            for ln in f:
-                if ln.startswith("DONE"):
-                    n = int(ln.split()[6])
-                    seen.add(int(m.group(1)))
-                    total += n
-                    if time.time() - os.path.getmtime(fn) < WINDOW:
-                        recent += n
-status["_primes"] = total
-status["_rate"] = round(recent / float(WINDOW), 1)
-status["_epoch"] = int(time.time())
-status["_chunks"] = len(seen)
 
-with open(os.path.join(HERE, "status.json"), "w", encoding="utf-8") as f:
-    json.dump(status, f, indent=1, ensure_ascii=False)
-    f.write("\n")
+for name in ("status.json", "live.json"):
+    with open(os.path.join(HERE, name), "w", encoding="utf-8") as f:
+        json.dump(status, f, indent=1, ensure_ascii=False)
+        f.write("\n")
 if added:
     with open(os.path.join(HERE, "discoveries.json"), "w", encoding="utf-8") as f:
         json.dump(entries, f, indent=1, ensure_ascii=False)
         f.write("\n")
 print("status written; new entries:", added or "none")
+if added:
+    open(os.path.join(HERE, ".push_now"), "w").close()
 
 if "--push" in sys.argv:
     run = lambda *a: subprocess.run(a, cwd=HERE, check=True)

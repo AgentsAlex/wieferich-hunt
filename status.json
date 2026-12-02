@@ -1,5 +1,5 @@
 {
- "updated": "1 December 2026, 16:42 (Pacific time)",
+ "updated": "1 December 2026, 16:43 (Pacific time)",
  "headline": "Looking for the third Wieferich prime",
  "intro": "Only two Wieferich primes are known: **1093** and **3511**, both found over a century ago. Every prime up to about 2^64 has been checked by earlier searches without finding another.\n\nThis project searches beyond that point, and logs everything it finds along the way, including near misses and new primes of closely related kinds.",
  "stats": [
@@ -9,7 +9,7 @@
   },
   {
    "value": "2^64 + 2.5 × 10^13",
-   "label": "every prime tested up to here"
+   "label": "every prime tested up to here, without a gap"
   },
   {
    "value": "8.0 × 10^-14",
@@ -28,7 +28,131 @@
  "_best_nm": 7.998976734188071e-14,
  "_best_q": -737781,
  "_primes": 2303388040551,
- "_rate": 1332694496.6,
- "_epoch": 1796172128,
- "_chunks": 23791
+ "_rate": 10811318.1,
+ "_epoch": 1796172203,
+ "_chunks": 23791,
+ "_top": [
+  {
+   "x": 7.998976734188071e-14,
+   "q": -737781,
+   "by": "Forge",
+   "t": 1796172119
+  },
+  {
+   "x": 2.5339652222921084e-13,
+   "q": 2337183,
+   "by": "Forge",
+   "t": 1796172118
+  },
+  {
+   "x": 3.318422592279264e-13,
+   "q": 3060720,
+   "by": "Forge",
+   "t": 1796172118
+  },
+  {
+   "x": 4.668613708314687e-13,
+   "q": 4306064,
+   "by": "Forge",
+   "t": 1796172119
+  },
+  {
+   "x": 5.032874252404922e-13,
+   "q": 4642013,
+   "by": "laptop",
+   "t": 1796167672
+  },
+  {
+   "x": 6.55200394671261e-13,
+   "q": -6043188,
+   "by": "Forge",
+   "t": 1796172118
+  },
+  {
+   "x": 1.1633036702767963e-12,
+   "q": 10729591,
+   "by": "laptop",
+   "t": 1796157365
+  },
+  {
+   "x": 1.7633012160959283e-12,
+   "q": 16263684,
+   "by": "Forge",
+   "t": 1796172119
+  },
+  {
+   "x": 1.9246035736426165e-12,
+   "q": -17751410,
+   "by": "Forge",
+   "t": 1796172118
+  },
+  {
+   "x": 2.0989422348070053e-12,
+   "q": -19359335,
+   "by": "laptop",
+   "t": 1796151580
+  }
+ ],
+ "_recent": [
+  {
+   "t": 1796172119,
+   "x": 9.689258938606671e-11,
+   "q": -893682279,
+   "by": "Forge"
+  },
+  {
+   "t": 1796172119,
+   "x": 9.556623851920628e-11,
+   "q": 881448037,
+   "by": "Forge"
+  },
+  {
+   "t": 1796172119,
+   "x": 9.552774340006372e-11,
+   "q": 881094180,
+   "by": "Forge"
+  },
+  {
+   "t": 1796172119,
+   "x": 9.496048804768354e-11,
+   "q": -875861702,
+   "by": "Forge"
+  },
+  {
+   "t": 1796172119,
+   "x": 9.465571108087723e-11,
+   "q": 873049717,
+   "by": "Forge"
+  },
+  {
+   "t": 1796172119,
+   "x": 9.42656880063851e-11,
+   "q": 869452415,
+   "by": "Forge"
+  },
+  {
+   "t": 1796172119,
+   "x": 9.115216960570611e-11,
+   "q": 840735855,
+   "by": "Forge"
+  },
+  {
+   "t": 1796172119,
+   "x": 9.005913112895945e-11,
+   "q": -830653590,
+   "by": "Forge"
+  },
+  {
+   "t": 1796172119,
+   "x": 8.936225466270528e-11,
+   "q": -824227340,
+   "by": "Forge"
+  },
+  {
+   "t": 1796172119,
+   "x": 8.867885956991416e-11,
+   "q": -817923458,
+   "by": "Forge"
+  }
+ ]
 }

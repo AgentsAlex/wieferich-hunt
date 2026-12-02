@@ -161,21 +161,43 @@ h2::before{background:var(--grad);width:.7rem;height:.7rem}
 .tag{border-color:transparent;background:color-mix(in srgb,var(--c2) 14%,transparent);color:var(--fg)}
 .note{border-left-color:var(--c4)}
 a{text-decoration-color:color-mix(in srgb,var(--accent) 45%,transparent);text-underline-offset:.15em}
+.nmgrid{display:grid;grid-template-columns:1fr;gap:1.2rem;margin:.8rem 0}
+@media (min-width:46rem){.nmgrid{grid-template-columns:1fr 1fr}}
+.nmgrid h3{font:600 13px/1 system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--c2);margin:.2rem 0 .5rem}
+table.nm{width:100%;border-collapse:collapse;font:14px/1.45 system-ui,sans-serif;background:var(--card);border-radius:12px;overflow:hidden;
+border:1px solid var(--line)}
+table.nm th{text-align:left;font-weight:600;color:var(--muted);font-size:12px;padding:.45rem .6rem;border-bottom:1px solid var(--line)}
+table.nm td{padding:.38rem .6rem;border-bottom:1px solid color-mix(in srgb,var(--line) 55%,transparent);font-variant-numeric:tabular-nums;white-space:nowrap}
+table.nm tr:last-child td{border-bottom:0}
+table.nm td.num{font-family:ui-monospace,Menlo,Consolas,monospace;color:var(--c1);font-weight:600}
+table.nm tbody tr:first-child td{background:color-mix(in srgb,var(--c4) 12%,transparent)}
 """
 
 JS = """
 (function(){
   var el=document.getElementById('live-n'); if(!el) return;
-  var S=null;
+  var S=null, LIVE='https://api.github.com/repos/AgentsAlex/wieferich-hunt/contents/live.json?ref=live';
   function fmt(n){return Math.floor(n).toString().replace(/\\B(?=(\\d{3})+(?!\\d))/g,',');}
+  function q(n){return (n<0?'\\u2212':'')+fmt(Math.abs(n));}
+  function ago(t){var d=Math.max(0,Date.now()/1000-t); if(d<90) return 'just now'; if(d<5400) return Math.round(d/60)+' min ago';
+    if(d<129600) return Math.round(d/3600)+' h ago'; return Math.round(d/86400)+' days ago';}
+  function rows(list,rank){ return (list||[]).map(function(r,i){ return '<tr><td>'+(rank?i+1:ago(r.t))+'</td><td>'+r.x.toExponential(2)+
+    '</td><td class="num">'+q(r.q)+'</td><td>'+(rank?ago(r.t)+' \\u00b7 ':'')+r.by+'</td></tr>'; }).join(''); }
   function tick(){ if(!S||!S._primes) return;
-    var dt=Math.min(Math.max(Date.now()/1000-S._epoch,0),900);
+    var dt=Math.min(Math.max(Date.now()/1000-S._epoch,0),300);
     el.textContent=fmt(S._primes+(S._rate||0)*dt); }
-  function load(){ fetch('status.json?t='+Date.now()).then(function(r){return r.json();}).then(function(s){
-      S=s; var c=document.querySelectorAll('.stat b');
-      (s.stats||[]).forEach(function(x,i){ if(c[i]) c[i].textContent=x.value; });
-      var u=document.getElementById('upd'); if(u) u.textContent=s.updated; tick(); }).catch(function(){}); }
-  load(); setInterval(load,60000); setInterval(tick,90);
+  function apply(s){ if(!s||!s._epoch||(S&&s._epoch<S._epoch)) return; S=s;
+    var c=document.querySelectorAll('.stat b'), l=document.querySelectorAll('.stat span');
+    (s.stats||[]).forEach(function(x,i){ if(c[i]) c[i].textContent=x.value; if(l[i]) l[i].textContent=x.label; });
+    var u=document.getElementById('upd'); if(u) u.textContent=s.updated;
+    var a=document.getElementById('nm-top'), b=document.getElementById('nm-recent');
+    if(a) a.innerHTML=rows(s._top,true); if(b) b.innerHTML=rows(s._recent,false);
+    var r=document.getElementById('rate'); if(r) r.textContent=fmt(s._rate||0); tick(); }
+  function load(){ fetch(LIVE,{headers:{Accept:'application/vnd.github.raw+json'},cache:'no-store'})
+      .then(function(r){ if(!r.ok) throw 0; return r.json(); })
+      .catch(function(){ return fetch('status.json?t='+Date.now()).then(function(r){return r.json();}); })
+      .then(apply).catch(function(){}); }
+  load(); setInterval(load,70000); setInterval(tick,90);
 })();
 """
 
@@ -310,6 +332,16 @@ def gauge_svg(x):
     return "".join(out)
 
 
+def nm_rows(lst, rank):
+    out = []
+    for i, r in enumerate(lst or []):
+        when = datetime.fromtimestamp(r["t"]).strftime("%-d %b %H:%M")
+        qq = ("−" if r["q"] < 0 else "") + "{:,}".format(abs(r["q"]))
+        out.append("<tr><td>%s</td><td>%.2e</td><td class=\"num\">%s</td><td>%s</td></tr>"
+                   % (i + 1 if rank else when, r["x"], qq, (when + " · " if rank else "") + esc(r["by"])))
+    return "".join(out)
+
+
 def page(path, title, body, active="", script=""):
     up = "../" * path.count("/")
     nav = [("", "Home", "home"), ("discoveries/", "Discoveries", "disc"), ("about/", "How it works", "about")]
@@ -391,7 +423,7 @@ def main():
     if primes:
         live = ('<div class="live"><div class="n" id="live-n">{:,}</div><div class="l"><span class="dotlive"></span>'
                 'primes above 2<sup>64</sup> tested and checked so far, on every computer in the search. Exact at '
-                'each update; between updates it advances at the rate measured over the last 20 minutes.</div></div>').format(primes)
+                'each update, about once a minute; in between it advances at the measured pace of checked results.</div></div>').format(primes)
     nm = status.get("_best_nm")
     gauge = ""
     if nm:
@@ -412,12 +444,22 @@ are Wieferich primes. The third, if it exists, lies far beyond this picture.</p>
 <div class="stats">%s</div>
 %s
 %s
+<h2>Near misses, live</h2>
+<p>Every prime gets a Fermat quotient; a Wieferich prime's is exactly 0. These are the smallest seen so far, and the
+most recent close calls as results come in. "Closeness" is the quotient's size relative to the prime.</p>
+<div class="nmgrid"><div><h3>Ten closest so far</h3>
+<table class="nm"><thead><tr><th>#</th><th>closeness</th><th>quotient</th><th>found</th></tr></thead><tbody id="nm-top">%s</tbody></table></div>
+<div><h3>Latest close calls</h3>
+<table class="nm"><thead><tr><th>when</th><th>closeness</th><th>quotient</th><th>by</th></tr></thead><tbody id="nm-recent">%s</tbody></table></div></div>
+<p class="meta">Refreshes about once a minute. Results appear here after they have been checked. Current pace:
+about <span id="rate">%s</span> primes per second.</p>
 <h2>Latest entries</h2>
 <div class="tl">%s</div>
 <p><a href="discoveries/">All %d entries →</a></p>
 """ % (esc(status.get("headline", TITLE)), paragraphs(status.get("intro", "")), spiral_svg(), live,
        esc(status.get("updated", "")), stats,
        ('<p class="note">%s</p>' % md_inline(status["note"])) if status.get("note") else "", gauge,
+       nm_rows(status.get("_top"), True), nm_rows(status.get("_recent"), False), "{:,}".format(int(status.get("_rate", 0))),
        "".join(entry_card(e, "") for e in entries[:5]), len(entries))
     page("index.html", TITLE, home, "home", JS)
 

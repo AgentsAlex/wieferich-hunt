@@ -1,2 +1,6 @@
 _site/
 __pycache__/
+.cache.json
+.cache.json.tmp
+live.json
+.push_now

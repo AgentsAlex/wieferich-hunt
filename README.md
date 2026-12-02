@@ -29,7 +29,7 @@ Add one entry to `discoveries.json` and push. That is the only step.
 - `.github/workflows/pages.yml` runs on every push to `main`. It runs `python3 build.py`, which turns
   `discoveries.json`, `status.json` and `about.md` into a static site in `_site/`, and deploys it to GitHub Pages.
   There are no dependencies beyond Python's standard library.
-- `tools/update.py` runs on the coordinating computer every 10 minutes. It reads the search's own result files, rewrites
+- `tools/update.py` runs on the coordinating computer every minute. It reads the search's own result files, rewrites
   `status.json` (the numbers on the home page) and appends an entry to `discoveries.json` whenever a count goes up,
   a coverage milestone is passed or a new closest near miss appears. With `--push` it commits and pushes, which
   triggers the rebuild.
@@ -47,3 +47,10 @@ python3 -m http.server -d _site 8000
 The home page fetches `status.json` once a minute, so an open tab picks up new numbers without a reload. The large
 counter of primes tested ticks between updates using the measured rate from the last hour; it is an estimate until
 the next update replaces it with the exact figure.
+
+## Once-a-minute data
+
+GitHub Pages allows only about ten deploys an hour, so the minute-by-minute numbers do not go through a deploy.
+The updater writes `live.json` to the `live` branch every minute (one commit, amended in place), and the home page
+reads that file directly through the GitHub API about once a minute, falling back to the deployed `status.json`.
+The `main` branch is pushed, and the site rebuilt, when the log gains an entry and otherwise every 15 minutes.
