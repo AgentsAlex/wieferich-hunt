@@ -1,5 +1,5 @@
 {
- "updated": "1 December 2026, 19:00 (Pacific time)",
+ "updated": "1 December 2026, 19:02 (Pacific time)",
  "headline": "Looking for the third Wieferich prime",
  "intro": "Only two Wieferich primes are known: **1093** and **3511**, both found over a century ago. Every prime up to about 2^64 has been checked by earlier searches without finding another.\n\nThis project searches beyond that point, and logs everything it finds along the way, including near misses and new primes of closely related kinds.",
  "stats": [
@@ -28,9 +28,9 @@
  "_best_nm": 7.998976734188071e-14,
  "_best_q": -737781,
  "_primes": 5551908372310,
- "_inflight": 33762318276,
+ "_inflight": 202895357296,
  "_rate": 1293145591.0,
- "_epoch": 1796180440,
+ "_epoch": 1796180570,
  "_chunks": 57344,
  "_next": [
   1796181334
@@ -45,7 +45,7 @@
    "name": "Wieferich primes, base 2",
    "where": "primes 2^64 + d",
    "done": "every prime to 2^64 + 2.5 × 10^14",
-   "pace": "13.4 chunks of 2^32 per second",
+   "pace": "1.29 billion primes per second",
    "eta": "about 29 days to reach 2^64 + 2^57 at this pace",
    "found": "none; closest quotient -737,781"
   },

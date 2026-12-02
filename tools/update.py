@@ -197,7 +197,7 @@ status = {
     "_searches": [
         {"name": "Wieferich primes, base 2", "where": "primes 2^64 + d",
          "done": "every prime to 2^64 + %s" % sci(frontier_d),
-         "pace": ("%.1f chunks of 2^32 per second" % chunk_rate) if chunk_rate else "between units",
+         "pace": ("%.2f billion primes per second" % (unit_rate / 1e9)) if chunk_rate else "between units",
          "eta": ("about %.0f days to reach 2^64 + 2^57 at this pace" % ((2 ** 25 - cont) / chunk_rate / 86400)) if chunk_rate else "",
          "found": "none; closest quotient {:,}".format(nm_q) if nm_q else "none"},
         {"name": "Generalised Wieferich primes, bases 1053 to 10125", "where": "primes above 4.8 × 10^12",
