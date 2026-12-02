@@ -1,5 +1,5 @@
 {
- "updated": "1 December 2026, 19:45 (Pacific time)",
+ "updated": "1 December 2026, 19:50 (Pacific time)",
  "headline": "Looking for the third Wieferich prime",
  "intro": "Only two Wieferich primes are known: **1093** and **3511**, both found over a century ago. Every prime up to about 2^64 has been checked by earlier searches without finding another.\n\nThis project searches beyond that point, and logs everything it finds along the way, including near misses and new primes of closely related kinds.",
  "stats": [
@@ -20,7 +20,7 @@
    "label": "open k-Wall-Sun-Sun cases solved (19 certified smallest)"
   },
   {
-   "value": "8",
+   "value": "11",
    "label": "new generalised Wieferich primes"
   }
  ],
@@ -28,9 +28,9 @@
  "_best_nm": 7.998976734188071e-14,
  "_best_q": -737781,
  "_primes": 9120992652239,
- "_inflight": 823649061266,
+ "_inflight": 1398384437276,
  "_rate": 1847353094.7,
- "_epoch": 1796183102,
+ "_epoch": 1796183413,
  "_pieces": 94208,
  "_next": [
   1796183301
@@ -85,10 +85,10 @@
   {
    "name": "Generalised Wieferich primes, bases 1053 to 10125",
    "where": "primes above 4.8 × 10^12",
-   "done": "every prime to 5.000 × 10^12 (bases with all prime factors ≤ 2003)",
-   "pace": "0.30 million primes per second, each tested against 7,522 bases",
+   "done": "every prime to 5.050 × 10^12 (bases with all prime factors ≤ 2003)",
+   "pace": "1.25 million primes per second, each tested against 7,522 bases",
    "eta": "",
-   "found": "8 new primes"
+   "found": "11 new primes"
   },
   {
    "name": "k-Wall-Sun-Sun primes, 55 open k up to 1024",

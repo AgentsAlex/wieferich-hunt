@@ -161,5 +161,12 @@
   "kind": "discovery",
   "title": "New generalised Wieferich prime: 8 in total",
   "summary": "The all-bases search found 1 more, bringing the total to 8."
+ },
+ {
+  "id": "gw-total-11",
+  "date": "2026-12-01",
+  "kind": "discovery",
+  "title": "New generalised Wieferich prime: 11 in total",
+  "summary": "The all-bases search found 3 more, bringing the total to 11."
  }
 ]
