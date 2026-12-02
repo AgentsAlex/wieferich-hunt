@@ -163,6 +163,23 @@ frontier_d = cont * 2 ** 32
 rate = sum(p for t, p in C["arrivals"] if now - t < WINDOW) / float(WINDOW) + unit_rate
 
 gw = len(lines("multibase/run3/mb3_*.txt"))
+# all-bases coverage: blocks [k e9, (k+1) e9) with a finished file, contiguous from 4.8e12; pace from the unit ledger
+ab_done = set()
+for fn in glob.glob(os.path.join(P, "multibase/run3/mb3_*_L2003.txt")):
+    m = re.search(r"mb3_(\d+)_(\d+)_L2003\.txt$", fn)
+    if m and int(m.group(2)) - int(m.group(1)) == 10 ** 9:
+        ab_done.add(int(m.group(1)) // 10 ** 9)
+ab_cont = 4800
+while ab_cont in ab_done:
+    ab_cont += 1
+ab_rate, ab_next = 0.0, []
+try:
+    for ln in open(os.path.join(P, "multibase/allbases_units.jsonl")):
+        u = json.loads(ln)
+        if now - u["t"] < 1800:
+            ab_rate += u["primes"] / 1800.0
+except OSError:
+    pass
 kw_solved = len({ln.split()[0] for ln in lines("kwss/out/chunk_*.txt") if ln.split()[0].isdigit()})
 cert = set()
 try:
@@ -205,7 +222,8 @@ status = {
          "eta": ("about %.0f days to reach 2^64 + 2^57 at this pace" % ((2 ** 25 - cont) / chunk_rate / 86400)) if chunk_rate else "",
          "found": "none; closest quotient {:,}".format(nm_q) if nm_q else "none"},
         {"name": "Generalised Wieferich primes, bases 1053 to 10125", "where": "primes above 4.8 × 10^12",
-         "done": "every prime to 5.0 × 10^12 (bases with all prime factors ≤ 2003)", "pace": "faster scanner in preparation",
+         "done": "every prime to %.3f × 10^12 (bases with all prime factors ≤ 2003)" % (ab_cont / 1000.0),
+         "pace": ("%.2f million primes per second, each tested against 7,522 bases" % (ab_rate / 1e6)) if ab_rate else "between units",
          "eta": "", "found": "%d new primes" % gw},
         {"name": "k-Wall-Sun-Sun primes, 55 open k up to 1024", "where": "primes below 10^12",
          "done": "complete to 10^12", "pace": "finished", "eta": "",
