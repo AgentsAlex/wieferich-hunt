@@ -138,7 +138,7 @@ for last, (u, pu) in ends.items():
         next_due.append(int(u["t"] + gap))
 if ulist:
     lu = max(ulist, key=lambda u: u["t"])
-    last_unit = {"t": lu["t"], "primes": lu["prp"], "chunks": lu["last"] - lu["first"] + 1}
+    last_unit = {"t": lu["t"], "primes": lu["prp"], "n": lu["last"] - lu["first"] + 1}
 top.sort()
 top = top[:40]
 recent = sorted(recent, reverse=True)[:60]
@@ -192,7 +192,7 @@ status = {
     ],
     "note": "New primes are listed by count only. Their values are withheld until they have been reported.",
     "_best_nm": nm, "_best_q": nm_q,
-    "_primes": C["primes"] + unit_primes, "_inflight": int(inflight), "_rate": round(rate, 1), "_epoch": int(now), "_chunks": len(chunks) + unit_chunks,
+    "_primes": C["primes"] + unit_primes, "_inflight": int(inflight), "_rate": round(rate, 1), "_epoch": int(now), "_pieces": len(chunks) + unit_chunks,
     "_next": sorted(next_due), "_last_unit": last_unit,
     "_searches": [
         {"name": "Wieferich primes, base 2", "where": "primes 2^64 + d",
