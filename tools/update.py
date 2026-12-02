@@ -194,6 +194,10 @@ status = {
     "_best_nm": nm, "_best_q": nm_q,
     "_primes": C["primes"] + unit_primes, "_inflight": int(inflight), "_rate": round(rate, 1), "_epoch": int(now), "_pieces": len(chunks) + unit_chunks,
     "_next": sorted(next_due), "_last_unit": last_unit,
+    "_batches": [{"t": u["t"], "primes": u["prp"], "x": u["close"][0][0] if u["close"] else None,
+                  "q": u["close"][0][1] if u["close"] else None}
+                 for u in sorted(ulist, key=lambda u: -u["t"])[:12]],
+    "_batch_count": len(ulist),
     "_searches": [
         {"name": "Wieferich primes, base 2", "where": "primes 2^64 + d",
          "done": "every prime to 2^64 + %s" % sci(frontier_d),

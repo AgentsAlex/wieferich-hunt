@@ -94,6 +94,7 @@ table.nm th:nth-child(3){text-align:right;padding-right:1rem}
 table.nm tbody tr:first-child td{font-weight:600}
 .nmgrid{display:grid;grid-template-columns:1fr;gap:1.4rem;margin:.6rem 0}
 @media (min-width:46rem){.nmgrid{grid-template-columns:1fr 1fr}}
+h3.sub{font-variant:small-caps;letter-spacing:.06em;font-weight:600;margin:1.4rem 0 .2rem}
 .nmgrid h3{font-variant:small-caps;letter-spacing:.06em;font-weight:600;margin:.2rem 0 .1rem}
 
 .gauge{margin:.8rem 0 .2rem}
@@ -153,6 +154,9 @@ JS = """
     var u=document.getElementById('upd'); if(u) u.textContent=s.updated;
     var a=document.getElementById('nm-top'), b=document.getElementById('nm-recent');
     if(a) a.innerHTML=rows(s._top,true); if(b) b.innerHTML=rows(s._recent,false);
+    var bt=document.getElementById('nm-batch'); if(bt&&s._batches) bt.innerHTML=s._batches.map(function(r){
+      return '<tr><td>'+ago(r.t)+'</td><td>'+(r.primes/1e12).toFixed(2)+' trillion</td><td>'+(r.x?r.x.toExponential(2):'-')+
+        '</td><td class="num">'+(r.q===null?'':q(r.q))+'</td></tr>'; }).join('');
     var r=document.getElementById('rate'); if(r) r.textContent=fmt(s._rate||0);
     nextLine();
     var t=document.getElementById('searches'); if(t&&s._searches) t.innerHTML=s._searches.map(function(x){
@@ -314,6 +318,16 @@ def search_rows(lst):
                    for x in lst or [])
 
 
+def batch_rows(lst):
+    out = []
+    for r in lst or []:
+        when = datetime.fromtimestamp(r["t"]).strftime("%-d %b %H:%M")
+        qq = "" if r["q"] is None else ("−" if r["q"] < 0 else "") + "{:,}".format(abs(r["q"]))
+        out.append("<tr><td>%s</td><td>%.2f trillion</td><td>%s</td><td class=\"num\">%s</td></tr>"
+                   % (when, r["primes"] / 1e12, "%.2e" % r["x"] if r["x"] else "-", qq))
+    return "".join(out)
+
+
 def page(path, title, body, active="", script=""):
     up = "../" * path.count("/")
     nav = [("", "Home", "home"), ("discoveries/", "Discoveries", "disc"), ("coverage/", "Coverage", "cov"),
@@ -435,6 +449,9 @@ most recent close calls as results come in. "Closeness" is the quotient's size r
 <table class="nm"><thead><tr><th>#</th><th>closeness</th><th>quotient</th><th>found</th></tr></thead><tbody id="nm-top">%s</tbody></table></div>
 <div><h3>Latest close calls</h3>
 <table class="nm"><thead><tr><th>when</th><th>closeness</th><th>quotient</th></tr></thead><tbody id="nm-recent">%s</tbody></table></div></div>
+<h3 class="sub">Closest approach in each batch</h3>
+<p>Results arrive in batches. This is the nearest miss found in each of the latest ones.</p>
+<table class="nm"><thead><tr><th>batch checked</th><th>primes tested</th><th>closeness</th><th>quotient</th></tr></thead><tbody id="nm-batch">%s</tbody></table>
 <p class="meta">Refreshes about once a minute. Results appear here after they have been checked. Current pace:
 about <span id="rate">%s</span> primes per second.</p>
 <h2>Recent discoveries</h2>
@@ -443,7 +460,8 @@ about <span id="rate">%s</span> primes per second.</p>
 """ % (esc(status.get("headline", TITLE)), paragraphs(status.get("intro", "")), spiral_svg(), live,
        esc(status.get("updated", "")), stats, search_rows(status.get("_searches")),
        ('<p class="note">%s</p>' % md_inline(status["note"])) if status.get("note") else "", gauge,
-       nm_rows(status.get("_top"), True), nm_rows(status.get("_recent"), False), "{:,}".format(int(status.get("_rate", 0))),
+       nm_rows(status.get("_top"), True), nm_rows(status.get("_recent"), False), batch_rows(status.get("_batches")),
+       "{:,}".format(int(status.get("_rate", 0))),
        "".join(entry_card(e, "") for e in disc[:5]), len(disc))
     page("index.html", TITLE, home, "home", JS)
 
