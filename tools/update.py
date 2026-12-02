@@ -469,7 +469,13 @@ def make(sid, name, family, blurb, tests, rng, covered, state, batches, primes, 
         else:
             covered = "%d batches checked" % len(us)
         if ufd and npar:
-            found_text = "a first prime found for %d of the %d open cases" % (min(len(ufd), npar), npar)
+            # count distinct cases, not primes: one case can have two primes (private list, only the count is used)
+            try:
+                with open(os.path.join(P, "unified", sid, "hits.txt")) as hf_:
+                    ncase = len({l.split()[1] for l in hf_ if len(l.split()) > 2})
+            except (OSError, IOError):
+                ncase = len(ufd)
+            found_text = "a first prime found for %d of the %d open cases" % (min(ncase, npar), npar)
         elif ufd:
             found_text = ("%s (%d from Argus)" % (found_text, len(ufd)) if found > len(ufd)
                           else "%d find%s" % (found, "" if found == 1 else "s"))
