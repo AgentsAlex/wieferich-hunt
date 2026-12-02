@@ -315,9 +315,9 @@ JS = """
     else if(SP&&s._searches) SP.innerHTML=s._searches.map(function(x){
       return '<tr><td><b>'+sup(x.name)+'</b><br><span class="meta">'+sup(x.where)+'</span></td><td>'+sup(x.done)+'</td><td>'+sup(x.pace)+(x.eta?'<br><span class="meta">'+sup(x.eta)+'</span>':'')+'</td><td>'+sup(x.found)+'</td></tr>'; }).join('');
     tick(); }
-  function load(){ fetch(LIVE,{headers:{Accept:'application/vnd.github.raw+json'},cache:'no-store'})
+  function load(){ fetch('https://raw.githubusercontent.com/AgentsAlex/wieferich-hunt/live/live.json?t='+Date.now(),{cache:'no-store'})
       .then(function(r){ if(!r.ok) throw 0; return r.json(); })
-      .catch(function(){ return fetch('https://raw.githubusercontent.com/AgentsAlex/wieferich-hunt/live/live.json?t='+Date.now()).then(function(r){ if(!r.ok) throw 0; return r.json(); }); })
+      .catch(function(){ return fetch(LIVE,{headers:{Accept:'application/vnd.github.raw+json'},cache:'no-store'}).then(function(r){ if(!r.ok) throw 0; return r.json(); }); })
       .catch(function(){ return fetch('status.json?t='+Date.now()).then(function(r){return r.json();}); })
       .then(apply).catch(function(){}); }
   load(); setInterval(load,70000); setInterval(tick,90);
