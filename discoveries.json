@@ -105,5 +105,12 @@
   "kind": "near miss",
   "title": "New closest near miss: 5.0 × 10^-13",
   "summary": "A prime above 2^64 came within 5.0 × 10^-13 of being a Wieferich prime, relative to its size. Its Fermat quotient is **4,642,013**; a Wieferich prime has quotient 0. The previous best was 1.2 × 10^-12."
+ },
+ {
+  "id": "nm-8p00e-14",
+  "date": "2026-12-01",
+  "kind": "near miss",
+  "title": "New closest near miss: 8.0 × 10^-14",
+  "summary": "A prime above 2^64 came within 8.0 × 10^-14 of being a Wieferich prime, relative to its size. Its Fermat quotient is **-737,781**; a Wieferich prime has quotient 0. The previous best was 5.0 × 10^-13."
  }
 ]
