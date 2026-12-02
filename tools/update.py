@@ -155,18 +155,30 @@ if nm and prev and nm < prev * 0.999:
         "A prime above 2^64 came within %s of being a Wieferich prime, relative to its size. The previous best was %s."
         % (sci(nm), sci(prev)))
 status["_best_nm"] = nm
-# live counter: total primes, and the rate over the last hour of finished chunks (primes per second)
+# live counter: every chunk whose result has been received and checked, from this computer and from the others.
+# Rate = primes in results that arrived in the last 20 minutes, per second.
 import time
-recent = 0
-for fn in glob.glob(os.path.join(P, "frontier/out/chunk_*.txt")):
-    if time.time() - os.path.getmtime(fn) < 3600:
+WINDOW = 1200
+seen, total, recent = set(), 0, 0
+sources = [("frontier/out/chunk_*.txt", r"chunk_(\d+)\.txt$"), ("dist/data/results/frontier/chunk*_a*.txt", r"chunk(\d+)_a\d+\.txt$"),
+           ("frontier/forge/chunk_*.txt", r"chunk_(\d+)\.txt$")]
+for pat, rx in sources:
+    for fn in glob.glob(os.path.join(P, pat)):
+        m = re.search(rx, fn)
+        if not m or int(m.group(1)) in seen:
+            continue
         with open(fn) as f:
             for ln in f:
                 if ln.startswith("DONE"):
-                    recent += int(ln.split()[6])
-status["_primes"] = frontier_primes
-status["_rate"] = round(recent / 3600.0, 1)
+                    n = int(ln.split()[6])
+                    seen.add(int(m.group(1)))
+                    total += n
+                    if time.time() - os.path.getmtime(fn) < WINDOW:
+                        recent += n
+status["_primes"] = total
+status["_rate"] = round(recent / float(WINDOW), 1)
 status["_epoch"] = int(time.time())
+status["_chunks"] = len(seen)
 
 with open(os.path.join(HERE, "status.json"), "w", encoding="utf-8") as f:
     json.dump(status, f, indent=1, ensure_ascii=False)

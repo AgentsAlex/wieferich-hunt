@@ -118,6 +118,49 @@ font:15px/1.5 system-ui,sans-serif}
 footer{border-top:1px solid var(--line);padding:1.2rem 0 2.5rem}
 code{font-size:.9em}
 @media (prefers-reduced-motion:reduce){*{animation:none!important}}
+/* ---- vibrant layer ---- */
+:root{--c1:#ff7a59;--c2:#c44dff;--c3:#2bb3a3;--c4:#f5b82e;--c5:#4d8dff;--accent:#d9480f;--bg:#fbf6ee;--bg2:#f3ebdd;
+--grad:linear-gradient(100deg,#ff7a59,#e0479e 45%,#7a5cff)}
+@media (prefers-color-scheme:dark){:root{--c1:#ff9a6b;--c2:#d58bff;--c3:#4fe0c8;--c4:#ffd45e;--c5:#7fb0ff;
+--accent:#ffa26b;--bg:#0b0d1a;--bg2:#12152a;--card:#141833;--line:#2a2f55;--muted:#a3a7c4;
+--grad:linear-gradient(100deg,#ffb36b,#ff6fb1 45%,#9a86ff)}}
+body{position:relative;overflow-x:hidden}
+#bg{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+.blob{position:fixed;border-radius:50%;filter:blur(70px);opacity:.28;z-index:0;pointer-events:none;animation:drift 26s ease-in-out infinite alternate}
+.blob.a{width:34rem;height:34rem;background:var(--c1);top:-12rem;left:-10rem}
+.blob.b{width:30rem;height:30rem;background:var(--c2);top:18rem;right:-14rem;animation-duration:32s;animation-delay:-8s}
+.blob.c{width:28rem;height:28rem;background:var(--c3);bottom:-12rem;left:20%;animation-duration:38s;animation-delay:-15s}
+@media (prefers-color-scheme:dark){.blob{opacity:.2}}
+@keyframes drift{to{transform:translate(4rem,3rem) scale(1.15)}}
+header,main,footer{position:relative;z-index:1}
+h1{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;padding-bottom:.08em}
+.brand i{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.eyebrow{color:var(--c2)}
+h2::before{background:var(--grad);width:.7rem;height:.7rem}
+.live{border:0;position:relative;background:var(--card);box-shadow:0 10px 40px -18px var(--c2)}
+.live::before{content:"";position:absolute;inset:-2px;border-radius:16px;background:var(--grad);z-index:-1}
+.live .n{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.stat{transition:transform .2s ease,box-shadow .2s ease;backdrop-filter:blur(6px)}
+.stat:hover{transform:translateY(-3px);box-shadow:0 12px 30px -18px var(--c5)}
+.stat::after{width:4px;opacity:1}
+.stat:nth-child(1)::after{background:var(--c1)}.stat:nth-child(1) b{color:var(--c1)}
+.stat:nth-child(2)::after{background:var(--c5)}.stat:nth-child(2) b{color:var(--c5)}
+.stat:nth-child(3)::after{background:var(--c2)}.stat:nth-child(3) b{color:var(--c2)}
+.stat:nth-child(4)::after{background:var(--c3)}.stat:nth-child(4) b{color:var(--c3)}
+.stat:nth-child(5)::after{background:var(--c4)}.stat:nth-child(5) b{color:var(--c4)}
+.spiral .p{fill:var(--c5);opacity:.5}
+.spiral .w{fill:var(--c4)}.spiral .ring{stroke:var(--c4)}.spiral text{fill:var(--c4)}
+.spiral .q,.spiral .qt{fill:var(--c1)}.spiral .trail{stroke:var(--c1)}
+.gauge .bar{stroke:url(#gg)}.gauge .us{fill:var(--c2)}.gauge .ust{fill:var(--c2)}.gauge .hit{fill:var(--c4)}.gauge .hitt{fill:var(--c4)}
+.tl::before{background:linear-gradient(var(--c1),var(--c2),var(--c5));width:2px;opacity:.6}
+.entry.k-discovery::before{background:var(--c4);border-color:var(--c4)}
+.entry.k-near-miss::before{border-color:var(--c1);background:var(--c1)}
+.entry.k-speed-up::before{border-color:var(--c3);background:var(--c3)}
+.entry.k-verification::before{border-color:var(--c5);background:var(--c5)}
+.entry.k-milestone::before{border-color:var(--c2);background:var(--c2)}
+.tag{border-color:transparent;background:color-mix(in srgb,var(--c2) 14%,transparent);color:var(--fg)}
+.note{border-left-color:var(--c4)}
+a{text-decoration-color:color-mix(in srgb,var(--accent) 45%,transparent);text-underline-offset:.15em}
 """
 
 JS = """
@@ -126,13 +169,39 @@ JS = """
   var S=null;
   function fmt(n){return Math.floor(n).toString().replace(/\\B(?=(\\d{3})+(?!\\d))/g,',');}
   function tick(){ if(!S||!S._primes) return;
-    var dt=Math.min(Math.max(Date.now()/1000-S._epoch,0),3*3600);
+    var dt=Math.min(Math.max(Date.now()/1000-S._epoch,0),900);
     el.textContent=fmt(S._primes+(S._rate||0)*dt); }
   function load(){ fetch('status.json?t='+Date.now()).then(function(r){return r.json();}).then(function(s){
       S=s; var c=document.querySelectorAll('.stat b');
       (s.stats||[]).forEach(function(x,i){ if(c[i]) c[i].textContent=x.value; });
       var u=document.getElementById('upd'); if(u) u.textContent=s.updated; tick(); }).catch(function(){}); }
   load(); setInterval(load,60000); setInterval(tick,90);
+})();
+"""
+
+
+BG = """
+(function(){
+  if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  var c=document.getElementById('bg'); if(!c||!c.getContext) return; var x=c.getContext('2d');
+  var P=[2,3,5,7,11,13,17,19,23,29,31,37,41,43,47,53,59,61,67,71,73,79,83,89,97,101,127,257,641,1093,3511,65537];
+  var cols=['#ff7a59','#c44dff','#2bb3a3','#4d8dff','#f5b82e'], W,H,D=Math.min(window.devicePixelRatio||1,2), N=[];
+  function size(){ W=c.width=innerWidth*D; H=c.height=innerHeight*D; }
+  function make(y){ var p=P[Math.floor(Math.random()*P.length)], star=(p===1093||p===3511);
+    return {p:p,x:Math.random()*W,y:y===undefined?Math.random()*H:y,s:(star?17:10+Math.random()*9)*D,
+      v:(.12+Math.random()*.3)*D,w:Math.random()*6.3,star:star,c:star?'#f5b82e':cols[Math.floor(Math.random()*cols.length)],
+      a:star?.6:.16+Math.random()*.2}; }
+  size(); addEventListener('resize',size);
+  for(var i=0;i<Math.min(46,Math.round(innerWidth/22));i++) N.push(make());
+  var t0=0;
+  function frame(t){ if(t-t0>33){ t0=t; x.clearRect(0,0,W,H);
+    for(var i=0;i<N.length;i++){ var n=N[i]; n.y-=n.v; n.w+=.012; var dx=Math.sin(n.w)*14*D;
+      if(n.y<-30*D) N[i]=n=make(H+30*D);
+      x.globalAlpha=n.a*(n.star?(.7+.3*Math.sin(n.w*3)):1); x.fillStyle=n.c;
+      x.font=(n.star?'700 ':'500 ')+n.s+'px Georgia,serif'; x.fillText(n.p,n.x+dx,n.y);
+      if(n.star){ x.globalAlpha=.25; x.beginPath(); x.arc(n.x+dx+n.s*1.1,n.y-n.s*.35,n.s*(1.5+.25*Math.sin(n.w*3)),0,6.3); x.strokeStyle=n.c; x.lineWidth=D; x.stroke(); } } }
+    requestAnimationFrame(frame); }
+  requestAnimationFrame(frame);
 })();
 """
 
@@ -227,6 +296,7 @@ def gauge_svg(x):
     px = lambda t: L + (R - L) * t / hi
     out = ['<svg viewBox="0 0 %d 78" role="img" aria-label="Scale of closeness. Our closest near miss is at %.1e. '
            'A true hit is exactly zero, below the smallest non-zero value of about 5e-20.">' % (W, x),
+           '<defs><linearGradient id="gg" gradientUnits="userSpaceOnUse" x1="%d" y1="0" x2="%d" y2="0"><stop offset="0" stop-color="#ff7a59"/><stop offset="1" stop-color="#7a5cff"/></linearGradient></defs>' % (L, R),
            '<line class="ax" x1="%d" y1="40" x2="%d" y2="40"/>' % (L, R),
            '<line class="bar" x1="%d" y1="40" x2="%.1f" y2="40"/>' % (L, px(v))]
     for t in range(0, 20, 6):
@@ -254,12 +324,13 @@ def page(path, title, body, active="", script=""):
 <link rel="stylesheet" href="%sstyle.css">
 <link rel="alternate" type="application/atom+xml" title="Discoveries" href="%sfeed.xml">
 </head><body>
+<div class="blob a"></div><div class="blob b"></div><div class="blob c"></div><canvas id="bg" aria-hidden="true"></canvas>
 <header><div class="wrap"><a class="brand" href="%s">The Wieferich <i>Hunt</i></a><nav>%s</nav></div></header>
 <main><div class="wrap">%s</div></main>
 <footer><div class="wrap muted">Built automatically from <a href="%s">the repository</a>. Last build: %s UTC.</div></footer>
 %s</body></html>
 """ % (esc(title if title == TITLE else title + " · " + TITLE), up, up, up or "./", links, body, REPO_URL, now,
-       "<script>%s</script>" % script if script else "")
+       "<script>%s</script>" % (BG + script))
     full = os.path.join(OUT, path)
     os.makedirs(os.path.dirname(full), exist_ok=True)
     with open(full, "w", encoding="utf-8") as f:
@@ -319,8 +390,8 @@ def main():
     live = ""
     if primes:
         live = ('<div class="live"><div class="n" id="live-n">{:,}</div><div class="l"><span class="dotlive"></span>'
-                'primes above 2<sup>64</sup> tested so far. The count between updates is an estimate from the '
-                'current rate.</div></div>').format(primes)
+                'primes above 2<sup>64</sup> tested and checked so far, on every computer in the search. Exact at '
+                'each update; between updates it advances at the rate measured over the last 20 minutes.</div></div>').format(primes)
     nm = status.get("_best_nm")
     gauge = ""
     if nm:
