@@ -123,6 +123,10 @@ h3.sub{font-variant:small-caps;letter-spacing:.06em;font-weight:600;margin:1.4re
 footer{padding:0 0 2.5rem;text-align:center}
 code{font-size:.88em}
 @media (prefers-reduced-motion:reduce){*{animation:none!important}}
+#bg{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+header,main,footer{position:relative;z-index:1}
+header{background:color-mix(in srgb,var(--bg) 86%,transparent)}
+main .wrap{background:color-mix(in srgb,var(--paper) 90%,transparent)}
 """
 
 JS = """
@@ -175,22 +179,32 @@ BG = """
 (function(){
   if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   var c=document.getElementById('bg'); if(!c||!c.getContext) return; var x=c.getContext('2d');
-  var P=[2,3,5,7,11,13,17,19,23,29,31,37,41,43,47,53,59,61,67,71,73,79,83,89,97,101,127,257,641,1093,3511,65537];
-  var cols=['#ff7a59','#c44dff','#2bb3a3','#4d8dff','#f5b82e'], W,H,D=Math.min(window.devicePixelRatio||1,2), N=[];
+  var cs=getComputedStyle(document.documentElement), INK=cs.getPropertyValue('--fg').trim()||'#1a1a1a',
+      RED=cs.getPropertyValue('--accent').trim()||'#7a1f2b', BLUE=cs.getPropertyValue('--blue').trim()||'#1f3a5f';
+  /* small primes drift upward; each is "tested" as it crosses a line: almost all fail, 1093 and 3511 pass */
+  var P=[3,5,7,11,13,17,19,23,29,31,37,41,43,47,53,59,61,67,71,73,79,83,89,97,101,103,107,109,113,127,131,137,139,149,
+         151,157,163,167,173,179,181,191,193,197,199,211,223,227,229,233,239,241,251,257,263,269,271,277,281,283,293,
+         307,311,313,317,331,337,347,349,353,359,367,373,379,383,389,397,401,409,419,421,431,433,439,443,449,457,461];
+  var W,H,D=Math.min(window.devicePixelRatio||1,2),N=[],spawn=0;
   function size(){ W=c.width=innerWidth*D; H=c.height=innerHeight*D; }
-  function make(y){ var p=P[Math.floor(Math.random()*P.length)], star=(p===1093||p===3511);
-    return {p:p,x:Math.random()*W,y:y===undefined?Math.random()*H:y,s:(star?17:10+Math.random()*9)*D,
-      v:(.12+Math.random()*.3)*D,w:Math.random()*6.3,star:star,c:star?'#f5b82e':cols[Math.floor(Math.random()*cols.length)],
-      a:star?.6:.16+Math.random()*.2}; }
+  function make(y){ spawn++; var w=(spawn%23===7)?1093:(spawn%23===17)?3511:0;
+    return {p:w||P[Math.floor(Math.random()*P.length)],w:!!w,x:(.04+.92*Math.random())*W,y:y===undefined?Math.random()*H:y,
+      s:(w?15:11+Math.random()*4)*D,v:(.10+Math.random()*.16)*D,ph:Math.random()*6.3,line:(.30+.4*Math.random())*H,t:0}; }
   size(); addEventListener('resize',size);
-  for(var i=0;i<Math.min(46,Math.round(innerWidth/22));i++) N.push(make());
+  for(var i=0;i<Math.min(34,Math.round(innerWidth/30));i++) N.push(make());
   var t0=0;
-  function frame(t){ if(t-t0>33){ t0=t; x.clearRect(0,0,W,H);
-    for(var i=0;i<N.length;i++){ var n=N[i]; n.y-=n.v; n.w+=.012; var dx=Math.sin(n.w)*14*D;
-      if(n.y<-30*D) N[i]=n=make(H+30*D);
-      x.globalAlpha=n.a*(n.star?(.7+.3*Math.sin(n.w*3)):1); x.fillStyle=n.c;
-      x.font=(n.star?'700 ':'500 ')+n.s+'px Georgia,serif'; x.fillText(n.p,n.x+dx,n.y);
-      if(n.star){ x.globalAlpha=.25; x.beginPath(); x.arc(n.x+dx+n.s*1.1,n.y-n.s*.35,n.s*(1.5+.25*Math.sin(n.w*3)),0,6.3); x.strokeStyle=n.c; x.lineWidth=D; x.stroke(); } } }
+  function frame(t){ if(t-t0>40){ t0=t; x.clearRect(0,0,W,H); x.textBaseline='middle';
+    for(var i=0;i<N.length;i++){ var n=N[i]; n.y-=n.v; n.ph+=.01; var px=n.x+Math.sin(n.ph)*10*D;
+      if(n.y<-40*D){ N[i]=n=make(H+40*D); continue; }
+      var tested=n.y<n.line; if(tested) n.t=Math.min(1,n.t+.04);
+      x.font=(n.w?'600 ':'400 ')+n.s+"px 'STIX Two Text',Georgia,serif";
+      x.globalAlpha=n.w?(tested?.55:.3):(tested?.20-.10*n.t:.20); x.fillStyle=(n.w&&tested)?RED:INK;
+      x.fillText(n.p,px,n.y);
+      if(tested){ var mx=px+x.measureText(String(n.p)).width+5*D, r=3.2*D;
+        x.lineWidth=1.2*D; x.globalAlpha=(n.w?.7:.28)*n.t*(n.w?1:1-.5*n.t); x.strokeStyle=n.w?RED:BLUE; x.beginPath();
+        if(n.w){ x.moveTo(mx-r,n.y); x.lineTo(mx-r*.3,n.y+r*.8); x.lineTo(mx+r,n.y-r); x.stroke();
+          x.globalAlpha=.22*(1-((n.ph*40)%60)/60); x.beginPath(); x.arc(px+x.measureText(String(n.p)).width/2,n.y,n.s*(.9+((n.ph*40)%60)/60),0,6.3); x.stroke(); }
+        else { x.moveTo(mx-r,n.y-r); x.lineTo(mx+r,n.y+r); x.moveTo(mx+r,n.y-r); x.lineTo(mx-r,n.y+r); x.stroke(); } } } }
     requestAnimationFrame(frame); }
   requestAnimationFrame(frame);
 })();
@@ -344,12 +358,13 @@ def page(path, title, body, active="", script=""):
 <link rel="stylesheet" href="%sstyle.css">
 <link rel="alternate" type="application/atom+xml" title="Discoveries" href="%sfeed.xml">
 </head><body>
+<canvas id="bg" aria-hidden="true"></canvas>
 <header><div class="wrap"><a class="brand" href="%s">The Wieferich Hunt</a><nav>%s</nav></div></header>
 <main><div class="wrap">%s</div></main>
 <footer><div class="wrap muted">Built automatically from <a href="%s">the repository</a>. Last build: %s UTC.</div></footer>
 %s</body></html>
 """ % (esc(title if title == TITLE else title + " · " + TITLE), up, up, up or "./", links, body, REPO_URL, now,
-       "<script>%s</script>" % script if script else "")
+       "<script>%s</script>" % (BG + script))
     full = os.path.join(OUT, path)
     os.makedirs(os.path.dirname(full), exist_ok=True)
     with open(full, "w", encoding="utf-8") as f:
@@ -448,7 +463,7 @@ Equivalently, its Fermat quotient <i>q<sub>p</sub></i>(2) = (2<sup><i>p</i>&minu
 most recent close calls as results come in. "Closeness" is the quotient's size relative to the prime.</p>
 <div class="nmgrid"><div><h3>Ten closest so far</h3>
 <table class="nm"><thead><tr><th>#</th><th>closeness</th><th>quotient</th><th>found</th></tr></thead><tbody id="nm-top">%s</tbody></table></div>
-<div><h3>Latest close calls</h3>
+<div><h3>Latest close calls (quotient within 15,000,000)</h3>
 <table class="nm"><thead><tr><th>when</th><th>closeness</th><th>quotient</th></tr></thead><tbody id="nm-recent">%s</tbody></table></div></div>
 <h3 class="sub">Closest approach in each batch</h3>
 <p>Results arrive in batches. This is the nearest miss found in each of the latest ones.</p>

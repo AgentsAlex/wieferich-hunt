@@ -143,6 +143,18 @@ top.sort()
 top = top[:40]
 recent = sorted(recent, reverse=True)[:60]
 
+# latest close calls: quotient within 15,000,000 (from the best-ever list of the older results and from every batch)
+QMAX = 15000000
+close15 = {}
+for x, a, lab, t in [tuple(v) for v in C["top"]]:
+    if abs(a) <= QMAX:
+        close15[(t, a)] = [t, x, a, lab]
+for u in ulist:
+    for x, a in u["close"]:
+        if abs(a) <= QMAX:
+            close15[(u["t"], a)] = [u["t"], x, a, "x"]
+close15 = sorted(close15.values(), reverse=True)
+
 # contiguous coverage from chunk 0 (single chunks, then unit ranges)
 cont = 0
 while cont in chunks:
@@ -265,7 +277,7 @@ status = {
          "found": "%d cases solved, %d certified smallest" % (kw_solved, len(cert))},
     ],
     "_top": [{"x": x, "q": a, "t": t} for x, a, lab, t in top[:10]],
-    "_recent": [{"t": t, "x": x, "q": a} for t, x, a, lab in recent[:10]],
+    "_recent": [{"t": t, "x": x, "q": a} for t, x, a, lab in close15[:10]],
 }
 
 with open(os.path.join(HERE, "discoveries.json"), encoding="utf-8") as f:
