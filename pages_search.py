@@ -287,7 +287,7 @@ def build(status, api):
         tot_p, tot_f, n_run = int(_num(tot.get("primes"), tot_p)), int(_num(tot.get("finds"), tot_f)), int(_num(tot.get("searches_running"), n_run))
     hub = """<h1>Searches</h1>
 <p class="lead prose">The project runs {n} separate searches. The base-2 frontier is the main one; the others look for primes
-of related kinds and will all run through one shared scanner, Argus. Each search keeps its own data, below and on its own page.</p>
+of related kinds. All of them can run through one shared scanner, Argus. Each search keeps its own data, below and on its own page.</p>
 <div class="sx-totals" id="sx-totals"><div><b id="sx-t-primes">{tp}</b><span>primes tested across all searches</span></div>
 <div><b id="sx-t-found">{tf}</b><span>new primes found</span></div>
 <div><b id="sx-t-run">{nr}</b><span>of {n} searches running now</span></div></div>

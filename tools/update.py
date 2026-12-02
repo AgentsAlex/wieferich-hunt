@@ -468,7 +468,9 @@ def make(sid, name, family, blurb, tests, rng, covered, state, batches, primes, 
     elif us:
         if covered == "not started":
             covered = "%d batches checked" % len(us)
-        if ufd:
+        if ufd and sid == "allbases":
+            found_text = "%d new primes" % found
+        elif ufd:
             found_text = ("%s (%d from Argus)" % (found_text, len(ufd)) if found > len(ufd)
                           else "%d find%s" % (found, "" if found == 1 else "s"))
     return {

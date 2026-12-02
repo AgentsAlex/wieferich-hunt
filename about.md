@@ -25,7 +25,7 @@ Each search below has its own section and its own numbers on the site.
 7. **k-Wall-Sun-Sun primes, k = 3, 5, 6, 10.** All examples up to 10^12. About 65% of this range was done earlier, with nothing new found.
 8. **The sequence U(4, 1).** Two Wieferich-type primes are known; this search looks for a third, from 2.5 × 10^10 to 10^12.
 
-Searches 2 to 8 are planned to run on Argus (below); search 1 has its own scanner.
+All eight searches can run on Argus (below), which delivered its first checked results on 2 December 2026.
 
 ### Wall-Sun-Sun and k-Wall-Sun-Sun primes
 
@@ -41,7 +41,7 @@ For every one of these sequences the test produces a quotient just as in the bas
 
 ## Argus
 
-**Argus** is the single program that will run every search except the base-2 frontier. Each prime is tested by whichever tests are switched on for it, so one pass over a range can serve several searches, and the same checks are applied to every result. Argus only flags candidates: every flagged result is re-verified with independent exact arithmetic before it counts. It is named after Argus Panoptes, the hundred-eyed watchman of Greek myth. It is being prepared and is not yet running.
+**Argus** is the single program that runs every search, the base-2 frontier included. Each prime is tested by whichever tests are switched on for it, so one pass over a range can serve several searches, and the same checks are applied to every result. Argus only flags candidates: every flagged result is re-verified with independent exact arithmetic before it counts. It is named after Argus Panoptes, the hundred-eyed watchman of Greek myth. It is being prepared and is not yet running.
 
 ## How results are checked
 
