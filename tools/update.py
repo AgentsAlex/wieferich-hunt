@@ -271,6 +271,6 @@ if "--push" in sys.argv:
                       capture_output=True, text=True).stdout.strip():
         run("git", "add", "status.json", "discoveries.json")
         run("git", "commit", "-q", "-m", "update: " + (", ".join(added) if added else "status"))
-        run("git", "pull", "-q", "--rebase")
+        run("git", "pull", "-q", "--rebase", "--autostash")
         run("git", "push", "-q")
         print("pushed")
