@@ -36,7 +36,7 @@
   "kind": "speed-up",
   "title": "Main scanner now about 10 times faster than the first version",
   "summary": "Seven rounds of rewriting took the Wieferich scanner to roughly 10 times its original speed, with identical output at every step.",
-  "details": "The gains came from a better sieve, a different way of representing numbers modulo p squared, hand-written machine code for the inner loop, and halving the exponent. Each new version had to reproduce the previous version's output byte for byte before it replaced it."
+  "details": "The gains came from a better sieve, a different way of representing numbers modulo p squared, hand-written assembly for the inner loop, and halving the exponent. Each new version had to reproduce the previous version's output byte for byte before it replaced it."
  },
  {
   "id": "kwss-total-21",
@@ -74,7 +74,7 @@
   "date": "2026-12-01",
   "kind": "near miss",
   "title": "Closest near miss so far: 1.2 parts in a trillion",
-  "summary": "One prime above 2^64 came within about 1.2e-12 of being a Wieferich prime, relative to its size. Its Fermat quotient is **10,729,591**; a Wieferich prime has quotient 0.",
+  "summary": "One prime above 2^64 came within about 1.2 × 10^-12 of being a Wieferich prime, relative to its size. Its Fermat quotient is **10,729,591**; a Wieferich prime has quotient 0.",
   "details": "With hundreds of billions of primes tested, a near miss this close is about what chance predicts. It is not a hit, but it shows the test is sensitive at this scale."
  },
  {
@@ -217,5 +217,12 @@
   "kind": "coverage",
   "title": "Every prime up to 2^64 + 72 × 10^13 tested",
   "summary": "The main search has now covered every prime from 2^64 to 2^64 + 72 × 10^13 with no Wieferich prime."
+ },
+ {
+  "id": "frontier-77e13",
+  "date": "2026-12-01",
+  "kind": "coverage",
+  "title": "Every prime up to 2^64 + 77 × 10^13 tested",
+  "summary": "The main search has now covered every prime from 2^64 to 2^64 + 77 × 10^13 with no Wieferich prime."
  }
 ]
