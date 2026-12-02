@@ -1,5 +1,5 @@
 {
- "updated": "1 December 2026, 16:44 (Pacific time)",
+ "updated": "1 December 2026, 16:59 (Pacific time)",
  "headline": "Looking for the third Wieferich prime",
  "intro": "Only two Wieferich primes are known: **1093** and **3511**, both found over a century ago. Every prime up to about 2^64 has been checked by earlier searches without finding another.\n\nThis project searches beyond that point, and logs everything it finds along the way, including near misses and new primes of closely related kinds.",
  "stats": [
@@ -27,10 +27,10 @@
  "note": "New primes are listed by count only. Their values are withheld until they have been reported.",
  "_best_nm": 7.998976734188071e-14,
  "_best_q": -737781,
- "_primes": 2303388040551,
- "_rate": 10811318.1,
- "_epoch": 1796172268,
- "_chunks": 23791,
+ "_primes": 2329625770871,
+ "_rate": 29045392.5,
+ "_epoch": 1796173195,
+ "_chunks": 24062,
  "_top": [
   {
    "x": 7.998976734188071e-14,
@@ -81,19 +81,31 @@
    "t": 1796172119
   },
   {
+   "x": 1.8115312805954168e-12,
+   "q": 16708458,
+   "by": "Swarm",
+   "t": 1796172596
+  },
+  {
    "x": 1.9246035736426165e-12,
    "q": -17751410,
    "by": "Forge",
    "t": 1796172118
-  },
-  {
-   "x": 2.0989422348070053e-12,
-   "q": -19359335,
-   "by": "laptop",
-   "t": 1796151580
   }
  ],
  "_recent": [
+  {
+   "t": 1796172596,
+   "x": 1.5096610792851266e-11,
+   "q": -139241917,
+   "by": "Swarm"
+  },
+  {
+   "t": 1796172596,
+   "x": 1.8115312805954168e-12,
+   "q": 16708458,
+   "by": "Swarm"
+  },
   {
    "t": 1796172119,
    "x": 9.689258938606671e-11,
@@ -140,18 +152,6 @@
    "t": 1796172119,
    "x": 9.005913112895945e-11,
    "q": -830653590,
-   "by": "Forge"
-  },
-  {
-   "t": 1796172119,
-   "x": 8.936225466270528e-11,
-   "q": -824227340,
-   "by": "Forge"
-  },
-  {
-   "t": 1796172119,
-   "x": 8.867885956991416e-11,
-   "q": -817923458,
    "by": "Forge"
   }
  ]
