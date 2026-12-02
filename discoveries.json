@@ -154,5 +154,12 @@
   "kind": "coverage",
   "title": "Every prime up to 2^64 + 40 × 10^13 tested",
   "summary": "The main search has now covered every prime from 2^64 to 2^64 + 40 × 10^13 with no Wieferich prime."
+ },
+ {
+  "id": "gw-total-8",
+  "date": "2026-12-01",
+  "kind": "discovery",
+  "title": "New generalised Wieferich prime: 8 in total",
+  "summary": "The all-bases search found 1 more, bringing the total to 8."
  }
 ]
