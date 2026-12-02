@@ -133,7 +133,14 @@ JS = """
   function ago(t){var d=Math.max(0,Date.now()/1000-t); if(d<90) return 'just now'; if(d<5400) return Math.round(d/60)+' min ago';
     if(d<129600) return Math.round(d/3600)+' h ago'; return Math.round(d/86400)+' days ago';}
   function rows(list,rank){ return (list||[]).map(function(r,i){ return '<tr><td>'+(rank?i+1:ago(r.t))+'</td><td>'+r.x.toExponential(2)+
-    '</td><td class="num">'+q(r.q)+'</td><td>'+(rank?ago(r.t)+' \\u00b7 ':'')+r.by+'</td></tr>'; }).join(''); }
+    '</td><td class="num">'+q(r.q)+'</td>'+(rank?'<td>'+ago(r.t)+'</td>':'')+'</tr>'; }).join(''); }
+  function big(n){ return n>=1e12?(n/1e12).toFixed(2)+' trillion':n>=1e9?(n/1e9).toFixed(1)+' billion':fmt(n); }
+  function nextLine(){ var n=document.getElementById('next'); if(!n||!S) return; var out='', now=Date.now()/1000;
+    if(S._last_unit) out+='Last unit of results: '+big(S._last_unit.primes)+' primes, checked '+ago(S._last_unit.t)+'. ';
+    if(S._next&&S._next.length){ var d=S._next[0]-now;
+      out+='Next unit expected '+(d>90?'in about '+Math.round(d/60)+' min':d>-600?'any moment now':'(overdue; the search may be paused)')+'.'; }
+    n.textContent=out; }
+  setInterval(nextLine,15000);
   var shown=0;
   function tick(){ if(!S||!S._primes) return;
     var dt=Math.min(Math.max(Date.now()/1000-S._epoch,0),300);
@@ -147,6 +154,7 @@ JS = """
     var a=document.getElementById('nm-top'), b=document.getElementById('nm-recent');
     if(a) a.innerHTML=rows(s._top,true); if(b) b.innerHTML=rows(s._recent,false);
     var r=document.getElementById('rate'); if(r) r.textContent=fmt(s._rate||0);
+    nextLine();
     var t=document.getElementById('searches'); if(t&&s._searches) t.innerHTML=s._searches.map(function(x){
       return '<tr><td><b>'+x.name+'</b><br><span class="meta">'+x.where+'</span></td><td>'+x.done+'</td><td>'+x.pace+(x.eta?'<br><span class="meta">'+x.eta+'</span>':'')+'</td><td>'+x.found+'</td></tr>'; }).join('');
     tick(); }
@@ -294,8 +302,8 @@ def nm_rows(lst, rank):
     for i, r in enumerate(lst or []):
         when = datetime.fromtimestamp(r["t"]).strftime("%-d %b %H:%M")
         qq = ("−" if r["q"] < 0 else "") + "{:,}".format(abs(r["q"]))
-        out.append("<tr><td>%s</td><td>%.2e</td><td class=\"num\">%s</td><td>%s</td></tr>"
-                   % (i + 1 if rank else when, r["x"], qq, (when + " · " if rank else "") + esc(r["by"])))
+        out.append("<tr><td>%s</td><td>%.2e</td><td class=\"num\">%s</td>%s</tr>"
+                   % (i + 1 if rank else when, r["x"], qq, ("<td>%s</td>" % when) if rank else ""))
     return "".join(out)
 
 
@@ -386,7 +394,8 @@ def main():
     if primes:
         live = ('<div class="live"><div class="n" id="live-n">{:,}</div><div class="l"><span class="dotlive"></span>'
                 'primes above 2<sup>64</sup> tested so far: every checked result, plus an estimate of the unit each '
-                'machine is working on now, at its measured pace. The estimate is replaced by the exact count as each unit is checked.</div></div>').format(primes + int(status.get('_inflight', 0)))
+                'contributor is working on now, at its measured pace. The estimate is replaced by the exact count as each unit is checked.</div>'
+                '<div class="l" id="next"></div></div>').format(primes + int(status.get('_inflight', 0)))
     nm = status.get("_best_nm")
     gauge = ""
     if nm:
@@ -417,7 +426,7 @@ most recent close calls as results come in. "Closeness" is the quotient's size r
 <div class="nmgrid"><div><h3>Ten closest so far</h3>
 <table class="nm"><thead><tr><th>#</th><th>closeness</th><th>quotient</th><th>found</th></tr></thead><tbody id="nm-top">%s</tbody></table></div>
 <div><h3>Latest close calls</h3>
-<table class="nm"><thead><tr><th>when</th><th>closeness</th><th>quotient</th><th>by</th></tr></thead><tbody id="nm-recent">%s</tbody></table></div></div>
+<table class="nm"><thead><tr><th>when</th><th>closeness</th><th>quotient</th></tr></thead><tbody id="nm-recent">%s</tbody></table></div></div>
 <p class="meta">Refreshes about once a minute. Results appear here after they have been checked. Current pace:
 about <span id="rate">%s</span> primes per second.</p>
 <h2>Recent log entries</h2>

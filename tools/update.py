@@ -121,6 +121,7 @@ except OSError:
 # streams: a unit continues a stream when it starts where an earlier unit ended. For each live stream: its pace
 # (last unit's primes over the time between its last two units) and an estimate of the work done since its last unit.
 ends, unit_rate, inflight, chunk_rate = {}, 0.0, 0.0, 0.0
+next_due, last_unit = [], None
 for u in sorted(ulist, key=lambda u: u["t"]):
     prev = ends.pop(u["first"] - 1, None)
     ends[u["last"]] = (u, prev[0] if prev else None)
@@ -134,6 +135,10 @@ for last, (u, pu) in ends.items():
         unit_rate += r
         chunk_rate += (u["last"] - u["first"] + 1) / gap
         inflight += r * min(now - u["t"], 1.5 * gap)
+        next_due.append(int(u["t"] + gap))
+if ulist:
+    lu = max(ulist, key=lambda u: u["t"])
+    last_unit = {"t": lu["t"], "primes": lu["prp"], "chunks": lu["last"] - lu["first"] + 1}
 top.sort()
 top = top[:40]
 recent = sorted(recent, reverse=True)[:60]
@@ -188,6 +193,7 @@ status = {
     "note": "New primes are listed by count only. Their values are withheld until they have been reported.",
     "_best_nm": nm, "_best_q": nm_q,
     "_primes": C["primes"] + unit_primes, "_inflight": int(inflight), "_rate": round(rate, 1), "_epoch": int(now), "_chunks": len(chunks) + unit_chunks,
+    "_next": sorted(next_due), "_last_unit": last_unit,
     "_searches": [
         {"name": "Wieferich primes, base 2", "where": "primes 2^64 + d",
          "done": "every prime to 2^64 + %s" % sci(frontier_d),
@@ -195,14 +201,14 @@ status = {
          "eta": ("about %.0f days to reach 2^64 + 2^57 at this pace" % ((2 ** 25 - cont) / chunk_rate / 86400)) if chunk_rate else "",
          "found": "none; closest quotient {:,}".format(nm_q) if nm_q else "none"},
         {"name": "Generalised Wieferich primes, bases 1053 to 10125", "where": "primes above 4.8 × 10^12",
-         "done": "every prime to 5.0 × 10^12 (bases with all prime factors ≤ 2003)", "pace": "GPU scanner in preparation",
+         "done": "every prime to 5.0 × 10^12 (bases with all prime factors ≤ 2003)", "pace": "faster scanner in preparation",
          "eta": "", "found": "%d new primes" % gw},
         {"name": "k-Wall-Sun-Sun primes, 55 open k up to 1024", "where": "primes below 10^12",
          "done": "complete to 10^12", "pace": "finished", "eta": "",
          "found": "%d cases solved, %d certified smallest" % (kw_solved, len(cert))},
     ],
-    "_top": [{"x": x, "q": a, "by": lab, "t": t} for x, a, lab, t in top[:10]],
-    "_recent": [{"t": t, "x": x, "q": a, "by": lab} for t, x, a, lab in recent[:10]],
+    "_top": [{"x": x, "q": a, "t": t} for x, a, lab, t in top[:10]],
+    "_recent": [{"t": t, "x": x, "q": a} for t, x, a, lab in recent[:10]],
 }
 
 with open(os.path.join(HERE, "discoveries.json"), encoding="utf-8") as f:

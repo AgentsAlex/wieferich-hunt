@@ -63,11 +63,11 @@
   "details": "A generalised Wieferich prime to base a is a prime p with p squared dividing a^(p-1) - 1. Published tables cover a range of bases up to a fixed limit on p. This search continues past that limit. The pairs are withheld until they are reported."
  },
  {
-  "id": "swarm-first-machine",
+  "id": "shared-effort",
   "date": "2026-12-01",
   "kind": "milestone",
-  "title": "A second computer joins the search",
-  "summary": "The search can now be shared between computers. The first outside machine passed its self-test and began returning verified work."
+  "title": "The search becomes a shared effort",
+  "summary": "The work can now be divided between several contributors. The first passed its self-test and began returning verified work."
  },
  {
   "id": "nm-1p16e-12",
@@ -85,12 +85,12 @@
   "summary": "The all-bases search found two more new primes, both verified independently."
  },
  {
-  "id": "avx512-kernel-verified",
+  "id": "faster-scanner-verified",
   "date": "2026-12-01",
   "kind": "speed-up",
-  "title": "AVX-512 scanner verified on real hardware: 1.9 times faster per core",
-  "summary": "A version of the scanner that tests eight candidates at once passed every check on a third computer and ran 1.9 times faster than the standard version on the same core.",
-  "details": "This version had only ever been tested under emulation. On its first real run it reproduced the reference output exactly on every test range."
+  "title": "Faster scanner verified: 1.9 times the speed, identical output",
+  "summary": "A version of the scanner that tests eight candidates at once passed every check and ran 1.9 times faster than the standard version.",
+  "details": "On its first full run it reproduced the reference output exactly on every test range."
  },
  {
   "id": "frontier-2e13",
