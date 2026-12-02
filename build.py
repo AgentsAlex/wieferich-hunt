@@ -599,6 +599,7 @@ def table(head, body_id, rows, cls="nm"):
 
 
 SEARCH_HEAD = ["search", "covered", "pace", "found"]
+HAS_BATCH = os.path.exists(os.path.join(os.path.dirname(os.path.abspath(__file__)), "batches.json"))
 
 
 def page(path, title, body, active="", script="", desc=DESC):
@@ -606,6 +607,8 @@ def page(path, title, body, active="", script="", desc=DESC):
     nav = [("", "Home", "home"), ("discoveries/", "Discoveries", "disc"), ("primes/", "New primes", "pr")]
     if HAS_SRCH:
         nav.append(("searches/", "Searches", "srch"))
+    if HAS_BATCH:
+        nav.append(("batches/", "Batches", "bat"))
     nav += [("coverage/", "Coverage", "cov"), ("about/", "How it works", "about")]
     if HAS_JOIN:
         nav.append(("join/", "Join", "join"))
@@ -826,7 +829,7 @@ the most recent close calls, and the nearest miss in each batch of results. &ldq
 <div class="nmgrid">
 <div class="cell"><h3>Ten closest so far</h3><p class="cap">Table 1. Ranked by closeness.</p>{top}</div>
 <div class="cell"><h3>Latest close calls</h3><p class="cap">Table 2. Quotient within 15,000,000.</p>{recent}</div>
-<div class="cell wide"><h3>Closest in each batch</h3><p class="cap">Table 3. Nearest miss in each of the latest ten batches.</p>{batch}</div>
+<div class="cell wide"><h3>Closest in each batch</h3><p class="cap">Table 3. Nearest miss in each of the latest ten batches of the base-2 search. Batches from every search, and what each contained, are on the <a href="batches/">Batches</a> page.</p>{batch}</div>
 </div>
 <p><a href="near-misses/">All near misses: the closest 100, the latest 100 close calls and every batch →</a></p>
 <p class="meta">Refreshes about once a minute. Results appear here after they have been checked.</p>
@@ -896,6 +899,99 @@ to the prime. These lists refresh by themselves every couple of minutes.</p>
        table(["batch", "checked", "primes", "closeness", "=quotient"], "all-batch", brows))
         page("near-misses/index.html", "All near misses", allnm, "home", nmjs,
              desc="The hundred closest approaches to a third Wieferich prime, the latest close calls, and the nearest miss in every batch.")
+
+    # ---- batches: every batch of results from every search, what it contained and what it did not
+    try:
+        with open(os.path.join(ROOT, "batches.json"), encoding="utf-8") as f:
+            BT = json.load(f)
+    except (OSError, ValueError):
+        BT = None
+    if BT:
+        shutil.copy(os.path.join(ROOT, "batches.json"), os.path.join(OUT, "batches.json"))
+        KIND = {"wieferich2": ("a Wieferich prime", "Wieferich prime"),
+                "allbases": ("a new generalised Wieferich prime", "new generalised Wieferich prime"),
+                "lucas-q1": ("a new prime of this kind", "new prime"), "lucas-41": ("a new prime of this kind", "new prime")}
+        DEF = ("a new k-Wall-Sun-Sun prime", "new k-Wall-Sun-Sun prime")
+        names = BT.get("names", {})
+
+        def qtxt(v):
+            return "" if v is None else ("\u2212" if v < 0 else "") + "{:,}".format(abs(v))
+
+        def brow(r):
+            no, one = KIND.get(r["s"], DEF)
+            h = int(r.get("hits") or 0)
+            got = ('<b class="bt-hit">%d %s%s</b>' % (h, one, "" if h == 1 else "s")) if h else "near misses only"
+            return ('<tr data-s="%s"><td>%s</td><td><a href="../searches/%s/">%s</a></td><td>%s</td><td class="num">%s</td>'
+                    '<td>%s</td><td>%s</td><td class="num">%s</td></tr>'
+                    % (esc(r["s"]), datetime.fromtimestamp(r["t"], timezone.utc).strftime("%-d %b %H:%M UTC"), esc(r["s"]),
+                       sup(names.get(r["s"], r["s"])), sup(r.get("r", "")), "{:,}".format(int(r["primes"])), got,
+                       "&ndash;" if h else no, qtxt(r.get("q"))))
+
+        day = [r for r in BT["batches"] if BT["epoch"] - r["t"] < 86400]
+        chips = '<button type="button" class="bt-chip on" data-s="">All searches</button>' + "".join(
+            '<button type="button" class="bt-chip" data-s="%s">%s</button>' % (esc(k), sup(v)) for k, v in names.items()
+            if any(r["s"] == k for r in BT["batches"]))
+        btjs = """
+(function(){
+  var KIND=%s, DEF=%s, D=null, F='';
+  function fmt(n){return Math.floor(n).toString().replace(/\\B(?=(\\d{3})+(?!\\d))/g,',');}
+  function q(n){return n===null||n===undefined?'':(n<0?'\\u2212':'')+fmt(Math.abs(n));}
+  function esc(t){return String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;');}
+  function sup(t){return esc(t).replace(/\\^(-?\\d+)/g,function(m,a){return '<sup>'+a.replace('-','\\u2212')+'</sup>';}).replace('U_n','U<sub>n</sub>');}
+  function ago(t){var d=Math.max(0,Date.now()/1000-t); if(d<90) return 'just now'; if(d<5400) return Math.round(d/60)+' min ago';
+    if(d<129600) return Math.round(d/3600)+' h ago'; return Math.round(d/86400)+' days ago';}
+  function draw(){ if(!D) return; var tb=document.getElementById('bt-rows'); if(!tb) return;
+    var rows=(D.batches||[]).filter(function(r){return !F||r.s===F;});
+    tb.innerHTML=rows.map(function(r){ var k=KIND[r.s]||DEF, h=r.hits||0;
+      return '<tr><td>'+ago(r.t)+'</td><td><a href="../searches/'+esc(r.s)+'/">'+sup((D.names||{})[r.s]||r.s)+'</a></td><td>'+sup(r.r||'')+'</td><td class="num">'+fmt(r.primes)+'</td><td>'+
+        (h?'<b class="bt-hit">'+h+' '+k[1]+(h==1?'':'s')+'</b>':'near misses only')+'</td><td>'+(h?'\\u2013':k[0])+'</td><td class="num">'+q(r.q)+'</td></tr>';}).join('');
+    var now=D.epoch, day=(D.batches||[]).filter(function(r){return now-r.t<86400;});
+    var set=function(id,v){var e=document.getElementById(id); if(e) e.textContent=v;};
+    set('bt-n',fmt(D.count||0)); set('bt-day',fmt(day.length));
+    set('bt-primes',fmt(day.reduce(function(a,r){return a+r.primes;},0)));
+    set('bt-finds',fmt(day.reduce(function(a,r){return a+(r.hits||0);},0)));
+    set('bt-shown',fmt(rows.length)); }
+  var chips=document.querySelectorAll('.bt-chip');
+  for(var i=0;i<chips.length;i++) chips[i].addEventListener('click',function(){ F=this.getAttribute('data-s');
+    for(var j=0;j<chips.length;j++) chips[j].classList.toggle('on',chips[j]===this); draw(); });
+  function load(){ fetch('https://raw.githubusercontent.com/AgentsAlex/wieferich-hunt/live/batches.json?t='+Date.now(),{cache:'no-store'})
+      .then(function(r){ if(!r.ok) throw 0; return r.json(); })
+      .catch(function(){ return fetch('../batches.json?t='+Date.now()).then(function(r){return r.json();}); })
+      .then(function(d){ if(d&&(!D||d.epoch>=D.epoch)){ D=d; draw(); } }).catch(function(){}); }
+  load(); setInterval(load,30000); setInterval(draw,30000);
+})();
+""" % (json.dumps(KIND), json.dumps(DEF))
+        bt_css = """<style>.bt-chips{display:flex;flex-wrap:wrap;gap:.4rem;margin:var(--s3) 0 var(--s4)}
+.bt-chip{font:inherit;font-size:.82rem;padding:.2rem .6rem;border:1px solid var(--line);background:var(--paper);color:var(--fg);border-radius:2px;cursor:pointer}
+.bt-chip:hover{border-color:var(--accent)}.bt-chip.on{background:var(--blue);border-color:var(--blue);color:var(--paper)}
+.bt-hit{color:var(--ok)}</style>
+"""
+        bat = """<h1>Batches</h1>
+<div class="hero"><div><p class="lead">Every batch of results, from every search, as it is checked: what it covered, what it contained,
+and what it did not contain.</p>
+<div class="note">Results arrive in batches. Each batch is re-verified independently before it is listed here. A batch from the base-2
+search that contained a Wieferich prime would be the whole point of this project; so far none has. Values of new primes are withheld;
+only counts are shown.</div></div>
+<div class="tw"><table class="stats"><tbody>
+<tr><td><span>Batches listed</span></td><td><b id="bt-n">{n}</b></td></tr>
+<tr><td><span>Batches in the last 24 hours</span></td><td><b id="bt-day">{nday}</b></td></tr>
+<tr><td><span>Primes tested in them</span></td><td><b id="bt-primes">{pday}</b></td></tr>
+<tr><td><span>New primes of related kinds in them</span></td><td><b id="bt-finds">{fday}</b></td></tr>
+<tr><td><span>Wieferich primes in any batch</span></td><td><b>0</b></td></tr></tbody></table></div></div>
+<h2 id="list">All batches, newest first</h2>
+<p class="cap">Showing <span id="bt-shown">{shown}</span> batches (up to the latest thousand). &ldquo;Closest quotient&rdquo; is the nearest miss in the
+batch: a hit has quotient exactly 0. The list refreshes by itself.</p>
+<div class="bt-chips" role="group" aria-label="Filter by search">{chips}</div>
+{tbl}
+<p class="meta">The list starts when results began to arrive in batches (1 December 2026); earlier work is summarised on the
+<a href="../coverage/">Coverage</a> page.</p>
+""".format(n="{:,}".format(BT.get("count", 0)), nday="{:,}".format(len(day)),
+           pday="{:,}".format(sum(int(r["primes"]) for r in day)), fday="{:,}".format(sum(int(r.get("hits") or 0) for r in day)),
+           shown="{:,}".format(len(BT["batches"])), chips=chips,
+           tbl=table(["checked", "search", "range covered", "=primes tested", "contained", "did not contain", "=closest quotient"],
+                     "bt-rows", "".join(brow(r) for r in BT["batches"]), "nm wrap"))
+        page("batches/index.html", "Batches", bt_css + bat, "bat", btjs,
+             desc="Every batch of results from every search: what it covered, what it contained, and what it did not contain.")
 
     # ---- discoveries index (results) and coverage index (how far each search has reached)
     def index_page(lst, path, title, intro, key):

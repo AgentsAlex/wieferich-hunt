@@ -700,6 +700,45 @@ if nm and prev and nm < prev * 0.999:
         "**%s**; a Wieferich prime has quotient 0. The previous best was %s." % (sci(nm), "{:,}".format(nm_q), sci(prev)))
 
 # the long lists for the "All near misses" page: closest 100, latest 100 close calls, every batch (up to 1000)
+# ---- every batch from every search, newest first (the "Batches" page): what it covered and what it contained
+def big_txt(x):
+    """A bound with up to five significant digits: 10^12, 6.5 × 10^11, 1.5894 × 10^15, 2^22."""
+    x = int(x)
+    if x == 4194304:
+        return "2^22"
+    if x < 100000:
+        return str(x)
+    m, e = ("%.4e" % x).split("e")
+    m = m.rstrip("0").rstrip(".")
+    return "10^%d" % int(e) if m == "1" else "%s × 10^%d" % (m, int(e))
+
+
+allb = []
+for u in ulist:
+    c0 = u["close"][0] if u["close"] else [None, None]
+    allb.append({"t": u["t"], "s": "wieferich2", "primes": u["prp"], "hits": 0, "x": c0[0], "q": c0[1],
+                 "r": "2^64 + d, d from %s to %s" % (big_txt(u["first"] * 2 ** 32), big_txt((u["last"] + 1) * 2 ** 32))})
+for a_, b_, t_, pr_, h_ in ab_ledger:
+    allb.append({"t": t_, "s": "allbases", "primes": pr_, "hits": h_, "x": None, "q": None,
+                 "r": "%s to %s" % (big_txt(a_ * 10 ** 9), big_txt((b_ + 1) * 10 ** 9))})
+for x_ in searches:
+    if x_["id"] == "wieferich2":
+        continue
+    us_ = uni.get(x_["id"])
+    if us_ is None:
+        us_ = read_unified(x_["id"])
+    for u in us_:
+        c0 = u["close"][0] if u["close"] else [None, None]
+        r_ = ("%s to %s" % (big_txt(u["lo"]), big_txt(u["hi"]))
+              if isinstance(u.get("lo"), (int, float)) and isinstance(u.get("hi"), (int, float)) else "")
+        allb.append({"t": u["t"], "s": x_["id"], "primes": u["primes"], "hits": u["hits"], "x": c0[0], "q": c0[1], "r": r_})
+allb.sort(key=lambda b: -b["t"])
+with open(os.path.join(HERE, "batches.json"), "w", encoding="utf-8") as f:
+    json.dump({"epoch": int(now), "count": len(allb),
+               "names": {x_["id"]: x_["name"] for x_ in searches},
+               "batches": allb[:1000]}, f, ensure_ascii=False)
+    f.write("\n")
+
 with open(os.path.join(HERE, "nearmiss.json"), "w", encoding="utf-8") as f:
     json.dump({"epoch": int(now),
                "top": [{"x": x, "q": a, "t": t} for x, a, lab, t in top100],
@@ -724,9 +763,9 @@ if added:
 
 if "--push" in sys.argv:
     run = lambda *a: subprocess.run(a, cwd=HERE, check=True)
-    if subprocess.run(["git", "status", "--porcelain", "status.json", "discoveries.json", "nearmiss.json"], cwd=HERE,
+    if subprocess.run(["git", "status", "--porcelain", "status.json", "discoveries.json", "nearmiss.json", "batches.json"], cwd=HERE,
                       capture_output=True, text=True).stdout.strip():
-        run("git", "add", "status.json", "discoveries.json", "nearmiss.json")
+        run("git", "add", "status.json", "discoveries.json", "nearmiss.json", "batches.json")
         run("git", "commit", "-q", "-m", "update: " + (", ".join(added) if added else "status"))
         run("git", "pull", "-q", "--rebase", "--autostash")
         run("git", "push", "-q")
