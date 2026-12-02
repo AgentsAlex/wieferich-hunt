@@ -336,5 +336,12 @@
   "kind": "discovery",
   "title": "89 new primes from the related searches today",
   "summary": "Argus found and the coordinator verified 89 new primes of Wieferich-like kinds today (k-Wall-Sun-Sun and related Lucas sequences). Values are withheld for now; the New primes page lists dates and rough sizes."
+ },
+ {
+  "id": "frontier-156e13",
+  "date": "2026-12-02",
+  "kind": "coverage",
+  "title": "Every prime up to 2^64 + 156 × 10^13 tested",
+  "summary": "The main search has now covered every prime from 2^64 to 2^64 + 156 × 10^13 with no Wieferich prime."
  }
 ]
