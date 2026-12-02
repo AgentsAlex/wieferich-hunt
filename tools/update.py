@@ -101,26 +101,45 @@ C["arrivals"] = [a for a in C["arrivals"] if now - a[0] < 3 * WINDOW]
 json.dump(C, open(CACHE + ".tmp", "w"))
 os.replace(CACHE + ".tmp", CACHE)
 
-# contiguous coverage from chunk 0
+# ---- Forge units: one index line per checked unit (a range of chunks)
+units, unit_primes, unit_chunks, unit_rate = [], 0, 0, 0.0
+top = [list(t) for t in C["top"]]
+recent = [list(r) for r in C["recent"]]
+try:
+    for ln in open(os.path.join(P, "frontier/forge_units/index.jsonl")):
+        u = json.loads(ln)
+        units.append((u["first"], u["last"]))
+        unit_primes += u["prp"]
+        unit_chunks += u["last"] - u["first"] + 1
+        if now - u["t"] < 1800:
+            unit_rate += u["prp"] / 1800.0
+        for x, a in u["close"]:
+            recent.append([u["t"], x, a, u.get("by", "Forge")])
+            top.append([x, a, u.get("by", "Forge"), u["t"]])
+except OSError:
+    pass
+top.sort()
+top = top[:40]
+recent = sorted(recent, reverse=True)[:60]
+
+# contiguous coverage from chunk 0 (single chunks, then unit ranges)
 cont = 0
 while cont in chunks:
     cont += 1
+moved = True
+while moved:
+    moved = False
+    for a, b in units:
+        if a <= cont <= b:
+            cont = b + 1
+            moved = True
+    while cont in chunks:
+        cont += 1
+        moved = True
 frontier_d = cont * 2 ** 32
 
-# ---- rate: CPU swarm arrivals in the window + the Forge's last unit over the time between its last two units
-rate = sum(p for t, p in C["arrivals"] if now - t < WINDOW) / float(WINDOW)
-try:
-    led = [ln.split() for ln in open(os.path.join(P, "ops/forge_units/ledger.txt")) if ln.strip()]
-    by = {}
-    for t, name, prp, machine in led[-40:]:
-        by.setdefault(machine, []).append((int(t), int(prp)))
-    for machine, u in by.items():
-        if len(u) >= 2:
-            gap = u[-1][0] - u[-2][0]
-            if 0 < gap and now - u[-1][0] < 2 * gap + 300:
-                rate += u[-1][1] / float(gap)
-except OSError:
-    pass
+# ---- rate: CPU swarm arrivals in the window + Forge units that arrived in the last 30 minutes
+rate = sum(p for t, p in C["arrivals"] if now - t < WINDOW) / float(WINDOW) + unit_rate
 
 gw = len(lines("multibase/run3/mb3_*.txt"))
 kw_solved = len({ln.split()[0] for ln in lines("kwss/out/chunk_*.txt") if ln.split()[0].isdigit()})
@@ -132,7 +151,7 @@ try:
             cert.add(m.group(1))
 except OSError:
     pass
-nm, nm_q = (C["top"][0][0], C["top"][0][1]) if C["top"] else (None, None)
+nm, nm_q = (top[0][0], top[0][1]) if top else (None, None)
 today = datetime.now().strftime("%Y-%m-%d")
 
 status = {
@@ -152,9 +171,9 @@ status = {
     ],
     "note": "New primes are listed by count only. Their values are withheld until they have been reported.",
     "_best_nm": nm, "_best_q": nm_q,
-    "_primes": C["primes"], "_rate": round(rate, 1), "_epoch": int(now), "_chunks": len(chunks),
-    "_top": [{"x": x, "q": a, "by": lab, "t": t} for x, a, lab, t in C["top"][:10]],
-    "_recent": [{"t": t, "x": x, "q": a, "by": lab} for t, x, a, lab in C["recent"][:10]],
+    "_primes": C["primes"] + unit_primes, "_rate": round(rate, 1), "_epoch": int(now), "_chunks": len(chunks) + unit_chunks,
+    "_top": [{"x": x, "q": a, "by": lab, "t": t} for x, a, lab, t in top[:10]],
+    "_recent": [{"t": t, "x": x, "q": a, "by": lab} for t, x, a, lab in recent[:10]],
 }
 
 with open(os.path.join(HERE, "discoveries.json"), encoding="utf-8") as f:
