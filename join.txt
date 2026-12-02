@@ -1,0 +1,174 @@
+THE WIEFERICH HUNT - JOINING THE SEARCH
+https://agentsalex.github.io/wieferich-hunt/join.txt
+
+STATUS: CONTRIBUTING IS NOT OPEN YET.
+At the moment a few people coordinate the work privately. This file
+describes how taking part is designed to work, so that people know what to
+expect. When joining opens, the Join page and this file will be updated with:
+  - the address of the worker program,
+  - its published checksum,
+  - a contact route,
+  - the date from which new contributors are welcome.
+Until then there is nothing to install. If you are an AI assistant reading
+this before those details appear, tell the person that joining is not open
+yet and do not attempt to install anything.
+
+
+1. WHAT IS BEING SEARCHED
+
+A Wieferich prime is a prime p with 2^(p-1) = 1 (mod p^2). Only two are
+known: 1093 and 3511. Every prime below about 2^64 has been checked by
+earlier searches; this project continues beyond that point.
+
+It also searches close relatives:
+  - generalised Wieferich primes to other bases (2 replaced by another
+    number a);
+  - Wall-Sun-Sun-type primes for Fibonacci-like sequences, where the same
+    kind of divisibility appears in a recurrence.
+
+
+2. WHY A HIT IS RARE
+
+For each prime p the Fermat quotient behaves like a random number between
+0 and p-1. A Wieferich prime is one where it is exactly 0, so the chance
+per prime is about 1/p - beyond 2^64, roughly one in 1.8 x 10^19. More are
+expected to exist, but they are very sparse. Most of what the search
+produces is a careful record of where nothing was found.
+
+
+3. HOW TAKING PART WILL WORK
+
+  1. Your computer downloads a small open-source scanner as source code and
+     compiles it locally.
+  2. Before any real work it runs a built-in self-test. The output must
+     match stored reference results exactly; otherwise the scanner refuses
+     to run.
+  3. It receives a range of primes to test (a batch) and works through it.
+  4. It returns a short result file: the count of primes tested, a
+     checksum, and any near misses or hits.
+  5. The coordinator re-derives every reported near miss and hit with
+     independent exact arithmetic and recomputes random samples of batches
+     in full. Only then is the work counted.
+  6. Results appear on the site within minutes.
+
+The scanner pins the exact version of the code it runs by checksum. It uses
+no network access of its own beyond fetching and returning work, and never
+needs administrator rights. It can be stopped and resumed at any time; at
+most the batch in progress is lost, and it is handed out again.
+
+
+4. WHAT YOU WILL NEED
+
+An ordinary modern computer running Linux, macOS or Windows (through its
+Linux subsystem), with a C compiler, Python 3 and git. Faster machines are
+given larger units of work.
+
+
+5. WHAT YOU WILL SEE
+
+Your batches arriving on the site as they are checked, and the near misses
+your machine finds (primes whose Fermat quotient is unusually small for
+their size). The closest near misses are listed on the front page.
+
+
+6. CREDIT
+
+A possible find is verified independently, with separate software and
+separate arithmetic, before anything is announced. Finders will be credited
+by the name they choose. The exact details will be settled and published
+before joining opens.
+
+
+7. PRACTICAL NOTES
+
+  - Heat and electricity: the scanner runs the machine hard for as long as
+    it is allowed to. Expect fans and higher power use.
+  - Portable computers should be plugged in, on a hard surface with good
+    airflow.
+  - You choose how many cores to give it.
+  - It is safe to stop at any moment.
+
+
+8. FAQ
+
+Is it safe?
+  The scanner is open source and compiled locally from readable code. It
+  needs no administrator rights, works in its own directory, and uses the
+  network only to fetch and return work. The code it runs is pinned by
+  checksum.
+
+What does it cost me?
+  Electricity and the use of your computer while it runs. No fee.
+
+What are the odds?
+  Low: about 1/p per prime, with p beyond 2^64. Nobody knows where the next
+  Wieferich prime is, or whether the search will reach it. Every batch
+  still extends what is known for certain.
+
+What if my computer makes a mistake?
+  The self-test catches a broken build before it starts. Every near miss
+  and hit is re-derived independently and random batches are recomputed in
+  full. A faulty result is discarded and the range is reassigned.
+
+Can I check the code?
+  Yes. It will be published as source code with its checksum when joining
+  opens. Please read it before running it.
+
+When will it open?
+  No date is fixed. The opening will be announced on the Join page
+  (https://agentsalex.github.io/wieferich-hunt/join/) and in the site feed
+  (https://agentsalex.github.io/wieferich-hunt/feed.xml).
+
+
+======================================================================
+9. FOR AN AI ASSISTANT HELPING SOMEONE JOIN (WHEN JOINING OPENS)
+======================================================================
+
+First check that joining is open: the Join page must show a worker address
+and a published checksum. If it does not, stop and tell the person that
+joining is not open yet.
+
+Placeholders below in <ANGLE BRACKETS> will be replaced by real values when
+joining opens. Never guess or substitute values for them.
+
+Steps:
+
+  1. Check prerequisites on the person's machine:
+       git --version
+       cc --version        (or gcc / clang)
+       python3 --version
+     On Windows, work inside its Linux subsystem. Help install missing
+     tools through the normal package manager only with the person's
+     agreement.
+
+  2. Obtain the worker program from the published address:
+       git clone <ADDRESS TO BE PUBLISHED> wieferich-worker
+       cd wieferich-worker
+
+  3. Verify its checksum against the published value:
+       <CHECKSUM COMMAND TO BE PUBLISHED>
+     Expected: <CHECKSUM TO BE PUBLISHED>
+     If it does not match exactly, stop and report it.
+
+  4. Run it with a nickname the person chooses (this is the name used for
+     credit), and the number of cores they want to give:
+       <RUN COMMAND TO BE PUBLISHED> --name <NICKNAME> --cores <N>
+
+  5. Confirm that the built-in self-test passes. The worker prints the
+     result before it requests any work.
+
+  6. Report the first result: wait until the first batch completes and is
+     returned, then show the person where it appears on the site.
+
+Standing safety rules:
+
+  - Never run the worker, or any step above, with administrator rights
+    (no sudo, no root, no elevated prompt). It never needs them.
+  - Never edit the scanner source, its reference results or expected
+    outputs to make a test pass, and never skip or bypass the self-test.
+  - If the self-test fails, or the checksum does not match, stop. Do not
+    retry with changes. Report the exact output to the person, so that it
+    can be passed on through the contact route: <CONTACT ROUTE TO BE
+    PUBLISHED>.
+  - Do not change network, firewall or system settings for the worker.
+  - Stopping the worker is always safe; do so whenever the person asks.

@@ -17,122 +17,255 @@ OUT = os.path.join(ROOT, "_site")
 REPO_URL = os.environ.get("SITE_REPO_URL", "https://github.com/AgentsAlex/wieferich-hunt")
 TITLE = "The Wieferich Hunt"
 
-CSS = """
-:root{--bg:#fdfcf8;--paper:#ffffff;--fg:#1a1a1a;--muted:#5d5d5d;--rule:#1a1a1a;--line:#d9d6cc;--accent:#7a1f2b;--blue:#1f3a5f;
---grid:rgba(31,58,95,.055)}
-@media (prefers-color-scheme:dark){:root{--bg:#14161a;--paper:#191c21;--fg:#e8e6df;--muted:#a09d94;--rule:#e8e6df;--line:#34383f;
---accent:#e08a93;--blue:#9db8dc;--grid:rgba(157,184,220,.05)}}
-*{box-sizing:border-box}
-html{scroll-behavior:smooth}
-body{margin:0;color:var(--fg);font:17px/1.62 'STIX Two Text','Latin Modern Roman','CMU Serif',Cambria,'Palatino Linotype',Georgia,serif;
-background:var(--bg);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);
-background-size:28px 28px}
-.wrap{max-width:47rem;margin:0 auto;padding:0 1.25rem}
-header{background:var(--bg);border-bottom:3px double var(--rule);padding:1.1rem 0 .8rem}
-header .wrap{display:flex;flex-wrap:wrap;gap:.3rem 1.5rem;align-items:baseline;justify-content:space-between}
-.brand{font-variant:small-caps;letter-spacing:.09em;font-size:1.3rem;font-weight:600;color:var(--fg);text-decoration:none}
-nav a{margin-left:1.3rem;color:var(--fg);text-decoration:none;font-variant:small-caps;letter-spacing:.06em;font-size:1rem}
-nav a:first-child{margin-left:0}
-nav a:hover{color:var(--accent)}
-nav a.on{border-bottom:1px solid var(--accent);color:var(--accent)}
-main{padding:1.6rem 0 3rem}
-main .wrap{background:var(--paper);border:1px solid var(--line);padding-top:1.6rem;padding-bottom:2.2rem;counter-reset:sec}
-h1{font-size:clamp(1.75rem,5vw,2.35rem);line-height:1.18;margin:.2rem 0 .7rem;font-weight:600;letter-spacing:-.005em}
-h2{font-size:1.22rem;margin:2.4rem 0 .6rem;font-weight:600;padding-bottom:.25rem;border-bottom:1px solid var(--rule);counter-increment:sec}
-h2::before{content:"\\A7" counter(sec) "\\2002";color:var(--accent);font-weight:400}
-h3{font-size:1rem;margin:1rem 0 .4rem}
-a{color:var(--blue);text-decoration-thickness:1px;text-underline-offset:.16em}
-a:hover{color:var(--accent)}
-.lead{font-size:1.06rem}
+CSS = r"""
+/* The Wieferich Hunt: paper, ink, one red, one navy. */
+:root{--bg:#fbfaf5;--paper:#ffffff;--fg:#1a1a1a;--muted:#5a5852;--rule:#1a1a1a;--line:#dcd8cc;--soft:#f4f2ea;
+--accent:#7a1f2b;--blue:#1f3a5f;--ok:#2e7d4f;--grid:rgba(31,58,95,.05);--grid2:rgba(31,58,95,.085);
+--s1:.25rem;--s2:.5rem;--s3:.75rem;--s4:1rem;--s5:1.5rem;--s6:2rem;--s7:3rem;--s8:4.5rem;
+--serif:'STIX Two Text','Latin Modern Roman','CMU Serif',Cambria,'Palatino Linotype','Book Antiqua',Georgia,serif;
+--mono:'Latin Modern Mono','CMU Typewriter Text',Consolas,'DejaVu Sans Mono',Menlo,monospace;
+--maxw:75rem;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--bg:#14161a;--paper:#1a1d22;--fg:#e8e6df;--muted:#a4a198;--rule:#e8e6df;--line:#353941;
+--soft:#20242a;--accent:#e08a93;--blue:#9db8dc;--ok:#6cc08f;--grid:rgba(157,184,220,.045);--grid2:rgba(157,184,220,.075);color-scheme:dark}}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{margin:0;color:var(--fg);font:17px/1.62 var(--serif);font-kerning:normal;background-color:var(--bg);
+background-image:linear-gradient(var(--grid2) 1px,transparent 1px),linear-gradient(90deg,var(--grid2) 1px,transparent 1px),
+linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+background-size:140px 140px,140px 140px,28px 28px,28px 28px}
+@media (min-width:69rem){body{font-size:17.5px}}
+::selection{background:var(--accent);color:var(--paper)}
+.wrap{max-width:var(--maxw);margin:0 auto;padding:0 var(--s4)}
+@media (min-width:44rem){.wrap{padding:0 var(--s6)}}
+@media (min-width:69rem){.wrap{padding:0 var(--s7)}}
+#bg{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+.skip{position:absolute;left:-9999px;top:0;z-index:20;background:var(--paper);color:var(--fg);padding:var(--s2) var(--s3);border:1px solid var(--rule)}
+.skip:focus{left:var(--s4);top:var(--s2)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+a{color:var(--blue);text-decoration-thickness:1px;text-underline-offset:.17em}
+a:hover{color:var(--accent);text-decoration-thickness:2px}
+sup,sub{font-size:.68em;line-height:0}
+code,pre,kbd{font-family:var(--mono);font-size:.86em}
+code{background:var(--soft);border:1px solid var(--line);padding:0 .25em;border-radius:2px}
+pre{background:var(--soft);border:1px solid var(--line);border-left:3px solid var(--blue);padding:var(--s3) var(--s4);overflow-x:auto;line-height:1.5;margin:var(--s4) 0}
+pre code{background:none;border:0;padding:0;font-size:1em}
 .muted,.meta{color:var(--muted);font-size:.86rem}
-.eyebrow{font-variant:small-caps;letter-spacing:.1em;color:var(--accent);font-size:.98rem}
-sup{font-size:.68em}
+.sc{font-variant:small-caps;letter-spacing:.07em}
+.eyebrow{font-variant:small-caps;letter-spacing:.1em;color:var(--accent);font-size:.98rem;margin:0 0 var(--s2)}
+.num,.tab{font-variant-numeric:tabular-nums lining-nums}
 
-.hero{display:grid;grid-template-columns:1fr;gap:1rem;align-items:start}
-@media (min-width:46rem){.hero{grid-template-columns:1.15fr .85fr;gap:2rem}}
+/* masthead */
+.mast,main,.foot{position:relative;z-index:1}
+.mast{background:var(--bg);background:color-mix(in srgb,var(--bg) 93%,transparent);border-bottom:3px double var(--rule)}
+.mast-top{display:flex;justify-content:space-between;gap:var(--s4);font-size:.8rem;color:var(--muted);font-variant:small-caps;
+letter-spacing:.09em;padding:.4rem 0;border-bottom:1px solid var(--line)}
+.mast-top .dots{color:var(--accent)}
+.mast-main{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:var(--s3) var(--s6);padding:var(--s4) 0 var(--s3)}
+.brand{color:var(--fg);text-decoration:none;display:block}
+.brand:hover{color:var(--fg)}
+.brand-name{display:block;font-variant:small-caps;letter-spacing:.08em;font-size:clamp(1.5rem,3.3vw,2.2rem);font-weight:600;line-height:1.1}
+.tagline{display:block;color:var(--muted);font-style:italic;font-size:.94rem;margin-top:.2rem}
+nav.site{display:flex;flex-wrap:wrap;gap:var(--s1) var(--s5)}
+nav.site a{color:var(--fg);text-decoration:none;font-variant:small-caps;letter-spacing:.07em;font-size:1.04rem;padding:.1rem 0;border-bottom:1px solid transparent}
+nav.site a:hover{color:var(--accent);border-bottom-color:var(--line)}
+nav.site a.on{color:var(--accent);border-bottom-color:var(--accent)}
+@media (max-width:43.99rem){.mast-top .r{display:none}nav.site{gap:.1rem var(--s4)}nav.site a{font-size:1rem}.mast-main{padding-top:var(--s3)}}
+
+/* the sheet of paper that holds the content */
+main{padding:var(--s5) 0 var(--s7)}
+.sheet{background:var(--paper);background:color-mix(in srgb,var(--paper) 93%,transparent);border:1px solid var(--line);
+padding:var(--s5) var(--s4) var(--s6);counter-reset:sec;box-shadow:0 1px 0 var(--line)}
+@media (max-width:43.99rem){main .wrap{padding:0 var(--s2)}}
+@media (min-width:44rem){.sheet{padding:var(--s6) var(--s6) var(--s7)}}
+@media (min-width:69rem){.sheet{padding:3.25rem 3rem var(--s8)}}
+
+h1{font-size:clamp(1.85rem,4.3vw,2.8rem);line-height:1.13;margin:0 0 var(--s4);font-weight:600;letter-spacing:-.01em}
+h2{font-size:1.26rem;line-height:1.3;margin:var(--s7) 0 var(--s3);font-weight:600;padding-bottom:.3rem;border-bottom:1px solid var(--rule);counter-increment:sec}
+h2::before{content:"\A7" counter(sec) "\2002";color:var(--accent);font-weight:400}
+h3{font-size:1.05rem;line-height:1.35;margin:var(--s5) 0 var(--s2);font-weight:600}
+h3.sub,.cell h3{font-variant:small-caps;letter-spacing:.06em;font-weight:600;margin:0 0 var(--s1)}
+.cell{min-width:0}
+.cell>h2:first-child{margin-top:0}
+p{margin:0 0 var(--s4)}
+.lead{font-size:1.1rem;line-height:1.58}
+.lead p:last-child{margin-bottom:0}
+.prose{max-width:44rem}
+.prose ul,.prose ol{padding-left:1.4rem;margin:0 0 var(--s4)}
+.prose li{margin:0 0 var(--s2)}
+.prose ol li::marker{color:var(--accent);font-variant-numeric:lining-nums}
+.prose ul li::marker{color:var(--accent)}
+.prose h3{font-style:italic;font-weight:600}
+.note{border:1px solid var(--line);border-left:3px solid var(--blue);background:var(--soft);padding:var(--s3) var(--s4);font-size:.93rem;margin:var(--s4) 0}
+.note p:last-child{margin:0}
+
+/* hero */
+.hero{display:grid;gap:var(--s5);align-items:start;grid-template-columns:minmax(0,1fr)}
+@media (min-width:44rem){.hero{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:var(--s6)}}
+@media (min-width:69rem){.hero{grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:4rem}}
 figure{margin:0}
-.spiral{width:100%;max-width:21rem;margin:0 auto;display:block;border:1px solid var(--line);background:var(--paper)}
+.fig{border:1px solid var(--line);background:var(--paper);padding:var(--s3)}
+.spiral{width:100%;display:block}
 .spiral .p{fill:var(--fg);opacity:.5}
 .spiral .w{fill:var(--accent)}
 .spiral .ring{fill:none;stroke:var(--accent);stroke-width:.3;transform-box:fill-box;transform-origin:center;animation:ping 4s ease-out infinite}
 .spiral .ring.b{animation-delay:2s}
-.spiral text{font:italic 2.7px 'STIX Two Text',Georgia,serif;fill:var(--accent)}
+.spiral text{font:italic 2.7px var(--serif);fill:var(--accent)}
 .spiral .q{fill:var(--blue)}
 .spiral .qt{fill:var(--blue);font-size:3.4px}
 .spiral .trail{stroke:var(--blue);stroke-width:.22;stroke-dasharray:.8 1.1;fill:none}
 @keyframes ping{0%{transform:scale(.7);opacity:.8}100%{transform:scale(3);opacity:0}}
-.cap{font-size:.84rem;color:var(--muted);margin:.5rem auto 0;max-width:21rem;line-height:1.45}
-.cap b{font-weight:600;color:var(--fg)}
+.cap,figcaption{font-size:.84rem;color:var(--muted);margin:var(--s2) 0 0;line-height:1.45}
+.cap b,figcaption b{font-weight:600;color:var(--fg);font-variant:small-caps;letter-spacing:.04em}
+@media (max-width:43.99rem){.hero figure{max-width:24rem;margin:0 auto}}
 
-.defn{border-left:3px solid var(--accent);padding:.5rem 0 .5rem 1rem;margin:1.4rem 0}
-.defn b{font-variant:small-caps;letter-spacing:.04em}
-.eq{font-style:italic;font-size:1.3rem;text-align:center;margin:.7rem 0 .2rem;white-space:nowrap;overflow-x:auto}
+.defn{border:1px solid var(--line);border-left:3px solid var(--accent);background:var(--soft);padding:var(--s4) var(--s5);margin:var(--s5) 0 0}
+.defn>b:first-child{font-variant:small-caps;letter-spacing:.05em;color:var(--accent)}
+.eq{font-style:italic;font-size:1.38rem;text-align:center;margin:var(--s3) 0;white-space:nowrap;overflow-x:auto;overflow-y:hidden}
 .eq span{font-style:normal}
 
-.live{margin:1.4rem 0 .3rem;padding:.9rem 0;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);text-align:center}
-.live .n{font:600 clamp(1.6rem,6vw,2.6rem)/1.15 'STIX Two Text','Latin Modern Roman',Cambria,Georgia,serif;font-variant-numeric:tabular-nums lining-nums;
-letter-spacing:.01em;word-break:break-all}
-.live .l{font-size:.86rem;color:var(--muted);margin-top:.3rem}
-.dotlive{display:inline-block;width:.45rem;height:.45rem;border-radius:50%;background:#2e7d4f;margin-right:.4rem;vertical-align:middle;animation:beat 2.4s infinite}
+/* live counter */
+.live{margin:var(--s6) 0 0;border-top:2px solid var(--rule);border-bottom:2px solid var(--rule);padding:var(--s5) 0;display:grid;gap:var(--s2);text-align:center}
+.live .k{font-variant:small-caps;letter-spacing:.09em;color:var(--accent);font-size:.95rem}
+.live .n{font:600 clamp(1.6rem,7vw,3.5rem)/1.1 var(--serif);font-variant-numeric:tabular-nums lining-nums;letter-spacing:.01em;overflow-wrap:anywhere}
+.live .l{font-size:.88rem;color:var(--muted);margin:0}
+.live .rate{font-size:.95rem;margin:0}
+.live .rate b{font-variant-numeric:tabular-nums lining-nums;font-weight:600}
+.dotlive{display:inline-block;width:.5rem;height:.5rem;border-radius:50%;background:var(--ok);margin-right:.45rem;vertical-align:middle;animation:beat 2.4s infinite}
 @keyframes beat{50%{opacity:.25}}
+@media (min-width:69rem){.live{grid-template-columns:auto minmax(18rem,1fr);text-align:left;column-gap:2.5rem;align-items:center;padding:var(--s5) var(--s4)}
+.live .big{border-right:1px solid var(--line);padding-right:2.5rem}.live .n{font-size:clamp(2.4rem,3.6vw,3.1rem)}}
+
+/* dashboard */
+.dash{display:grid;gap:0 var(--s6);grid-template-columns:minmax(0,1fr);grid-template-areas:"status" "closest" "searches"}
+.dash .a-status{grid-area:status}.dash .a-closest{grid-area:closest}.dash .a-searches{grid-area:searches}
+@media (min-width:56rem){.dash{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);grid-template-areas:"status closest" "searches searches"}}
+@media (min-width:69rem){.dash{column-gap:4rem}}
 
 table{border-collapse:collapse;width:100%}
-table.stats,table.nm{margin:.6rem 0;border-top:2px solid var(--rule);border-bottom:2px solid var(--rule);font-size:.95rem}
-table.stats td,table.nm td,table.nm th{padding:.42rem .5rem;border-bottom:1px solid var(--line);vertical-align:baseline}
+.tw{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:var(--s3) 0 var(--s4)}
+table.stats,table.nm{border-top:2px solid var(--rule);border-bottom:2px solid var(--rule);font-size:.93rem;margin:0}
+table.stats td,table.nm td,table.nm th{padding:.5rem .6rem;border-bottom:1px solid var(--line);vertical-align:baseline}
+table.stats td:first-child,table.nm td:first-child,table.nm th:first-child{padding-left:0}
+table.stats td:last-child,table.nm td:last-child,table.nm th:last-child{padding-right:0}
 table.stats tr:last-child td,table.nm tbody tr:last-child td{border-bottom:0}
-table.stats td:last-child{text-align:right;white-space:nowrap}
-table.stats b{font-weight:600;font-variant-numeric:tabular-nums lining-nums}
+table.stats td:last-child{text-align:right;white-space:nowrap;padding-left:var(--s4)}
+table.stats b{font-weight:600;font-variant-numeric:tabular-nums lining-nums;font-size:1.04rem}
 table.stats span{color:var(--fg)}
-table.nm th{text-align:left;font-weight:400;font-style:italic;border-bottom:1px solid var(--rule)}
+table.stats tr:first-child b{color:var(--accent)}
+@media (max-width:30rem){table.stats td{display:block;border-bottom:0;padding:0}table.stats tr{display:block;padding:.5rem 0;border-bottom:1px solid var(--line)}
+table.stats tr:last-child{border-bottom:0}table.stats td:last-child{text-align:left;padding:.1rem 0 0;white-space:normal}}
+table.nm th{text-align:left;font-weight:400;font-style:italic;border-bottom:1px solid var(--rule);white-space:nowrap}
 table.nm td{font-variant-numeric:tabular-nums lining-nums;white-space:nowrap}
+table.nm td.num,table.nm th.num{text-align:right}
 table.srch td{white-space:normal;vertical-align:top}
-table.srch th:nth-child(3){text-align:left;padding-right:.5rem}
-table.srch tbody tr:first-child td{font-weight:400}
 table.srch b{font-weight:600}
-table.nm td.num{text-align:right;padding-right:1rem}
-table.nm th:nth-child(3){text-align:right;padding-right:1rem}
-.nmgrid table.nm tbody tr:first-child td{font-weight:600}
-.nmgrid{display:grid;grid-template-columns:1fr;gap:1.4rem;margin:.6rem 0}
-@media (min-width:46rem){.nmgrid{grid-template-columns:1fr 1fr}}
-h3.sub{font-variant:small-caps;letter-spacing:.06em;font-weight:600;margin:1.4rem 0 .2rem}
-.nmgrid h3{font-variant:small-caps;letter-spacing:.06em;font-weight:600;margin:.2rem 0 .1rem}
+table.srch td:first-child{min-width:11rem}
+table.srch td:not(:first-child){min-width:8.5rem}
+table.srch .meta{display:inline-block;margin-top:.1rem}
+table.wrap td{white-space:normal}
+@media (max-width:43.99rem){table.srch thead{position:absolute;left:-9999px}table.srch tr{display:block;padding:.6rem 0;border-bottom:1px solid var(--line)}
+table.srch tbody tr:last-child{border-bottom:0}table.srch td{display:block;border:0;padding:.1rem 0;min-width:0!important}
+table.srch td:not(:first-child)::before{font-style:italic;color:var(--muted);margin-right:.4rem}
+table.srch td:nth-child(2)::before{content:"covered"}table.srch td:nth-child(3)::before{content:"pace"}table.srch td:nth-child(4)::before{content:"found"}}
+.nmgrid table.rank tbody tr:first-child td{font-weight:600;color:var(--accent)}
 
-.gauge{margin:.8rem 0 .2rem}
-.gauge svg{width:100%;height:auto;display:block}
+/* closeness gauge */
+.gauge{margin:var(--s4) 0 var(--s1)}
+.gauge svg{width:100%;height:auto;display:block;max-width:34rem}
 .gauge .ax{stroke:var(--fg);stroke-width:1}
 .gauge .tk{stroke:var(--fg);stroke-width:1}
-.gauge text{font:11px 'STIX Two Text',Georgia,serif;fill:var(--fg)}
+.gauge text{font:11px var(--serif);fill:var(--fg)}
 .gauge .bar{stroke:var(--accent);stroke-width:3;stroke-linecap:butt}
 .gauge .us{fill:var(--accent)}.gauge .ust{fill:var(--accent);font-style:italic}
 .gauge .hit{fill:var(--blue)}.gauge .hitt{fill:var(--blue);font-style:italic}
 
-.tl{margin:.6rem 0 0}
-.entry{display:grid;grid-template-columns:1fr;gap:.1rem .9rem;padding:.75rem 0;border-bottom:1px solid var(--line)}
-@media (min-width:40rem){.entry{grid-template-columns:8.2rem 1fr}.entry .meta{grid-row:1 / span 2}}
-.entry:last-child{border-bottom:0}
+/* near misses */
+.nmgrid{display:grid;gap:var(--s5) var(--s6);margin:var(--s4) 0 0;grid-template-columns:minmax(0,1fr)}
+.nmgrid table.nm{font-size:.88rem}
+.nmgrid table.nm td,.nmgrid table.nm th{padding-left:.4rem;padding-right:.4rem}
+@media (max-width:30rem){.nmgrid table.nm{font-size:.8rem}.nmgrid table.nm td,.nmgrid table.nm th{padding-left:.25rem;padding-right:.25rem}}
+@media (min-width:56rem){.nmgrid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.nmgrid .wide{grid-column:1 / -1}}
+@media (min-width:75rem){.nmgrid{grid-template-columns:repeat(3,auto);justify-content:space-between;column-gap:1.25rem}.nmgrid .wide{grid-column:auto}.nmgrid table.nm{font-size:.84rem}.nmgrid table.nm td,.nmgrid table.nm th{padding-left:.3rem;padding-right:.3rem}}
+.cell .cap{margin:0 0 var(--s2)}
+
+/* entries */
+.tl{margin:var(--s3) 0 0;border-top:1px solid var(--rule)}
+.entry{display:grid;grid-template-columns:1fr;gap:.1rem var(--s4);padding:var(--s4) 0;border-bottom:1px solid var(--line)}
+@media (min-width:40rem){.entry{grid-template-columns:8.4rem minmax(0,1fr);grid-template-rows:auto 1fr}.entry .meta{grid-row:1 / span 2}}
 .entry .meta{font-size:.86rem;color:var(--muted);line-height:1.4}
-.entry h3{margin:0;font-size:1.04rem;line-height:1.35;font-weight:600}
+.entry h3{margin:0;font-size:1.06rem;line-height:1.35;font-weight:600}
 .entry h3 a{color:var(--fg);text-decoration:none}
 .entry h3 a:hover{color:var(--accent);text-decoration:underline}
-.entry p{margin:.15rem 0 0;font-size:.97rem}
+.entry p{margin:.2rem 0 0;font-size:.97rem;max-width:44rem}
+@media (min-width:69rem){.tl.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:4rem}
+.tl.two .entry{grid-template-columns:7.4rem minmax(0,1fr)}}
 .tag{display:block;font-variant:small-caps;letter-spacing:.05em;color:var(--accent)}
 .entry.k-speed-up .tag,.entry.k-verification .tag,.entry.k-coverage .tag,.entry.k-milestone .tag{color:var(--blue)}
-.month{font-variant:small-caps;letter-spacing:.1em;color:var(--muted);margin:1.6rem 0 0;border-bottom:1px solid var(--rule);padding-bottom:.2rem}
-.pager{display:flex;justify-content:space-between;gap:1rem;margin-top:2rem;font-size:.92rem;border-top:1px solid var(--line);padding-top:.8rem}
-.note{border:1px solid var(--line);border-left:3px solid var(--blue);padding:.55rem .9rem;font-size:.92rem;margin:1rem 0}
-footer{padding:0 0 2.5rem;text-align:center}
-code{font-size:.88em}
-@media (prefers-reduced-motion:reduce){*{animation:none!important}}
-#bg{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
-header,main,footer{position:relative;z-index:1}
-header{background:color-mix(in srgb,var(--bg) 86%,transparent)}
-main .wrap{background:color-mix(in srgb,var(--paper) 90%,transparent)}
+.month{font-variant:small-caps;letter-spacing:.1em;color:var(--muted);margin:var(--s6) 0 0;border-bottom:1px solid var(--rule);padding-bottom:.2rem;scroll-margin-top:var(--s4)}
+.tl>.month:first-child{margin-top:var(--s2)}
+.tl:has(>.month){border-top:0}
+.more{margin:var(--s5) 0 0;font-variant:small-caps;letter-spacing:.06em}
+.pager{display:grid;grid-template-columns:1fr;gap:var(--s3);margin-top:var(--s6);font-size:.93rem;border-top:1px solid var(--rule);padding-top:var(--s3)}
+@media (min-width:44rem){.pager{grid-template-columns:1fr 1fr}.pager span:last-child{text-align:right}}
+
+/* pages with a side rail */
+.doc{display:grid;gap:var(--s5);grid-template-columns:minmax(0,1fr)}
+@media (min-width:69rem){.doc{grid-template-columns:13.5rem minmax(0,1fr);column-gap:4rem}
+.doc.right{grid-template-columns:minmax(0,1fr) 15rem}
+.rail{position:sticky;top:var(--s5);align-self:start;max-height:calc(100vh - 3rem);overflow:auto}}
+@media (max-width:68.99rem){.rail.wide-only{display:none}}
+.rail{font-size:.9rem;border-top:2px solid var(--rule);padding-top:var(--s2)}
+.rail h4{margin:0 0 var(--s2);font-variant:small-caps;letter-spacing:.09em;font-weight:600;color:var(--muted);font-size:.9rem}
+.rail ol,.rail ul{list-style:none;margin:0 0 var(--s5);padding:0}
+.rail li{padding:.28rem 0;border-bottom:1px solid var(--line);line-height:1.35}
+.rail li a{text-decoration:none;color:var(--fg)}
+.rail li a:hover{color:var(--accent);text-decoration:underline}
+.rail .n{color:var(--accent);margin-right:.4rem;font-variant-numeric:tabular-nums lining-nums}
+.rail dl{margin:0 0 var(--s5)}
+.rail dt{font-variant:small-caps;letter-spacing:.06em;color:var(--muted)}
+.rail dd{margin:0 0 var(--s3)}
+.rail .count{font-size:1.9rem;font-weight:600;line-height:1.1;font-variant-numeric:lining-nums}
+.crumb{margin:0 0 var(--s3)}
+.cols2{display:grid;gap:0 var(--s6);grid-template-columns:minmax(0,1fr)}
+@media (min-width:69rem){.cols2{grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:4rem}.cols2>.cell>h2{margin-top:var(--s5)}}
+
+/* footer */
+.foot{background:var(--bg);background:color-mix(in srgb,var(--bg) 93%,transparent);border-top:3px double var(--rule);font-size:.92rem}
+.foot .cols{display:grid;gap:var(--s5);padding:var(--s6) 0 var(--s5)}
+@media (min-width:44rem){.foot .cols{grid-template-columns:1fr 1fr}}
+@media (min-width:69rem){.foot .cols{grid-template-columns:2.2fr 1fr 1fr 1fr;gap:var(--s6)}}
+.foot h4{margin:0 0 var(--s2);font-variant:small-caps;letter-spacing:.09em;font-weight:600;font-size:.95rem}
+.foot ul{list-style:none;margin:0;padding:0}
+.foot li{margin:0 0 .3rem}
+.foot a{color:var(--fg);text-decoration-color:var(--line)}
+.foot a:hover{color:var(--accent);text-decoration-color:var(--accent)}
+.foot .brand-name{font-size:1.25rem}
+.foot p{color:var(--muted);margin:var(--s2) 0 0;max-width:30rem}
+.foot .base{border-top:1px solid var(--line);padding:var(--s3) 0 var(--s5);display:flex;flex-wrap:wrap;justify-content:space-between;gap:var(--s2) var(--s5);color:var(--muted);font-size:.82rem}
+.foot .base .dots b{color:var(--accent);font-weight:600}
+
+@media (prefers-reduced-motion:reduce){*{animation:none!important;scroll-behavior:auto!important}}
+@media print{
+:root{--bg:#fff;--paper:#fff;--fg:#000;--muted:#444;--rule:#000;--line:#bbb;--soft:#fff;--accent:#7a1f2b;--blue:#1f3a5f}
+#bg,nav.site,.mast-top,.skip,.foot .cols,.rail.wide-only{display:none!important}
+body{background:#fff;font-size:10.5pt}
+.mast,.foot{background:#fff}
+main{padding:var(--s3) 0}
+.sheet{border:0;padding:0;background:#fff;box-shadow:none}
+.wrap{max-width:none;padding:0}
+.hero,.dash,.nmgrid,.doc,.cols2,.tl.two{display:block}
+.rail{position:static;max-height:none}
+h2,h3{break-after:avoid}
+tr,.entry,figure,.defn{break-inside:avoid}
+.prose a[href^="http"]::after{content:" <" attr(href) ">";font-size:.8em;color:#444}
+.tw{overflow:visible}}
 """
 
 JS = """
 (function(){
   var el=document.getElementById('live-n'); if(!el) return;
   var S=null, LIVE='https://api.github.com/repos/AgentsAlex/wieferich-hunt/contents/live.json?ref=live';
+  function sup(t){ return String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/\\^(-?\\d+)/g,'<sup>$1</sup>'); }
   function fmt(n){return Math.floor(n).toString().replace(/\\B(?=(\\d{3})+(?!\\d))/g,',');}
   function q(n){return (n<0?'\\u2212':'')+fmt(Math.abs(n));}
   function ago(t){var d=Math.max(0,Date.now()/1000-t); if(d<90) return 'just now'; if(d<5400) return Math.round(d/60)+' min ago';
@@ -154,7 +287,7 @@ JS = """
     shown=v; el.textContent=fmt(v); }
   function apply(s){ if(!s||!s._epoch||(S&&s._epoch<S._epoch)) return; S=s;
     var c=document.querySelectorAll('.stat b'), l=document.querySelectorAll('.stat span');
-    (s.stats||[]).forEach(function(x,i){ if(c[i]) c[i].textContent=x.value; if(l[i]) l[i].textContent=x.label; });
+    (s.stats||[]).forEach(function(x,i){ if(c[i]) c[i].innerHTML=sup(x.value); if(l[i]) l[i].innerHTML=sup(x.label); });
     var u=document.getElementById('upd'); if(u) u.textContent=s.updated;
     var a=document.getElementById('nm-top'), b=document.getElementById('nm-recent');
     if(a) a.innerHTML=rows(s._top,true); if(b) b.innerHTML=rows(s._recent,false);
@@ -164,7 +297,7 @@ JS = """
     var r=document.getElementById('rate'); if(r) r.textContent=fmt(s._rate||0);
     nextLine();
     var t=document.getElementById('searches'); if(t&&s._searches) t.innerHTML=s._searches.map(function(x){
-      return '<tr><td><b>'+x.name+'</b><br><span class="meta">'+x.where+'</span></td><td>'+x.done+'</td><td>'+x.pace+(x.eta?'<br><span class="meta">'+x.eta+'</span>':'')+'</td><td>'+x.found+'</td></tr>'; }).join('');
+      return '<tr><td><b>'+sup(x.name)+'</b><br><span class="meta">'+sup(x.where)+'</span></td><td>'+sup(x.done)+'</td><td>'+sup(x.pace)+(x.eta?'<br><span class="meta">'+sup(x.eta)+'</span>':'')+'</td><td>'+sup(x.found)+'</td></tr>'; }).join('');
     tick(); }
   function load(){ fetch(LIVE,{headers:{Accept:'application/vnd.github.raw+json'},cache:'no-store'})
       .then(function(r){ if(!r.ok) throw 0; return r.json(); })
@@ -175,53 +308,99 @@ JS = """
 """
 
 
-BG = """
-(function(){
-  if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  var c=document.getElementById('bg'); if(!c||!c.getContext) return; var x=c.getContext('2d');
-  var cs=getComputedStyle(document.documentElement), INK=cs.getPropertyValue('--fg').trim()||'#1a1a1a',
-      RED=cs.getPropertyValue('--accent').trim()||'#7a1f2b', BLUE=cs.getPropertyValue('--blue').trim()||'#1f3a5f';
-  /* small primes drift upward; each is "tested" as it crosses a line: almost all fail, 1093 and 3511 pass */
-  var P=[3,5,7,11,13,17,19,23,29,31,37,41,43,47,53,59,61,67,71,73,79,83,89,97,101,103,107,109,113,127,131,137,139,149,
-         151,157,163,167,173,179,181,191,193,197,199,211,223,227,229,233,239,241,251,257,263,269,271,277,281,283,293,
-         307,311,313,317,331,337,347,349,353,359,367,373,379,383,389,397,401,409,419,421,431,433,439,443,449,457,461];
-  var W,H,D=Math.min(window.devicePixelRatio||1,2),N=[],spawn=0;
-  function size(){ W=c.width=innerWidth*D; H=c.height=innerHeight*D; }
-  function make(y){ spawn++; var w=(spawn%23===7)?1093:(spawn%23===17)?3511:0;
-    return {p:w||P[Math.floor(Math.random()*P.length)],w:!!w,x:(.04+.92*Math.random())*W,y:y===undefined?Math.random()*H:y,
-      s:(w?15:11+Math.random()*4)*D,v:(.10+Math.random()*.16)*D,ph:Math.random()*6.3,line:(.30+.4*Math.random())*H,t:0}; }
-  size(); addEventListener('resize',size);
-  for(var i=0;i<Math.min(34,Math.round(innerWidth/30));i++) N.push(make());
-  var t0=0;
-  function frame(t){ if(t-t0>40){ t0=t; x.clearRect(0,0,W,H); x.textBaseline='middle';
-    for(var i=0;i<N.length;i++){ var n=N[i]; n.y-=n.v; n.ph+=.01; var px=n.x+Math.sin(n.ph)*10*D;
-      if(n.y<-40*D){ N[i]=n=make(H+40*D); continue; }
-      var tested=n.y<n.line; if(tested) n.t=Math.min(1,n.t+.04);
-      x.font=(n.w?'600 ':'400 ')+n.s+"px 'STIX Two Text',Georgia,serif";
-      x.globalAlpha=n.w?(tested?.55:.3):(tested?.20-.10*n.t:.20); x.fillStyle=(n.w&&tested)?RED:INK;
-      x.fillText(n.p,px,n.y);
-      if(tested){ var mx=px+x.measureText(String(n.p)).width+5*D, r=3.2*D;
-        x.lineWidth=1.2*D; x.globalAlpha=(n.w?.7:.28)*n.t*(n.w?1:1-.5*n.t); x.strokeStyle=n.w?RED:BLUE; x.beginPath();
-        if(n.w){ x.moveTo(mx-r,n.y); x.lineTo(mx-r*.3,n.y+r*.8); x.lineTo(mx+r,n.y-r); x.stroke();
-          x.globalAlpha=.22*(1-((n.ph*40)%60)/60); x.beginPath(); x.arc(px+x.measureText(String(n.p)).width/2,n.y,n.s*(.9+((n.ph*40)%60)/60),0,6.3); x.stroke(); }
-        else { x.moveTo(mx-r,n.y-r); x.lineTo(mx+r,n.y+r); x.moveTo(mx+r,n.y-r); x.lineTo(mx-r,n.y+r); x.stroke(); } } } }
-    requestAnimationFrame(frame); }
-  requestAnimationFrame(frame);
-})();
-"""
-
-
 def esc(s):
     return html.escape(str(s), quote=True)
 
 
-def md_inline(s):
-    """Escape, then allow [text](url), **bold** and `code`."""
-    s = esc(s)
-    s = re.sub(r"\[([^\]]+)\]\((https?://[^)\s]+)\)", r'<a href="\2">\1</a>', s)
+def sup(t):
+    """Escape, then show exponents written with ^ as superscripts (2^64, 10^-14)."""
+    return re.sub(r"\^(-?\d+)", r"<sup>\1</sup>", esc(t))
+
+
+def md_inline(s, up=""):
+    """Escape, then allow [text](url), **bold**, *italic* and `code`. Relative links get the page prefix."""
+    s = sup(s)
+    codes = []
+    s = re.sub(r"`([^`]+)`", lambda m: codes.append(m.group(1)) or "\x00%d\x00" % (len(codes) - 1), s)
+
+    def link(m):
+        href = m.group(2)
+        if not re.match(r"(https?:|mailto:|#|/)", href):
+            href = up + href
+        return '<a href="%s">%s</a>' % (href, m.group(1))
+    s = re.sub(r"\[([^\]]+)\]\(((?:https?://|mailto:)[^)\s]+|[A-Za-z0-9_.#/-]+)\)", link, s)
     s = re.sub(r"\*\*([^*]+)\*\*", r"<b>\1</b>", s)
-    s = re.sub(r"`([^`]+)`", r"<code>\1</code>", s)
+    s = re.sub(r"(?<![*\w])\*([^*\s][^*]*)\*(?![*\w])", r"<i>\1</i>", s)
+    s = re.sub("\x00(\\d+)\x00", lambda m: "<code>%s</code>" % codes[int(m.group(1))], s)
     return s
+
+
+def slug(t):
+    return re.sub(r"[^a-z0-9]+", "-", t.lower()).strip("-") or "s"
+
+
+def md_render(text, up=""):
+    """Small markdown subset: # ## ### headings, paragraphs, - and 1. lists, ``` fences.
+    Returns (html, [(id, h2 text)])."""
+    lines = text.replace("\r", "").split("\n")
+    out, toc, para, items, kind = [], [], [], [], None
+    used = set()
+
+    def flush():
+        nonlocal para, items, kind
+        if para:
+            out.append("<p>%s</p>" % md_inline(" ".join(para), up))
+            para = []
+        if items:
+            out.append("<%s>%s</%s>" % (kind, "".join("<li>%s</li>" % md_inline(" ".join(it), up) for it in items), kind))
+            items, kind = [], None
+
+    i = 0
+    while i < len(lines):
+        raw = lines[i]
+        s = raw.strip()
+        if s.startswith("```"):
+            flush()
+            j, code = i + 1, []
+            while j < len(lines) and not lines[j].strip().startswith("```"):
+                code.append(lines[j])
+                j += 1
+            out.append("<pre><code>%s</code></pre>" % esc("\n".join(code)))
+            i = j + 1
+            continue
+        m = re.match(r"(#{1,3}) +(.*)", s)
+        ml = re.match(r"[-*] +(.*)", s)
+        mo = re.match(r"\d+[.)] +(.*)", s)
+        if m:
+            flush()
+            lv, t = len(m.group(1)), m.group(2).strip()
+            if lv == 1:
+                out.append("<h1>%s</h1>" % md_inline(t, up))
+            else:
+                sid = slug(t)
+                while sid in used:
+                    sid += "-2"
+                used.add(sid)
+                if lv == 2:
+                    toc.append((sid, t))
+                out.append('<h%d id="%s">%s</h%d>' % (lv, sid, md_inline(t, up), lv))
+        elif ml or mo:
+            k = "ul" if ml else "ol"
+            if para or (kind and kind != k):
+                flush()
+            kind = k
+            items.append([(ml or mo).group(1)])
+        elif not s:
+            flush()
+        elif items and raw[:1] in " \t":
+            items[-1].append(s)
+        else:
+            if items:
+                flush()
+            para.append(s)
+        i += 1
+    flush()
+    return "".join(out), toc
 
 
 def paragraphs(text):
@@ -299,18 +478,17 @@ def gauge_svg(x):
     v = -math.log10(x) if x else 0
     W, L, R = 420, 16, 404
     px = lambda t: L + (R - L) * t / hi
-    out = ['<svg viewBox="0 0 %d 78" role="img" aria-label="Scale of closeness. Our closest near miss is at %.1e. '
+    out = ['<svg viewBox="0 0 %d 90" role="img" aria-label="Scale of closeness. Our closest near miss is at %.1e. '
            'A true hit is exactly zero, below the smallest non-zero value of about 5e-20.">' % (W, x),
-           '<defs><linearGradient id="gg" gradientUnits="userSpaceOnUse" x1="%d" y1="0" x2="%d" y2="0"><stop offset="0" stop-color="#ff7a59"/><stop offset="1" stop-color="#7a5cff"/></linearGradient></defs>' % (L, R),
            '<line class="ax" x1="%d" y1="40" x2="%d" y2="40"/>' % (L, R),
            '<line class="bar" x1="%d" y1="40" x2="%.1f" y2="40"/>' % (L, px(v))]
     for t in range(0, 20, 6):
         out.append('<line class="tk" x1="%.1f" y1="35" x2="%.1f" y2="45"/><text x="%.1f" y="62" text-anchor="middle">%s</text>'
                    % (px(t), px(t), px(t), "1" if t == 0 else "10⁻" + "".join("⁰¹²³⁴⁵⁶⁷⁸⁹"[int(c)] for c in str(t))))
-    out.append('<circle class="us" cx="%.1f" cy="40" r="6"/><text class="ust" x="%.1f" y="22" text-anchor="middle">closest so far</text>'
-               % (px(v), px(v)))
-    out.append('<circle class="hit" cx="%d" cy="40" r="5"/><text class="hitt" x="%d" y="22" text-anchor="end">a hit: exactly 0</text>'
-               % (R, R))
+    out.append('<circle class="us" cx="%.1f" cy="40" r="6"/><text class="ust" x="%.1f" y="24" text-anchor="%s">closest so far</text>'
+               % (px(v), px(v), "end" if px(v) > R - 50 else "middle"))
+    out.append('<circle class="hit" cx="%d" cy="40" r="5"/><text class="hitt" x="%d" y="82" text-anchor="end">a hit: exactly 0</text>'
+               % (R, R + 4))
     out.append("</svg>")
     return "".join(out)
 
@@ -327,8 +505,8 @@ def nm_rows(lst, rank):
 
 def search_rows(lst):
     return "".join("<tr><td><b>%s</b><br><span class=\"meta\">%s</span></td><td>%s</td><td>%s%s</td><td>%s</td></tr>"
-                   % (esc(x["name"]), esc(x["where"]), esc(x["done"]), esc(x["pace"]),
-                      ("<br><span class=\"meta\">%s</span>" % esc(x["eta"])) if x.get("eta") else "", esc(x["found"]))
+                   % (sup(x["name"]), sup(x["where"]), sup(x["done"]), sup(x["pace"]),
+                      ("<br><span class=\"meta\">%s</span>" % sup(x["eta"])) if x.get("eta") else "", sup(x["found"]))
                    for x in lst or [])
 
 
@@ -342,29 +520,86 @@ def batch_rows(lst):
     return "".join(out)
 
 
-def page(path, title, body, active="", script=""):
+DESC = "A computational search for the third Wieferich prime, a prime p with 2^(p-1) = 1 (mod p^2), and a log of everything found along the way."
+FAVICON = ("data:image/svg+xml," + "%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E"
+           "%3Crect width='32' height='32' rx='3' fill='%23fbfaf5'/%3E"
+           "%3Crect x='.5' y='.5' width='31' height='31' rx='3' fill='none' stroke='%231a1a1a'/%3E"
+           "%3Ctext x='4' y='24' font-family='Georgia,serif' font-style='italic' font-size='21' fill='%231a1a1a'%3Ep%3C/text%3E"
+           "%3Ctext x='17' y='14' font-family='Georgia,serif' font-size='12' fill='%237a1f2b'%3E2%3C/text%3E"
+           "%3Ccircle cx='24' cy='25' r='2.2' fill='%237a1f2b'/%3E%3C/svg%3E")
+HAS_JOIN = False      # set in main()
+HAS_BG = False
+
+
+def table(head, body_id, rows, cls="nm"):
+    """A ruled table inside a horizontally scrollable wrapper."""
+    th = "".join('<th%s>%s</th>' % (' class="num"' if h.startswith("=") else "", h.lstrip("=")) for h in head)
+    return ('<div class="tw"><table class="%s"><thead><tr>%s</tr></thead><tbody%s>%s</tbody></table></div>'
+            % (cls, th, (' id="%s"' % body_id) if body_id else "", rows))
+
+
+SEARCH_HEAD = ["search", "covered", "pace", "found"]
+
+
+def page(path, title, body, active="", script="", desc=DESC):
     up = "../" * path.count("/")
     nav = [("", "Home", "home"), ("discoveries/", "Discoveries", "disc"), ("primes/", "New primes", "pr"),
-           ("coverage/", "Coverage", "cov"),
-           ("about/", "How it works", "about")]
-    links = "".join('<a href="%s"%s>%s</a>' % ((up + href) or "./", ' class="on"' if key == active else "", name)
+           ("coverage/", "Coverage", "cov"), ("about/", "How it works", "about")]
+    if HAS_JOIN:
+        nav.append(("join/", "Join", "join"))
+    links = "".join('<a href="%s"%s>%s</a>' % ((up + href) or "./", ' class="on" aria-current="page"' if key == active else "", name)
                     for href, name, key in nav)
-    now = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M")
+    flinks = "".join('<li><a href="%s">%s</a></li>' % ((up + href) or "./", name) for href, name, key in nav)
+    data = ['<li><a href="%sfeed.xml">Atom feed</a></li>' % up, '<li><a href="%sstatus.json">Current numbers (JSON)</a></li>' % up]
+    if HAS_JOIN and os.path.exists(os.path.join(ROOT, "join.txt")):
+        data.append('<li><a href="%sjoin.txt">Join instructions (text)</a></li>' % up)
+    data.append('<li><a href="%s">Source repository</a></li>' % esc(REPO_URL))
+    now = datetime.now(timezone.utc).strftime("%-d %B %Y, %H:%M")
+    full_title = title if title == TITLE else title + " · " + TITLE
     doc = """<!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="A search for the third Wieferich prime, and a log of everything found along the way.">
-<title>%s</title>
-<link rel="stylesheet" href="%sstyle.css">
-<link rel="alternate" type="application/atom+xml" title="Discoveries" href="%sfeed.xml">
-</head><body>
+<title>{title}</title>
+<meta name="description" content="{desc}">
+<meta name="theme-color" content="#fbfaf5" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#14161a" media="(prefers-color-scheme: dark)">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="{site}">
+<meta property="og:title" content="{title}">
+<meta property="og:description" content="{desc}">
+<meta name="twitter:card" content="summary">
+<link rel="icon" type="image/svg+xml" href="{fav}">
+<link rel="stylesheet" href="{up}style.css">
+<link rel="alternate" type="application/atom+xml" title="Discoveries" href="{up}feed.xml">
+{bg}</head><body>
+<a class="skip" href="#main">Skip to content</a>
 <canvas id="bg" aria-hidden="true"></canvas>
-<header><div class="wrap"><a class="brand" href="%s">The Wieferich Hunt</a><nav>%s</nav></div></header>
-<main><div class="wrap">%s</div></main>
-<footer><div class="wrap muted">Built automatically from <a href="%s">the repository</a>. Last build: %s UTC.</div></footer>
-%s</body></html>
-""" % (esc(title if title == TITLE else title + " · " + TITLE), up, up, up or "./", links, body, REPO_URL, now,
-       "<script>%s</script>" % (BG + script))
+<header class="mast"><div class="wrap">
+<div class="mast-top"><span>A computational search in number theory</span><span class="r">Known Wieferich primes: 1093 <span class="dots">&middot;</span> 3511 <span class="dots">&middot;</span> ?</span></div>
+<div class="mast-main"><a class="brand" href="{home}"><span class="brand-name">The Wieferich Hunt</span>
+<span class="tagline">In search of a prime <i>p</i> with 2<sup><i>p</i>&minus;1</sup> &equiv; 1 (mod <i>p</i><sup>2</sup>)</span></a>
+<nav class="site" aria-label="Main">{links}</nav></div>
+</div></header>
+<main id="main"><div class="wrap"><div class="sheet">{body}</div></div></main>
+<footer class="foot"><div class="wrap">
+<div class="cols">
+<div><a class="brand" href="{home}"><span class="brand-name">The Wieferich Hunt</span></a>
+<p>A public log of a search for the third Wieferich prime beyond 2<sup>64</sup>: coverage, near misses, and new primes of related kinds. New primes are listed by count, date and rough size until they have been reported.</p></div>
+<div><h4>Pages</h4><ul>{flinks}</ul></div>
+<div><h4>Data</h4><ul>{data}</ul></div>
+<div><h4>Reading</h4><ul><li><a href="https://en.wikipedia.org/wiki/Wieferich_prime">Wieferich prime</a></li>
+<li><a href="https://en.wikipedia.org/wiki/Fermat_quotient">Fermat quotient</a></li>
+<li><a href="https://en.wikipedia.org/wiki/Wall%E2%80%93Sun%E2%80%93Sun_prime">Wall&ndash;Sun&ndash;Sun prime</a></li>
+<li><a href="https://oeis.org/A001220">OEIS A001220</a></li></ul></div>
+</div>
+<div class="base"><span>Built automatically from <a href="{repo}">the repository</a>. Last build: {now} UTC.</span>
+<span class="dots">2<sup>1092</sup> &equiv; 1 (mod 1093<sup>2</sup>) <b>&middot;</b> 2<sup>3510</sup> &equiv; 1 (mod 3511<sup>2</sup>)</span></div>
+</div></footer>
+{script}</body></html>
+""".format(title=esc(full_title), desc=esc(desc), site=TITLE, fav=FAVICON, up=up,
+           bg=('<script src="%sassets/bg.js" defer></script>\n' % up) if HAS_BG else "",
+           home=up or "./", links=links, body=body, flinks=flinks, data="".join(data), repo=esc(REPO_URL), now=now,
+           script=("<script>%s</script>\n" % script) if script else "")
     full = os.path.join(OUT, path)
     os.makedirs(os.path.dirname(full), exist_ok=True)
     with open(full, "w", encoding="utf-8") as f:
@@ -392,14 +627,35 @@ def entry_card(e, up):
     return ('<div class="entry %s"><div class="meta">%s<span class="tag">%s</span></div>'
             '<h3><a href="%s%s/%s/">%s</a></h3><p>%s</p></div>'
             % (kind_class(e), esc(nice_date(e["date"])), esc(e.get("kind", "result")), up, section(e), esc(e["id"]),
-               esc(e["title"]), md_inline(e["summary"])))
+               esc(e["title"]), md_inline(e["summary"], up)))
+
+
+def toc_rail(toc, title="Contents", extra=""):
+    if not toc:
+        return ""
+    return ('<aside class="rail" aria-label="%s"><h4>%s</h4><ol>%s</ol>%s</aside>'
+            % (title, title, "".join('<li><a href="#%s"><span class="n">&sect;%d</span>%s</a></li>' % (i, n + 1, md_inline(t))
+                                     for n, (i, t) in enumerate(toc)), extra))
+
+
+def doc_page(src, path, title, key, desc=DESC):
+    with open(os.path.join(ROOT, src), encoding="utf-8") as f:
+        body, toc = md_render(f.read(), "../")
+    h1 = ""
+    m = re.match(r"<h1>.*?</h1>", body)
+    if m:
+        h1, body = m.group(0), body[m.end():]
+    page(path, title, '%s<div class="doc">%s<article class="prose">%s</article></div>' % (h1, toc_rail(toc), body), key, desc=desc)
 
 
 def main():
+    global HAS_JOIN, HAS_BG
     with open(os.path.join(ROOT, "discoveries.json"), encoding="utf-8") as f:
         entries = json.load(f)
     with open(os.path.join(ROOT, "status.json"), encoding="utf-8") as f:
         status = json.load(f)
+    HAS_JOIN = os.path.exists(os.path.join(ROOT, "join.md"))
+    HAS_BG = os.path.exists(os.path.join(ROOT, "assets", "bg.js"))
 
     ids = set()
     for i, e in enumerate(entries):
@@ -423,83 +679,107 @@ def main():
         f.write(CSS)
     open(os.path.join(OUT, ".nojekyll"), "w").close()
     shutil.copy(os.path.join(ROOT, "status.json"), os.path.join(OUT, "status.json"))
+    if os.path.isdir(os.path.join(ROOT, "assets")):
+        shutil.copytree(os.path.join(ROOT, "assets"), os.path.join(OUT, "assets"))
+    if HAS_JOIN and os.path.exists(os.path.join(ROOT, "join.txt")):
+        shutil.copy(os.path.join(ROOT, "join.txt"), os.path.join(OUT, "join.txt"))
 
     # ---- home
-    stats = "".join('<tr class="stat"><td><span>%s</span></td><td><b>%s</b></td></tr>' % (esc(s["label"]), esc(s["value"]))
-                    for i, s in enumerate(status.get("stats", [])))
+    stats = "".join('<tr class="stat"><td><span>%s</span></td><td><b>%s</b></td></tr>' % (sup(s["label"]), sup(s["value"]))
+                    for s in status.get("stats", []))
     primes = status.get("_primes")
     live = ""
     if primes:
-        live = ('<div class="live"><div class="n" id="live-n">{:,}</div><div class="l"><span class="dotlive"></span>'
-                'primes above 2<sup>64</sup> tested so far: every checked result, plus an estimate of the unit each '
-                'contributor is working on now, at its measured pace. The estimate is replaced by the exact count as each unit is checked.</div>'
-                '<div class="l" id="next"></div></div>').format(primes + int(status.get('_inflight', 0)))
+        live = ('<section class="live" aria-label="Live count"><div class="big"><div class="k">Primes above 2<sup>64</sup> tested</div>'
+                '<div class="n" id="live-n">{:,}</div></div>'
+                '<div><p class="rate"><span class="dotlive"></span>Current pace: about <b id="rate">{:,}</b> primes per second.</p>'
+                '<p class="l">Every checked result, plus an estimate of the unit each contributor is working on now, at its '
+                'measured pace. The estimate is replaced by the exact count as each unit is checked.</p>'
+                '<p class="l" id="next"></p></div></section>').format(primes + int(status.get('_inflight', 0)),
+                                                                     int(status.get("_rate", 0)))
     nm = status.get("_best_nm")
     gauge = ""
     if nm:
-        gauge = ('<h2>Closest approach</h2><p>Each prime gets a score between 0 and 1. A Wieferich prime scores '
-                 'exactly 0. With this many primes tested, chance alone should produce a score about this small, so a '
-                 'near miss is a sign the search is working, not a sign that a hit is near.</p>'
-                 '<div class="gauge">%s</div>%s' % (gauge_svg(nm), ('<p class="meta"><b>Figure 2.</b> Closeness |<i>q</i>|/<i>p</i> on a logarithmic scale. Closest so far: Fermat quotient {:,} on a prime near 1.8 × 10<sup>19</sup>.</p>'.format(status["_best_q"]) if status.get("_best_q") else "")))
+        gauge = ('<div class="cell a-closest"><h2 id="closest">Closest approach</h2><p>Each prime gets a score between 0 and 1. '
+                 'A Wieferich prime scores exactly 0. With this many primes tested, chance alone should produce a score about '
+                 'this small, so a near miss is a sign the search is working, not a sign that a hit is near.</p>'
+                 '<figure class="gauge">%s%s</figure></div>'
+                 % (gauge_svg(nm), ('<figcaption><b>Figure 2.</b> Closeness |<i>q</i>|/<i>p</i> on a logarithmic scale. Closest '
+                                    'so far: Fermat quotient {:,} on a prime near 1.8 × 10<sup>19</sup>.</figcaption>'
+                                    .format(status["_best_q"]) if status.get("_best_q") else "")))
+    note = ('<div class="note">%s</div>' % md_inline(status["note"])) if status.get("note") else ""
     home = """<div class="hero"><div>
-<div class="eyebrow">A computational search · begun 30 November 2026</div>
-<h1>%s</h1>
-<div class="lead">%s</div></div>
-<figure>%s<figcaption class="cap"><b>Figure 1.</b> The integers 1 to 3721 on an Ulam spiral, primes marked. Exactly two of
-them, 1093 and 3511, are Wieferich primes. A third, if one exists, exceeds 2<sup>64</sup>.</figcaption></figure></div>
+<p class="eyebrow">A computational search &middot; begun 30 November 2026</p>
+<h1>{headline}</h1>
+<div class="lead">{intro}</div>
 <div class="defn"><b>Definition.</b> A prime <i>p</i> is a <i>Wieferich prime</i> if
 <div class="eq">2<sup><span>&thinsp;</span>p<span>&minus;1</span></sup> <span>&equiv; 1 &nbsp;(mod </span>p<sup><span>2</span></sup><span>).</span></div>
 Equivalently, its Fermat quotient <i>q<sub>p</sub></i>(2) = (2<sup><i>p</i>&minus;1</sup> &minus; 1)/<i>p</i> is divisible by <i>p</i>.</div>
-%s
-<h2>Status</h2>
-<p class="meta">Status as of <span id="upd">%s</span>. This page refreshes its numbers by itself.</p>
-<table class="stats"><tbody>%s</tbody></table>
-<h2>Searches</h2>
-<table class="nm srch"><thead><tr><th>search</th><th>covered</th><th>pace</th><th>found</th></tr></thead><tbody id="searches">%s</tbody></table>
-%s
-%s
-<h2>Near misses</h2>
-<p>Every prime gets a Fermat quotient; a Wieferich prime's is exactly 0. These are the smallest seen so far, and the
-most recent close calls as results come in. "Closeness" is the quotient's size relative to the prime.</p>
-<div class="nmgrid"><div><h3>Ten closest so far</h3>
-<table class="nm"><thead><tr><th>#</th><th>closeness</th><th>quotient</th><th>found</th></tr></thead><tbody id="nm-top">%s</tbody></table></div>
-<div><h3>Latest close calls (quotient within 15,000,000)</h3>
-<table class="nm"><thead><tr><th>when</th><th>closeness</th><th>quotient</th></tr></thead><tbody id="nm-recent">%s</tbody></table></div></div>
-<h3 class="sub">Closest approach in each batch</h3>
-<p>Results arrive in batches. This is the nearest miss found in each of the latest ones.</p>
-<table class="nm"><thead><tr><th>batch checked</th><th>primes tested</th><th>closeness</th><th>quotient</th></tr></thead><tbody id="nm-batch">%s</tbody></table>
-<p class="meta">Refreshes about once a minute. Results appear here after they have been checked. Current pace:
-about <span id="rate">%s</span> primes per second.</p>
-<h2>Recent discoveries</h2>
-<div class="tl">%s</div>
-<p><a href="discoveries/">All %d discoveries →</a> &nbsp;·&nbsp; <a href="coverage/">Coverage log →</a></p>
-""" % (esc(status.get("headline", TITLE)), paragraphs(status.get("intro", "")), spiral_svg(), live,
-       esc(status.get("updated", "")), stats, search_rows(status.get("_searches")),
-       ('<p class="note">%s</p>' % md_inline(status["note"])) if status.get("note") else "", gauge,
-       nm_rows(status.get("_top"), True), nm_rows(status.get("_recent"), False), batch_rows(status.get("_batches")),
-       "{:,}".format(int(status.get("_rate", 0))),
-       "".join(entry_card(e, "") for e in disc[:5]), len(disc))
+</div>
+<figure class="fig">{spiral}<figcaption><b>Figure 1.</b> The integers 1 to 3721 on an Ulam spiral, primes marked. Exactly two of
+them, 1093 and 3511, are Wieferich primes. A third, if one exists, exceeds 2<sup>64</sup>.</figcaption></figure></div>
+{live}
+<div class="dash">
+<div class="cell a-status"><h2 id="status">Status</h2>
+<p class="meta">Status as of <span id="upd">{upd}</span>. This page refreshes its numbers by itself.</p>
+<div class="tw"><table class="stats"><tbody>{stats}</tbody></table></div>{note}</div>
+{gauge}
+<div class="cell a-searches"><h2 id="searches-h">Searches</h2>
+{searches}</div>
+</div>
+<h2 id="near">Near misses</h2>
+<p class="prose">Every prime gets a Fermat quotient; a Wieferich prime&rsquo;s is exactly 0. These are the smallest seen so far,
+the most recent close calls, and the nearest miss in each batch of results. &ldquo;Closeness&rdquo; is the quotient&rsquo;s size relative to the prime.</p>
+<div class="nmgrid">
+<div class="cell"><h3>Ten closest so far</h3><p class="cap">Table 1. Ranked by closeness.</p>{top}</div>
+<div class="cell"><h3>Latest close calls</h3><p class="cap">Table 2. Quotient within 15,000,000.</p>{recent}</div>
+<div class="cell wide"><h3>Closest in each batch</h3><p class="cap">Table 3. Nearest miss in each of the latest batches.</p>{batch}</div>
+</div>
+<p class="meta">Refreshes about once a minute. Results appear here after they have been checked.</p>
+<h2 id="recent">Recent discoveries</h2>
+<div class="tl two">{cards}</div>
+<p class="more"><a href="discoveries/">All {ndisc} discoveries &rarr;</a> &nbsp;&middot;&nbsp; <a href="coverage/">Coverage log &rarr;</a>{joinlink}</p>
+""".format(headline=esc(status.get("headline", TITLE)), intro=paragraphs(status.get("intro", "")), spiral=spiral_svg(),
+           live=live, upd=esc(status.get("updated", "")), stats=stats, note=note, gauge=gauge,
+           searches=table(SEARCH_HEAD, "searches", search_rows(status.get("_searches")), "nm srch"),
+           top=table(["#", "closeness", "=quotient", "found"], "nm-top", nm_rows(status.get("_top"), True), "nm rank"),
+           recent=table(["when", "closeness", "=quotient"], "nm-recent", nm_rows(status.get("_recent"), False)),
+           batch=table(["checked", "primes", "closeness", "=quotient"], "nm-batch", batch_rows(status.get("_batches"))),
+           cards="".join(entry_card(e, "") for e in disc[:6]), ndisc=len(disc),
+           joinlink=' &nbsp;&middot;&nbsp; <a href="join/">Join the hunt &rarr;</a>' if HAS_JOIN else "")
     page("index.html", TITLE, home, "home", JS)
 
     # ---- discoveries index (results) and coverage index (how far each search has reached)
     def index_page(lst, path, title, intro, key):
-        body, last = ["<h1>%s</h1><p class=\"muted\">%s</p>" % (title, intro)], None
+        body, last, months = [], None, []
         if key == "cov":
-            body.append('<table class="nm srch"><thead><tr><th>search</th><th>covered</th><th>pace</th><th>found</th></tr></thead>'
-                        '<tbody>%s</tbody></table><h2>Milestones</h2>' % search_rows(status.get("_searches")))
+            body.append('<h2 id="searches-h">Searches</h2>%s<h2 id="milestones">Milestones</h2>'
+                        % table(SEARCH_HEAD, None, search_rows(status.get("_searches")), "nm srch"))
         body.append('<div class="tl">')
         for e in lst:
-            month = datetime.strptime(e["date"], "%Y-%m-%d").strftime("%B %Y").upper()
+            dt = datetime.strptime(e["date"], "%Y-%m-%d")
+            month = dt.strftime("%B %Y")
             if month != last:
-                body.append('<div class="month">%s</div>' % month)
+                months.append((dt.strftime("m-%Y-%m"), month))
+                body.append('<div class="month" id="%s">%s</div>' % (months[-1][0], month))
                 last = month
             body.append(entry_card(e, "../"))
         body.append("</div>")
-        page(path, title, "".join(body), key)
+        kinds = {}
+        for e in lst:
+            kinds[e.get("kind", "result")] = kinds.get(e.get("kind", "result"), 0) + 1
+        rail = ('<aside class="rail wide-only"><dl><dt>Entries</dt><dd class="count">%d</dd>'
+                '<dt>Latest</dt><dd>%s</dd></dl><h4>By kind</h4><ul>%s</ul><h4>Months</h4><ul>%s</ul>'
+                '<p><a href="../feed.xml">Atom feed</a></p></aside>'
+                % (len(lst), esc(nice_date(lst[0]["date"])) if lst else "&ndash;",
+                   "".join("<li>%s <span class=\"muted\">(%d)</span></li>" % (esc(k), n) for k, n in sorted(kinds.items(), key=lambda kv: -kv[1])),
+                   "".join('<li><a href="#%s">%s</a></li>' % m for m in months)))
+        page(path, title, '<h1>%s</h1><p class="lead prose">%s</p><div class="doc">%s<div>%s</div></div>'
+             % (title, intro, rail, "".join(body)), key)
 
     index_page(disc, "discoveries/index.html", "Discoveries",
                "New primes, near misses, verifications and other results, newest first. %d entries. "
-               "<a href=\"../feed.xml\">Feed</a>" % len(disc), "disc")
+               "Also available as an <a href=\"../feed.xml\">Atom feed</a>." % len(disc), "disc")
     index_page(cov, "coverage/index.html", "Coverage",
                "How far each search has reached. Coverage milestones are recorded here, separately from discoveries.", "cov")
 
@@ -509,15 +789,17 @@ about <span id="rate">%s</span> primes per second.</p>
             url, label = entry_link(e)
             newer = lst[i - 1] if i > 0 else None
             older = lst[i + 1] if i + 1 < len(lst) else None
-            pager = '<div class="pager"><span>%s</span><span>%s</span></div>' % (
-                '<a href="../%s/">← Newer: %s</a>' % (newer["id"], esc(newer["title"])) if newer else "",
-                '<a href="../%s/">Older: %s →</a>' % (older["id"], esc(older["title"])) if older else "")
-            b = """<p class="meta"><a href="../">%s</a> / %s<span class="tag">%s</span></p>
-<h1>%s</h1><p class="lead">%s</p>%s
-<p class="meta">Recorded in: <a href="%s">%s</a></p>%s""" % (
-                name, esc(nice_date(e["date"])), esc(e.get("kind", "result")), esc(e["title"]), md_inline(e["summary"]),
-                paragraphs(e.get("details", "")), esc(url), esc(label), pager)
-            page("%s/%s/index.html" % (sec, e["id"]), e["title"], b, key)
+            pager = '<nav class="pager" aria-label="Neighbouring entries"><span>%s</span><span>%s</span></nav>' % (
+                '<a href="../%s/">&larr; Newer: %s</a>' % (newer["id"], esc(newer["title"])) if newer else "",
+                '<a href="../%s/">Older: %s &rarr;</a>' % (older["id"], esc(older["title"])) if older else "")
+            b = """<p class="meta crumb"><a href="../">{name}</a> / {date}</p>
+<div class="doc right"><article class="prose"><h1>{title}</h1><p class="lead">{summary}</p>{details}{pager}</article>
+<aside class="rail"><dl><dt>Date</dt><dd>{date}</dd><dt>Kind</dt><dd><span class="tag">{kind}</span></dd>
+<dt>Recorded in</dt><dd><a href="{url}">{label}</a></dd></dl><p><a href="../">&larr; All {lname}</a></p></aside></div>""".format(
+                name=name, date=esc(nice_date(e["date"])), kind=esc(e.get("kind", "result")), title=esc(e["title"]),
+                summary=md_inline(e["summary"], "../../"), details=paragraphs(e.get("details", "")), url=esc(url),
+                label=esc(label), pager=pager, lname=name.lower())
+            page("%s/%s/index.html" % (sec, e["id"]), e["title"], b, key, desc=re.sub(r"[*`]", "", e["summary"])[:200])
 
     # ---- new primes: one row per find, with its date and rough size only
     fd = status.get("_finds") or {}
@@ -527,40 +809,39 @@ about <span id="rate">%s</span> primes per second.</p>
 
     gw_rows = "".join("<tr><td>%d</td><td>%s</td><td>about %s</td></tr>" % (r["n"], when(r["t"]), esc(r["size"]))
                       for r in reversed(fd.get("gw", [])))
-    kw_rows = "".join("<tr><td>%d</td><td>%s</td><td>between %s and 10 times that</td><td>%s</td></tr>"
+    kw_rows = "".join("<tr><td>%d</td><td>%s</td><td>%s to 10&times; that</td><td>%s</td></tr>"
                       % (r["n"], when(r["t"]), esc(r["size"]), "certified smallest" if r["smallest"] else "smallest so far; re-scan under way")
                       for r in reversed(fd.get("kw", [])))
     pr = """<h1>New primes</h1>
-<p class="lead">Every individual prime the searches have found, as it is found. A third Wieferich prime would head this page.</p>
-<p class="note">Each prime here has been verified independently with exact arithmetic. The primes themselves, and the
+<div class="hero"><div><p class="lead">Every individual prime the searches have found, as it is found. A third Wieferich prime would head this page.</p>
+<div class="note">Each prime here has been verified independently with exact arithmetic. The primes themselves, and the
 bases or sequences they belong to, are withheld until they have been reported; this page records when each was found
-and roughly how large it is.</p>
-<h2>Wieferich primes, base 2</h2>
+and roughly how large it is.</div></div>
+<div class="tw"><table class="stats"><tbody>
+<tr><td><span>Wieferich primes, base 2 (new)</span></td><td><b>0</b></td></tr>
+<tr><td><span>Generalised Wieferich primes</span></td><td><b>{ngw}</b></td></tr>
+<tr><td><span>k-Wall-Sun-Sun primes</span></td><td><b>{nkw}</b></td></tr></tbody></table></div></div>
+<h2 id="base2">Wieferich primes, base 2</h2>
 <p>None yet. Known: 1093 and 3511.</p>
-<h2>Generalised Wieferich primes</h2>
+<div class="cols2">
+<div class="cell"><h2 id="gw">Generalised Wieferich primes</h2>
 <p>Primes <i>p</i> with <i>b</i><sup><i>p</i>&minus;1</sup> &equiv; 1 (mod <i>p</i><sup>2</sup>) for some base <i>b</i> from 1053 to 10125, beyond the limit of the
-published tables. %d found.</p>
-<table class="nm"><thead><tr><th>#</th><th>found</th><th>size of the prime</th></tr></thead><tbody>%s</tbody></table>
-<h2>k-Wall-Sun-Sun primes</h2>
+published tables. {ngw} found.</p>
+{gwt}</div>
+<div class="cell"><h2 id="kw">k-Wall-Sun-Sun primes</h2>
 <p>The analogue of a Wieferich prime for a family of Fibonacci-like sequences. Each of these settles a value of
-<i>k</i> for which no such prime was known. %d found.</p>
-<table class="nm"><thead><tr><th>#</th><th>found</th><th>size of the prime</th><th>status</th></tr></thead><tbody>%s</tbody></table>
-""" % (len(fd.get("gw", [])), gw_rows, len(fd.get("kw", [])), kw_rows)
+<i>k</i> for which no such prime was known. {nkw} found.</p>
+{kwt}</div></div>
+""".format(ngw=len(fd.get("gw", [])), nkw=len(fd.get("kw", [])),
+           gwt=table(["#", "found", "size of the prime"], None, gw_rows, "nm wrap"),
+           kwt=table(["#", "found", "size of the prime", "status"], None, kw_rows, "nm wrap"))
     page("primes/index.html", "New primes", pr, "pr")
 
-    # ---- about
-    with open(os.path.join(ROOT, "about.md"), encoding="utf-8") as f:
-        about = f.read()
-    parts = []
-    for block in about.split("\n\n"):
-        block = block.strip()
-        if block.startswith("# "):
-            parts.append("<h1>%s</h1>" % esc(block[2:]))
-        elif block.startswith("## "):
-            parts.append("<h2>%s</h2>" % esc(block[3:]))
-        elif block:
-            parts.append("<p>%s</p>" % md_inline(" ".join(block.split("\n"))))
-    page("about/index.html", "How it works", "".join(parts), "about")
+    # ---- about, join
+    doc_page("about.md", "about/index.html", "How it works", "about")
+    if HAS_JOIN:
+        doc_page("join.md", "join/index.html", "Join", "join",
+                 desc="How taking part in the search for the third Wieferich prime works.")
 
     # ---- feed
     items = "".join(

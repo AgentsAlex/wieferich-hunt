@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Background demo</title>
+<style>
+:root{--bg:#fdfcf8;--fg:#1a1a1a;--accent:#7a1f2b;--blue:#1f3a5f;--paper:rgba(255,255,255,.82);--grid:rgba(31,58,95,.05)}
+@media (prefers-color-scheme:dark){:root{--bg:#14161a;--fg:#e8e6df;--accent:#e08a93;--blue:#9db8dc;--paper:rgba(25,28,33,.82);--grid:rgba(157,184,220,.05)}}
+:root.dark{--bg:#14161a;--fg:#e8e6df;--accent:#e08a93;--blue:#9db8dc;--paper:rgba(25,28,33,.82);--grid:rgba(157,184,220,.05)}
+:root.light{--bg:#fdfcf8;--fg:#1a1a1a;--accent:#7a1f2b;--blue:#1f3a5f;--paper:rgba(255,255,255,.82);--grid:rgba(31,58,95,.05)}
+html,body{margin:0}
+body{background:var(--bg);color:var(--fg);font:17px/1.6 Georgia,serif;
+background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:24px 24px}
+#bg{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+main{position:relative;z-index:1;max-width:50rem;margin:0 auto;padding:2rem 1.5rem;background:var(--paper);min-height:100vh;box-sizing:border-box}
+h1{font-weight:400;border-bottom:3px double var(--fg)}
+.note{font-size:13px;opacity:.7}
+</style>
+<script>
+/* ?dark or ?light forces a scheme; ?t=NN fast-forwards the animation NN seconds */
+(function(){var q=location.search;
+ if(/[?&]dark\b/.test(q)) document.documentElement.className='dark';
+ if(/[?&]light\b/.test(q)) document.documentElement.className='light';
+ var m=/[?&]t=(\d+)/.exec(q); window.__ff=m?+m[1]*30:0;})();
+</script>
+</head><body>
+<canvas id="bg" aria-hidden="true"></canvas>
+<script>if(window.__ff)document.getElementById('bg').setAttribute('data-ff',window.__ff);</script>
+<main>
+<h1>The Wieferich Hunt</h1>
+<p>A Wieferich prime is a prime <i>p</i> with 2<sup><i>p</i>&minus;1</sup> &equiv; 1 (mod <i>p</i><sup>2</sup>). Only two are known: 1093 and 3511. This search has tested every prime up to about 2<sup>64</sup> + 4&times;10<sup>14</sup> without finding a third.</p>
+<p>Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.</p>
+<p>Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.</p>
+<p class="note">Demo page for assets/bg.js. Query options: ?dark, ?light, ?t=60 (fast-forward 60 seconds).</p>
+</main>
+<script src="bg.js"></script>
+</body></html>

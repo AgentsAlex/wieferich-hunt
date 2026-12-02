@@ -4,3 +4,5 @@ __pycache__/
 .cache.json.tmp
 live.json
 .push_now
+tools/shot.sh
+tools/NO_BROWSER.txt
