@@ -1,5 +1,5 @@
 {
- "updated": "2 December 2026, 08:46 (Pacific time)",
+ "updated": "2 December 2026, 08:55 (Pacific time)",
  "headline": "Looking for the third Wieferich prime",
  "intro": "Only two Wieferich primes are known: **1093** and **3511**, both found over a century ago. Every prime up to about 2^64 has been checked by earlier searches without finding another.\n\nThis project searches beyond that point, and logs everything it finds along the way, including near misses and new primes of closely related kinds.",
  "stats": [
@@ -27,17 +27,17 @@
  "note": "New primes are listed by count only. Their values are withheld until they have been reported.",
  "_best_nm": 3.864559128342667e-14,
  "_best_q": 356451,
- "_primes": 45634218636286,
- "_inflight": 115766473791,
- "_rate": 208579496.2,
- "_epoch": 1796229992,
- "_pieces": 471344,
+ "_primes": 45750397392035,
+ "_inflight": 41482258585,
+ "_rate": 142550620.6,
+ "_epoch": 1796230543,
+ "_pieces": 472544,
  "_next": [
-  1796229994
+  1796231067
  ],
  "_last_unit": {
-  "t": 1796229437,
-  "primes": 116178779410,
+  "t": 1796230252,
+  "primes": 116178755749,
   "n": 1200
  },
  "_finds": {
@@ -229,6 +229,13 @@
  },
  "_batches": [
   {
+   "t": 1796230252,
+   "primes": 116178755749,
+   "x": 7.645397688598802e-12,
+   "q": -70583232,
+   "m": "Altair"
+  },
+  {
    "t": 1796229437,
    "primes": 116178779410,
    "x": 6.045966568751463e-12,
@@ -290,23 +297,16 @@
    "x": 4.25509564298137e-12,
    "q": 39283454,
    "m": "Altair"
-  },
-  {
-   "t": 1796224425,
-   "primes": 116178426650,
-   "x": 1.5624777564180594e-12,
-   "q": -14424942,
-   "m": "Altair"
   }
  ],
- "_batch_count": 94,
+ "_batch_count": 95,
  "_searches": [
   {
    "name": "Wieferich primes, base 2",
    "where": "primes 2^64 + d",
    "done": "every prime to 2^64 + 1.7 × 10^15",
-   "pace": "0.21 billion primes per second",
-   "eta": "about 178 days to reach 2^64 + 2^57 at this pace",
+   "pace": "0.14 billion primes per second",
+   "eta": "about 261 days to reach 2^64 + 2^57 at this pace",
    "found": "none; closest quotient 356,451"
   },
   {
@@ -460,10 +460,10 @@
    "tests": "whether 2^(p-1) ≡ 1 (mod p^2); the Fermat quotient of every prime is computed and near misses are kept",
    "range": "primes 2^64 + d, from d = 0 up to d = 2^57",
    "covered": "every prime to 2^64 + 1.7 × 10^15",
-   "primes": 45634218636286,
-   "pace": 208579496.2,
-   "pace_text": "208.58 million primes per second",
-   "eta_text": "about 178 days to reach 2^64 + 2^57 at this pace",
+   "primes": 45750397392035,
+   "pace": 142550620.6,
+   "pace_text": "142.55 million primes per second",
+   "eta_text": "about 261 days to reach 2^64 + 2^57 at this pace",
    "found": 0,
    "found_text": "none; closest quotient 356,451",
    "best": {
@@ -576,6 +576,13 @@
    ],
    "batches": [
     {
+     "t": 1796230252,
+     "primes": 116178755749,
+     "x": 7.645397688598802e-12,
+     "q": -70583232,
+     "hits": 0
+    },
+    {
      "t": 1796229437,
      "primes": 116178779410,
      "x": 6.045966568751463e-12,
@@ -637,21 +644,14 @@
      "x": 4.25509564298137e-12,
      "q": 39283454,
      "hits": 0
-    },
-    {
-     "t": 1796224425,
-     "primes": 116178426650,
-     "x": 1.5624777564180594e-12,
-     "q": -14424942,
-     "hits": 0
     }
    ],
-   "batch_count": 94,
+   "batch_count": 95,
    "last_unit": {
-    "t": 1796229437,
-    "primes": 116178779410
+    "t": 1796230252,
+    "primes": 116178755749
    },
-   "next_due": 1796229994,
+   "next_due": 1796231067,
    "finds": []
   },
   {
@@ -662,18 +662,28 @@
    "blurb": "Tests every prime above 4.8 × 10^12 against 7,522 bases at once, looking for new generalised Wieferich primes.",
    "tests": "whether b^(p-1) ≡ 1 (mod p^2) for each of the 7,522 bases b from 1053 to 10125 whose prime factors are all ≤ 2003",
    "range": "primes above 4.8 × 10^12",
-   "covered": "every prime to 7.376 × 10^12",
-   "primes": 87531892444,
-   "pace": 3001117.4,
+   "covered": "every prime to 7.416 × 10^12",
+   "primes": 88881802226,
+   "pace": 3000571.8,
    "pace_text": "3.00 million primes per second",
    "eta_text": "paused while the search is being optimised",
-   "found": 93,
-   "found_text": "93 new primes",
+   "found": 95,
+   "found_text": "95 new primes",
    "best": {
-    "x": 2.7186882597117987e-13,
+    "x": 2.701163249920841e-13,
     "q": -1
    },
    "top": [
+    {
+     "x": 2.701163249920841e-13,
+     "q": -1,
+     "t": 1796230527
+    },
+    {
+     "x": 2.7028715829357947e-13,
+     "q": -1,
+     "t": 1796230527
+    },
     {
      "x": 2.7186882597117987e-13,
      "q": -1,
@@ -713,71 +723,68 @@
      "x": 2.753962646837474e-13,
      "q": -1,
      "t": 1796229153
-    },
-    {
-     "x": 2.7657792927332655e-13,
-     "q": -1,
-     "t": 1796228597
-    },
-    {
-     "x": 2.766525934426698e-13,
-     "q": 1,
-     "t": 1796228597
     }
    ],
    "recent": [
     {
-     "t": 1796229967,
-     "x": 2.169426656142399e-12,
-     "q": 8
-    },
-    {
-     "t": 1796229967,
-     "x": 1.907923598949077e-12,
-     "q": -7
-    },
-    {
-     "t": 1796229967,
-     "x": 1.6357118198707713e-12,
-     "q": -6
-    },
-    {
-     "t": 1796229967,
-     "x": 1.631803743468627e-12,
-     "q": -6
-    },
-    {
-     "t": 1796229967,
-     "x": 1.6292170291422476e-12,
+     "t": 1796230527,
+     "x": 1.6243430531927066e-12,
      "q": 6
     },
     {
-     "t": 1796229967,
-     "x": 1.36269456000789e-12,
-     "q": -5
+     "t": 1796230527,
+     "x": 1.6237376154473115e-12,
+     "q": 6
     },
     {
-     "t": 1796229967,
-     "x": 1.3563106988261068e-12,
+     "t": 1796230527,
+     "x": 1.6230706569132694e-12,
+     "q": 6
+    },
+    {
+     "t": 1796230527,
+     "x": 1.622753742698277e-12,
+     "q": 6
+    },
+    {
+     "t": 1796230527,
+     "x": 1.6209669148872577e-12,
+     "q": -6
+    },
+    {
+     "t": 1796230527,
+     "x": 1.3552270408635433e-12,
      "q": 5
     },
     {
-     "t": 1796229967,
-     "x": 1.088785826112569e-12,
-     "q": -4
+     "t": 1796230527,
+     "x": 1.3540857169434166e-12,
+     "q": 5
     },
     {
-     "t": 1796229967,
-     "x": 1.0861824306495258e-12,
+     "t": 1796230527,
+     "x": 1.3488014812373341e-12,
+     "q": 5
+    },
+    {
+     "t": 1796230527,
+     "x": 1.0842354786455987e-12,
      "q": 4
     },
     {
-     "t": 1796229967,
-     "x": 1.0849680548729788e-12,
-     "q": -4
+     "t": 1796230527,
+     "x": 8.106001746611612e-13,
+     "q": 3
     }
    ],
    "batches": [
+    {
+     "t": 1796230527,
+     "primes": 1349909782,
+     "x": 2.701163249920841e-13,
+     "q": -1,
+     "hits": 2
+    },
     {
      "t": 1796229967,
      "primes": 1350118299,
@@ -840,21 +847,14 @@
      "x": 2.83726945562859e-13,
      "q": -1,
      "hits": 1
-    },
-    {
-     "t": 1796225261,
-     "primes": 1352433281,
-     "x": 2.853201036155444e-13,
-     "q": -1,
-     "hits": 2
     }
    ],
-   "batch_count": 246,
+   "batch_count": 247,
    "last_unit": {
-    "t": 1796229967,
-    "primes": 1350118299
+    "t": 1796230527,
+    "primes": 1349909782
    },
-   "next_due": 1796230224,
+   "next_due": 1796231087,
    "finds": [
     {
      "t": 1796136294,
@@ -1320,6 +1320,16 @@
      "t": 1796229967,
      "size": "about 7.4 × 10^12",
      "n": 93
+    },
+    {
+     "t": 1796230527,
+     "size": "about 7.4 × 10^12",
+     "n": 94
+    },
+    {
+     "t": 1796230527,
+     "size": "about 7.4 × 10^12",
+     "n": 95
     }
    ]
   },
@@ -2920,8 +2930,8 @@
   }
  ],
  "totals": {
-  "primes": 45925408645561,
-  "finds": 200,
+  "primes": 46042937311092,
+  "finds": 202,
   "searches_running": 2
  }
 }
