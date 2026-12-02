@@ -85,6 +85,10 @@ table.stats b{font-weight:600;font-variant-numeric:tabular-nums lining-nums}
 table.stats span{color:var(--fg)}
 table.nm th{text-align:left;font-weight:400;font-style:italic;border-bottom:1px solid var(--rule)}
 table.nm td{font-variant-numeric:tabular-nums lining-nums;white-space:nowrap}
+table.srch td{white-space:normal;vertical-align:top}
+table.srch th:nth-child(3){text-align:left;padding-right:.5rem}
+table.srch tbody tr:first-child td{font-weight:400}
+table.srch b{font-weight:600}
 table.nm td.num{text-align:right;padding-right:1rem}
 table.nm th:nth-child(3){text-align:right;padding-right:1rem}
 table.nm tbody tr:first-child td{font-weight:600}
@@ -130,16 +134,22 @@ JS = """
     if(d<129600) return Math.round(d/3600)+' h ago'; return Math.round(d/86400)+' days ago';}
   function rows(list,rank){ return (list||[]).map(function(r,i){ return '<tr><td>'+(rank?i+1:ago(r.t))+'</td><td>'+r.x.toExponential(2)+
     '</td><td class="num">'+q(r.q)+'</td><td>'+(rank?ago(r.t)+' \\u00b7 ':'')+r.by+'</td></tr>'; }).join(''); }
+  var shown=0;
   function tick(){ if(!S||!S._primes) return;
     var dt=Math.min(Math.max(Date.now()/1000-S._epoch,0),300);
-    el.textContent=fmt(S._primes+(S._rate||0)*dt); }
+    var v=S._primes+(S._inflight||0)+(S._rate||0)*dt;
+    if(v<shown && v>shown*0.97) v=shown;      /* never tick backwards for small corrections */
+    shown=v; el.textContent=fmt(v); }
   function apply(s){ if(!s||!s._epoch||(S&&s._epoch<S._epoch)) return; S=s;
     var c=document.querySelectorAll('.stat b'), l=document.querySelectorAll('.stat span');
     (s.stats||[]).forEach(function(x,i){ if(c[i]) c[i].textContent=x.value; if(l[i]) l[i].textContent=x.label; });
     var u=document.getElementById('upd'); if(u) u.textContent=s.updated;
     var a=document.getElementById('nm-top'), b=document.getElementById('nm-recent');
     if(a) a.innerHTML=rows(s._top,true); if(b) b.innerHTML=rows(s._recent,false);
-    var r=document.getElementById('rate'); if(r) r.textContent=fmt(s._rate||0); tick(); }
+    var r=document.getElementById('rate'); if(r) r.textContent=fmt(s._rate||0);
+    var t=document.getElementById('searches'); if(t&&s._searches) t.innerHTML=s._searches.map(function(x){
+      return '<tr><td><b>'+x.name+'</b><br><span class="meta">'+x.where+'</span></td><td>'+x.done+'</td><td>'+x.pace+(x.eta?'<br><span class="meta">'+x.eta+'</span>':'')+'</td><td>'+x.found+'</td></tr>'; }).join('');
+    tick(); }
   function load(){ fetch(LIVE,{headers:{Accept:'application/vnd.github.raw+json'},cache:'no-store'})
       .then(function(r){ if(!r.ok) throw 0; return r.json(); })
       .catch(function(){ return fetch('status.json?t='+Date.now()).then(function(r){return r.json();}); })
@@ -289,6 +299,13 @@ def nm_rows(lst, rank):
     return "".join(out)
 
 
+def search_rows(lst):
+    return "".join("<tr><td><b>%s</b><br><span class=\"meta\">%s</span></td><td>%s</td><td>%s%s</td><td>%s</td></tr>"
+                   % (esc(x["name"]), esc(x["where"]), esc(x["done"]), esc(x["pace"]),
+                      ("<br><span class=\"meta\">%s</span>" % esc(x["eta"])) if x.get("eta") else "", esc(x["found"]))
+                   for x in lst or [])
+
+
 def page(path, title, body, active="", script=""):
     up = "../" * path.count("/")
     nav = [("", "Home", "home"), ("discoveries/", "Discoveries", "disc"), ("about/", "How it works", "about")]
@@ -368,8 +385,8 @@ def main():
     live = ""
     if primes:
         live = ('<div class="live"><div class="n" id="live-n">{:,}</div><div class="l"><span class="dotlive"></span>'
-                'primes above 2<sup>64</sup> tested and checked so far, on every computer in the search. Exact at '
-                'each update, about once a minute; in between it advances at the measured pace of checked results.</div></div>').format(primes)
+                'primes above 2<sup>64</sup> tested so far: every checked result, plus an estimate of the unit each '
+                'machine is working on now, at its measured pace. The estimate is replaced by the exact count as each unit is checked.</div></div>').format(primes + int(status.get('_inflight', 0)))
     nm = status.get("_best_nm")
     gauge = ""
     if nm:
@@ -390,6 +407,8 @@ Equivalently, its Fermat quotient <i>q<sub>p</sub></i>(2) = (2<sup><i>p</i>&minu
 <h2>Status</h2>
 <p class="meta">Status as of <span id="upd">%s</span>. This page refreshes its numbers by itself.</p>
 <table class="stats"><tbody>%s</tbody></table>
+<h2>Searches</h2>
+<table class="nm srch"><thead><tr><th>search</th><th>covered</th><th>pace</th><th>found</th></tr></thead><tbody id="searches">%s</tbody></table>
 %s
 %s
 <h2>Near misses</h2>
@@ -405,7 +424,7 @@ about <span id="rate">%s</span> primes per second.</p>
 <div class="tl">%s</div>
 <p><a href="discoveries/">All %d entries →</a></p>
 """ % (esc(status.get("headline", TITLE)), paragraphs(status.get("intro", "")), spiral_svg(), live,
-       esc(status.get("updated", "")), stats,
+       esc(status.get("updated", "")), stats, search_rows(status.get("_searches")),
        ('<p class="note">%s</p>' % md_inline(status["note"])) if status.get("note") else "", gauge,
        nm_rows(status.get("_top"), True), nm_rows(status.get("_recent"), False), "{:,}".format(int(status.get("_rate", 0))),
        "".join(entry_card(e, "") for e in entries[:5]), len(entries))
