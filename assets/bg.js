@@ -72,7 +72,7 @@
   var SERIF = "'STIX Two Text','STIX Two Math',Georgia,'Times New Roman',serif";
 
   /* ---------- geometry ---------- */
-  var W = 0, H = 0, D = 1, mobile = false;
+  var W = 0, H = 0, D = 1, mobile = false, showSp = true, off_all = false;
   var off = null, o = null;              /* offscreen canvas holding the spiral's prime dots */
   var cell = 6, scx = 0, scy = 0, maxN = 0;
   var tx0 = 0, tw = 200, gy = 0, tapeA = 1, ROWH = 18;
@@ -83,25 +83,32 @@
     H = Math.max(1, win.innerHeight || c.clientHeight || 150);
     c.width = Math.round(W * D); c.height = Math.round(H * D);
     mobile = W < 1000;
+    off_all = W < 700;                 /* phones: the sheet is opaque and fills the width, so draw nothing */
     /* measure the real content sheet so the figures sit in the side gutters */
     var sh = document.querySelector('.sheet'), sw = sh ? sh.getBoundingClientRect().width : 0;
     var margin = (W - (sw > 200 ? sw : 860)) / 2;
     if (!mobile) {
-      scx = Math.max(140, margin * 0.5); scy = H * 0.42;
-      tw = Math.max(130, Math.min(300, margin - 40));
+      showSp = margin >= 300;            /* the spiral only where a wide gutter leaves it whole */
+      scx = margin * 0.5; scy = Math.round(H * 0.44);
+      tw = Math.max(110, Math.min(280, margin - 36));
       tx0 = W - margin * 0.5 - tw * 0.5;
       if (tx0 + tw > W - 12) tx0 = W - 12 - tw;
-      tapeA = margin > 190 ? 1 : 0.6;
+      tapeA = margin > 170 ? 1 : margin > 110 ? 0.75 : 0;
     } else {
       scx = W * 0.5; scy = H * 0.36;
-      tw = Math.min(170, W * 0.42); tx0 = W - tw - 8; tapeA = 0.55;
+      tw = Math.min(170, W * 0.42); tx0 = W - tw - 8; tapeA = 0; showSp = true;
     }
     gy = Math.round(H * 0.64);
     /* spiral must reach the farthest corner */
-    var fx = Math.max(scx, W - scx), fy = Math.max(scy, H - scy);
-    var far = Math.sqrt(fx * fx + fy * fy);
-    cell = Math.max(mobile ? 4.5 : 4.5, far / (RMAX - 10));
-    var R = Math.min(RMAX, Math.ceil(far / cell) + 1);
+    var fx = Math.max(scx, W - scx), fy = Math.max(scy, H - scy), R;
+    if (mobile) {
+      var far = Math.sqrt(fx * fx + fy * fy);
+      cell = Math.max(4.5, far / (RMAX - 10));
+      R = Math.min(RMAX, Math.ceil(far / cell) + 1);
+    } else {                             /* desktop: the square only needs to fill the left gutter, top to bottom */
+      R = 30;                            /* 1 .. 3721, the same square as Figure 1, sized to sit inside the gutter */
+      cell = Math.max(4, Math.min(8, (margin * 0.5 - 28) / R));
+    }
     maxN = Math.min(LIM, (2 * R + 1) * (2 * R + 1));
     try {
       if (!off) off = doc.createElement('canvas');
@@ -115,11 +122,14 @@
   var acc = 0, phase = 0, phaseT = 0, spiralFade = 1;
   var TL = 56, tailX = new Float32Array(TL), tailY = new Float32Array(TL), tailN = 0, tailI = 0;
   var lastP = 0, lastPS = '', lastPX = 0, lastPY = 0;
-  var hits = [];                         /* {p, x, y, t, a, b} Wieferich primes reached by the spiral */
+  var hits = [];
+  var GL = 48, glX = new Float32Array(GL), glY = new Float32Array(GL), glT = new Int32Array(GL), glI = 0;
+  var PRE = 13 * 2 + 1;                  /* restart pre-grown to ring 13 (n = 729): 1093 lights a few seconds in */                         /* {p, x, y, t, a, b} Wieferich primes reached by the spiral */
 
   function spiralReset() {
     n = 1; ux = 0; uy = 0; udx = 1; udy = 0; useg = 1; udone = 0; uturn = 0;
     acc = 0; tailN = 0; tailI = 0; lastP = 0; hits.length = 0; spiralFade = 1;
+    for (var g = 0; g < GL; g++) glT[g] = -9999;
     if (o) { o.setTransform(1, 0, 0, 1, 0, 0); o.clearRect(0, 0, off.width, off.height); }
   }
   function stepWalk() {
@@ -131,9 +141,9 @@
   function spiralAdvance(cnt, live) {
     if (o) {
       o.setTransform(D, 0, 0, D, 0, 0);
-      o.globalAlpha = 0.24 * K; o.fillStyle = FG; o.beginPath();
+      o.globalAlpha = (mobile ? 0.22 : 0.42) * K; o.fillStyle = FG; o.beginPath();
     }
-    var r = Math.max(0.9, cell * 0.2), any = false;
+    var r = Math.max(0.9, cell * 0.19), any = false;
     while (cnt-- > 0 && n < maxN) {
       stepWalk(); n++;
       var px = scx + ux * cell, py = scy - uy * cell;
@@ -144,6 +154,7 @@
           o.moveTo(px + r, py); o.arc(px, py, r, 0, 6.2832); any = true;
         }
         lastP = n; lastPX = px; lastPY = py;
+        if (live) { glX[glI] = px; glY[glI] = py; glT[glI] = f; glI = (glI + 1) % GL; }
       }
       if (live) { tailX[tailI] = px; tailY[tailI] = py; tailI = (tailI + 1) % TL; if (tailN < TL) tailN++; }
     }
@@ -160,18 +171,24 @@
   function spiralTick() {
     if (phase === 0) {
       var ring = Math.max(Math.abs(ux), Math.abs(uy));
-      acc += Math.max(0.7, ring * 0.4);      /* about 0.7 s per ring, steady outward growth */
+      acc += Math.max(1, ring * 0.5);        /* about 0.55 s per ring, steady outward growth */
       var k = Math.floor(acc); acc -= k;
       if (k) spiralAdvance(k, true);
       if (n >= maxN) { phase = 1; phaseT = 0; }
     } else if (phase === 1) {
-      if (++phaseT > 300) { phase = 2; phaseT = 0; }
-    } else {
+      if (++phaseT > 240) { phase = 2; phaseT = 0; }
+    } else if (phase === 2) {
       phaseT++; spiralFade = Math.max(0, 1 - phaseT / 60);
-      if (phaseT > 66) { phase = 0; spiralReset(); }
+      if (phaseT > 66) { spiralReset(); spiralAdvance(PRE * PRE - 1, false); phase = 3; phaseT = 0; spiralFade = 0; }
+    } else {                             /* fade the fresh, pre-grown spiral in while it keeps growing */
+      phaseT++; spiralFade = Math.min(1, phaseT / 45);
+      var ring2 = Math.max(Math.abs(ux), Math.abs(uy));
+      acc += Math.max(1, ring2 * 0.5); var k2 = Math.floor(acc); acc -= k2; if (k2) spiralAdvance(k2, true);
+      if (phaseT >= 45) phase = 0;
     }
   }
   function drawSpiral(f) {
+    if (!showSp) return;
     if (off) {
       x.setTransform(1, 0, 0, 1, 0, 0);
       x.globalAlpha = spiralFade;
@@ -184,8 +201,14 @@
     }
     x.setTransform(D, 0, 0, D, 0, 0);
     /* the drawing head: a short trail along the spiral path and the latest prime */
-    if (phase === 0 && tailN > 1) {
-      x.globalAlpha = 0.32 * K; x.strokeStyle = BL; x.lineWidth = 1.1; x.beginPath();
+    for (var g = 0; g < GL; g++) {          /* primes just reached glow navy, then settle into the field */
+      var age = f - glT[g];
+      if (age < 0 || age > 60) continue;
+      x.globalAlpha = 0.55 * K * spiralFade * (1 - age / 60); x.fillStyle = BL;
+      x.beginPath(); x.arc(glX[g], glY[g], Math.max(1.2, cell * 0.22) + 2.2 * (1 - age / 60), 0, 6.2832); x.fill();
+    }
+    if ((phase === 0 || phase === 3) && tailN > 1) {
+      x.globalAlpha = 0.32 * K * spiralFade; x.strokeStyle = BL; x.lineWidth = 1.1; x.beginPath();
       var s = (tailI - tailN + TL) % TL;
       x.moveTo(tailX[s], tailY[s]);
       for (var k = 1; k < tailN; k++) { var q = (s + k) % TL; x.lineTo(tailX[q], tailY[q]); }
@@ -210,10 +233,13 @@
         x.globalAlpha = (0.32 * (1 - ph) + 0.4 * burst) * a; x.lineWidth = 1;
         x.beginPath(); x.arc(w.x, w.y, 4 + ph * 26 + burst * 40 * ph, 0, 6.2832); x.stroke();
       }
-      var left = w.x > 190, lx = w.x + (left ? -10 : 10);
-      x.textAlign = left ? 'right' : 'left'; x.textBaseline = 'alphabetic';
-      x.globalAlpha = 0.8 * a * fin; x.font = '600 14px ' + SERIF; x.fillText(w.s, lx, w.y - 4);
-      x.globalAlpha = 0.55 * a * fin; x.font = 'italic 11px ' + SERIF; x.fillText(w.l, lx, w.y + 11);
+      if (mobile) continue;
+      var bot = scy + 30 * cell + 30 + (w.p === 1093 ? 0 : 38), lx = scx - 30 * cell;
+      x.globalAlpha = 0.35 * a * fin; x.lineWidth = 0.8; x.beginPath();
+      x.moveTo(w.x, w.y + 5); x.lineTo(w.x, bot - 16); x.lineTo(lx - 6, bot - 16); x.stroke();
+      x.textAlign = 'left'; x.textBaseline = 'alphabetic';
+      x.globalAlpha = 0.85 * a * fin; x.font = '600 14px ' + SERIF; x.fillText(w.s, lx, bot);
+      x.globalAlpha = 0.6 * a * fin; x.font = 'italic 12px ' + SERIF; x.fillText(w.l, lx + 40, bot);
     }
   }
 
@@ -260,18 +286,20 @@
     gateFlash *= 0.95; gateHit *= 0.985;
   }
   function drawTape(f) {
+    if (tapeA <= 0) return;
     x.setTransform(D, 0, 0, D, 0, 0);
     var A = tapeA * K, lx = tx0 + 46, bx = tx0 + 54, bw = tw - 76, mx = tx0 + tw - 8;
     x.textBaseline = 'middle';
     /* faint guide: q/p axis ticks at 0 and 1 */
     x.globalAlpha = 0.12 * A; x.strokeStyle = FG; x.lineWidth = 1; x.beginPath();
-    x.moveTo(bx, 24); x.lineTo(bx, H - 24); x.moveTo(bx + bw, 24); x.lineTo(bx + bw, H - 24); x.stroke();
+    x.moveTo(bx, 170); x.lineTo(bx, H - 24); x.moveTo(bx + bw, 170); x.lineTo(bx + bw, H - 24); x.stroke();
     for (var k = 0; k < rN; k++) {
       var r = rowAt(k), y = r.y;
       if (y < -ROWH || y > H + ROWH) continue;
       var a;
-      if (y >= gy) a = 0.3 * Math.min(1, (H - y) / 80 + 0.15);
-      else a = 0.42 * Math.pow(Math.max(0, y / gy), 0.6);
+      if (y >= gy) a = 0.38 * Math.min(1, (H - y) / 80 + 0.15) * Math.max(0, Math.min(1, (y - gy - 40) / 36));
+      else a = 0.55 * Math.pow(Math.max(0, y / gy), 0.6);
+      if (y < gy) a *= Math.min(1, Math.max(0, (y - 150) / 120));   /* fade out well below the masthead */
       if (a <= 0.005) continue;
       var col = r.hit ? AC : r.near ? BL : FG;
       x.globalAlpha = a * A * (r.hit && y < gy ? 1.9 : 1);
@@ -304,8 +332,6 @@
     var sp = (f % 45) / 45;
     x.globalAlpha = gA * 0.8 * (1 - sp); x.fillStyle = BL;
     x.fillRect(tx0 - 6 + (tw + 12) * sp, gy + ROWH * 0.5 - 1.5, 10, 3);
-    x.globalAlpha = 0.88; x.fillStyle = BGC;  /* a clear label strip under the gate */
-    x.fillRect(tx0 - 6, gy + ROWH * 0.5 + 2, tw + 12, 34);
     x.textAlign = 'left'; x.textBaseline = 'top'; x.fillStyle = FG;
     x.globalAlpha = 0.42 * A; x.font = 'italic 12px ' + SERIF;
     x.fillText('2ᵖ⁻¹ ≡ 1 (mod p²) ?', tx0, gy + ROWH * 0.5 + 6);
@@ -316,7 +342,7 @@
         tx0, gy + ROWH * 0.5 + 22);
     }
     x.globalAlpha = 0.3 * A; x.fillStyle = FG; x.font = 'italic 11px ' + SERIF; x.textBaseline = 'alphabetic';
-    x.fillText('q/p', bx, 18); x.textAlign = 'right'; x.fillText('1', bx + bw, 18);
+    x.fillText('q/p', bx, 164); x.textAlign = 'right'; x.fillText('1', bx + bw, 164);
   }
 
   /* ---------- loop ---------- */
@@ -325,6 +351,7 @@
     x.setTransform(1, 0, 0, 1, 0, 0);
     x.globalAlpha = 1;
     x.clearRect(0, 0, c.width, c.height);
+    if (off_all) return;
     drawSpiral(f);
     drawTape(f);
     x.globalAlpha = 1;
@@ -359,7 +386,7 @@
     readColors();
     if (reduced) { staticFrame(); }
     else {
-      layout(); spiralReset();
+      layout(); spiralReset(); spiralAdvance(PRE * PRE - 1, false);
       tapeInit(idxOf(1093) - 10 - Math.floor(Math.random() * 10));
       /* optional fast-forward (frames) for previews: <canvas id="bg" data-ff="900"> */
       var ff = 0;

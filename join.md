@@ -4,7 +4,7 @@
 
 ## What is being searched
 
-A Wieferich prime is a prime p for which 2^(p-1) leaves remainder 1 when divided by p². Only two are known, 1093 and 3511, both found long ago. Every prime below about 2^64 has been checked by earlier searches. This project continues beyond that point.
+A Wieferich prime is a prime p for which 2ᵖ⁻¹ leaves remainder 1 when divided by p². Only two are known, 1093 and 3511, both found long ago. Every prime below about 2^64 has been checked by earlier searches. This project continues beyond that point.
 
 It also looks at close relatives:
 
@@ -24,15 +24,15 @@ Each prime p produces a remainder (the Fermat quotient) that behaves like a rand
 5. The coordinator re-derives every reported near miss and hit with independent exact arithmetic, and recomputes random samples of batches in full. Only then is the work counted.
 6. Results appear on this site within minutes.
 
-The scanner pins the exact version of the code it runs by checksum. It uses no network access of its own beyond fetching and returning work, and it never needs administrator rights. You can stop it at any time and resume later without losing more than the batch in progress.
+The scanner pins the exact version of the code it runs by checksum. It uses no network access of its own beyond fetching and returning work, and it never needs administrator rights. You can stop it at any time and start it again later. Stopping abandons the batch in progress; nothing from it is counted, and the coordinator hands that batch out again once its deadline has passed.
 
 ## What you will need
 
-An ordinary modern computer running Linux, macOS or Windows (through its Linux subsystem), with a C compiler, Python 3 and git. Faster machines are given larger units of work, so any reasonably recent computer can contribute usefully.
+An ordinary modern computer running Linux, macOS or Windows (through its Linux subsystem), with a C compiler, Python 3 and git. Faster computers are given larger batches, so any reasonably recent computer can contribute usefully.
 
 ## What you will see
 
-Your batches arriving on the site as they are checked, and the near misses your machine finds: primes whose Fermat quotient is unusually small for their size. Near misses are the visible sign that the search is working, and the closest ones are listed on the front page.
+Your batches arriving on the site as they are checked, and the near misses your computer finds: primes whose Fermat quotient is unusually small for their size. Near misses are the visible sign that the search is working, and the closest ones are listed on the front page.
 
 ## Credit
 
@@ -40,16 +40,16 @@ A possible find is verified independently, by separate software and separate ari
 
 ## Practical notes
 
-- **Heat and electricity.** The scanner runs your machine hard for as long as you let it. Expect fans and higher power use.
+- **Heat and electricity.** The scanner runs your computer hard for as long as you let it. Expect fans and higher power use.
 - **Portable computers** should be plugged in, on a hard surface with good airflow.
-- **You choose how many cores** to give it, and can leave some free for your own work.
-- **It is safe to stop** at any moment. Closing it simply abandons the current batch, which is handed out again later.
+- **You choose how much of your computer** to give it (how many parallel threads), and can leave the rest free for your own work.
+- **It is safe to stop** at any moment. Closing it abandons the batch in progress, which is handed out again later, after its deadline has passed.
 
 ## FAQ
 
 ### Is it safe?
 
-The scanner is open source and compiled on your own machine from code you can read. It does not need administrator rights, touches only its own working directory, and talks to the network only to fetch and return work. The code it runs is pinned by checksum.
+The scanner is open source and compiled on your own computer from code you can read. It does not need administrator rights, writes files only inside its own working directory, and talks to the network only to fetch and return work. The code it runs is pinned by checksum.
 
 ### What does it cost me?
 

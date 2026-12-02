@@ -118,6 +118,68 @@ try:
             top.append([x, a, u.get("by", "Forge"), u["t"]])
 except OSError:
     pass
+
+
+# ---- unified scanner ledgers: unified/<id>/units.jsonl, one JSON line per checked batch (see DATA.md)
+def read_unified(sid):
+    out, seen = [], set()
+    try:
+        f = open(os.path.join(P, "unified", sid, "units.jsonl"))
+    except OSError:
+        return out
+    with f:
+        for ln in f:
+            try:
+                u = json.loads(ln)
+                u["t"] = int(u["t"])
+                u["primes"] = int(u.get("primes") or 0)
+                u["hits"] = int(u.get("hits") or 0)
+                close = []
+                for c in u.get("close") or []:
+                    close.append([float(c[0]), int(c[1])])
+                close.sort()
+                u["close"] = close
+                u["finds"] = [fd for fd in (u.get("finds") or []) if isinstance(fd, dict)]
+            except (ValueError, KeyError, TypeError, IndexError):
+                continue                      # partial or malformed line
+            key = (u.get("lo"), u.get("hi"))
+            if key != (None, None):
+                if key in seen:
+                    continue
+                seen.add(key)
+            out.append(u)
+    return out
+
+
+def range_covered(lo, hi, size, singles, ranges):
+    """True when every block [k*size, (k+1)*size) meeting [lo, hi) is in singles or inside one of ranges."""
+    try:
+        c, end = int(lo) // size, (int(hi) - 1) // size
+    except (TypeError, ValueError):
+        return False
+    while c <= end:
+        if c in singles:
+            c += 1
+            continue
+        for a, b in ranges:
+            if a <= c <= b:
+                c = b + 1
+                break
+        else:
+            return False
+    return True
+
+
+uni = {}
+uni_w2 = []
+for u in read_unified("wieferich2"):
+    if range_covered(u.get("lo"), u.get("hi"), 2 ** 32, chunks, units):
+        continue                              # already counted from the older result files
+    uni_w2.append(u)
+for u in uni_w2:
+    if u.get("lo") is not None and u.get("hi") is not None:
+        units.append((int(u["lo"]) // 2 ** 32, (int(u["hi"]) - 1) // 2 ** 32))
+uni["wieferich2"] = uni_w2
 # streams: a unit continues a stream when it starts where an earlier unit ended. For each live stream: its pace
 # (last unit's primes over the time between its last two units) and an estimate of the work done since its last unit.
 ends, unit_rate, inflight, chunk_rate = {}, 0.0, 0.0, 0.0
@@ -279,6 +341,257 @@ status = {
     "_top": [{"x": x, "q": a, "t": t} for x, a, lab, t in top[:10]],
     "_recent": [{"t": t, "x": x, "q": a} for t, x, a, lab in close15[:10]],
 }
+
+# ================= "searches": one clearly separated record per search (schema in DATA.md)
+LIVE = 2700        # a batch in the last 45 minutes: running
+PACE_WIN = 1800    # pace from batches in the last 30 minutes
+
+
+def fmt_rate(r):
+    if r >= 1e9:
+        return "%.2f billion primes per second" % (r / 1e9)
+    if r >= 1e6:
+        return "%.2f million primes per second" % (r / 1e6)
+    return "{:,.0f} primes per second".format(r)
+
+
+def due_from(blist):
+    """Expected next arrival from the last two batches (t-sorted), if the stream still looks alive."""
+    if len(blist) < 2:
+        return None
+    gap = blist[-1]["t"] - blist[-2]["t"]
+    if gap > 0 and now - blist[-1]["t"] < 3 * gap:
+        return int(blist[-1]["t"] + gap)
+    return None
+
+
+def uni_parts(us):
+    """batches / top / recent / finds contributed by unified ledger lines."""
+    b, tp, rc, fd = [], [], [], []
+    for u in us:
+        c0 = u["close"][0] if u["close"] else [None, None]
+        b.append({"t": u["t"], "primes": u["primes"], "x": c0[0], "q": c0[1], "hits": u["hits"]})
+        for x, q in u["close"]:
+            tp.append([x, q, u["t"]])
+            if abs(q) <= QMAX:
+                rc.append([u["t"], x, q])
+        for f_ in u["finds"]:
+            it = {"t": u["t"], "size": str(f_.get("size", ""))}
+            if f_.get("status"):
+                it["status"] = str(f_["status"])
+            fd.append(it)
+    return b, tp, rc, fd
+
+
+def make(sid, name, family, blurb, tests, rng, covered, state, batches, primes, found, found_text,
+         top_=(), recent_=(), finds_=(), pace=0.0, pace_text=None, eta_text="", next_due_=None):
+    us = uni.get(sid)
+    if us is None:
+        us = read_unified(sid)
+    ub, utp, urc, ufd = uni_parts(us)
+    batches = sorted(list(batches) + ub, key=lambda b: b["t"])
+    primes += sum(u["primes"] for u in us)
+    finds_ = list(finds_) + sorted(ufd, key=lambda f_: f_["t"])
+    found += len(ufd)
+    upace = sum(u["primes"] for u in us if now - u["t"] < PACE_WIN) / float(PACE_WIN)
+    newest = batches[-1]["t"] if batches else None
+    if us:
+        if newest is not None and now - newest < LIVE:
+            state = "running"
+        elif state == "planned":
+            state = "paused"
+        if state == "running":
+            pace = pace + upace
+            if next_due_ is None:
+                next_due_ = due_from(sorted(ub, key=lambda b: b["t"]))
+    if state != "running":
+        pace, next_due_ = 0.0, None
+    if pace_text is None or (us and state == "running" and upace):
+        pace_text = fmt_rate(pace) if pace else {"running": "between batches", "paused": "paused",
+                                                  "planned": "not started", "finished": "finished"}[state]
+    tp = sorted([list(t) for t in top_] + utp)[:10]
+    rc = sorted([list(r) for r in recent_] + urc, reverse=True)[:10]
+    for i, f_ in enumerate(finds_):
+        f_["n"] = i + 1
+    if us and covered == "not started":
+        rs = sorted((int(u["lo"]), int(u["hi"])) for u in us
+                    if isinstance(u.get("lo"), (int, float)) and isinstance(u.get("hi"), (int, float)))
+        if rs:
+            a0, b0 = rs[0]
+            for a, b in rs[1:]:
+                if a <= b0:
+                    b0 = max(b0, b)
+            covered = "every prime from %s to %s" % (sci(a0) if a0 else "0", sci(b0))
+            if b0 < max(b for a, b in rs):
+                covered += ", plus later stretches"
+        else:
+            covered = "%d batches checked" % len(us)
+    if ufd:
+        found_text = ("%s (%d from the scanner)" % (found_text, len(ufd)) if found > len(ufd)
+                      else "%d find%s" % (found, "" if found == 1 else "s"))
+    return {
+        "id": sid, "name": name, "family": family, "state": state, "blurb": blurb, "tests": tests,
+        "range": rng, "covered": covered, "primes": int(primes), "pace": round(float(pace), 1),
+        "pace_text": pace_text, "eta_text": eta_text, "found": int(found),
+        "found_text": found_text,
+        "best": {"x": tp[0][0], "q": tp[0][1]} if tp else None,
+        "top": [{"x": x, "q": q, "t": t} for x, q, t in tp],
+        "recent": [{"t": t, "x": x, "q": q} for t, x, q in rc],
+        "batches": [dict(b) for b in reversed(batches[-12:])],
+        "batch_count": len(batches),
+        "last_unit": {"t": batches[-1]["t"], "primes": batches[-1]["primes"]} if batches else None,
+        "next_due": next_due_,
+        "finds": [dict(f_, n=f_["n"]) for f_ in finds_],
+    }
+
+
+searches = []
+
+# 1. base 2 frontier
+w2_batches = [{"t": u["t"], "primes": u["prp"], "x": u["close"][0][0] if u["close"] else None,
+               "q": u["close"][0][1] if u["close"] else None, "hits": int(u.get("hits", 0))}
+              for u in ulist]
+w2_newest = max([b["t"] for b in w2_batches] + [a[0] for a in C["arrivals"]] + [0])
+w2_state = "running" if now - w2_newest < LIVE else "paused"
+searches.append(make(
+    "wieferich2", "Wieferich primes, base 2", "Wieferich",
+    "Searches for a third Wieferich prime among the primes just above 2^64, where earlier searches stopped.",
+    "whether 2^(p-1) ≡ 1 (mod p^2); the Fermat quotient of every prime is computed and near misses are kept",
+    "primes 2^64 + d, from d = 0 up to d = 2^57",
+    "every prime to 2^64 + %s" % sci(frontier_d), w2_state, w2_batches, C["primes"] + unit_primes,
+    C["hits"], "none; closest quotient {:,}".format(nm_q) if (nm_q and not C["hits"]) else
+    ("%d candidate(s) under verification" % C["hits"] if C["hits"] else "none"),
+    top_=[[x, a, t] for x, a, lab, t in top[:10]], recent_=[[t, x, a] for t, x, a, lab in close15[:10]],
+    pace=rate, pace_text=fmt_rate(rate) if (rate and w2_state == "running") else None,
+    eta_text=status["_searches"][0]["eta"], next_due_=min(next_due) if next_due else None))
+
+# 2. all bases: per-file results (1e9 blocks) + the unit ledger
+ab_files = {}                                  # block -> (mtime, primes, hits, finished)
+for fn in glob.glob(os.path.join(P, "multibase/run3/mb3_*_L2003.txt")):
+    m = re.search(r"mb3_(\d+)_(\d+)_L2003\.txt$", fn)
+    if not m:
+        continue
+    pr_, hi_, ok_ = 0, 0, False
+    try:
+        with open(fn) as f:
+            for ln in f:
+                p_ = ln.split()
+                if len(p_) >= 4 and p_[0] == "DONE" and p_[3].isdigit():
+                    pr_, ok_ = int(p_[3]), True
+                elif len(p_) == 2 and p_[0].isdigit() and p_[1].isdigit():
+                    hi_ += 1
+        ab_files[int(m.group(1)) // 10 ** 9] = (int(os.path.getmtime(fn)), pr_, hi_, ok_)
+    except OSError:
+        pass
+ab_ledger = []
+try:
+    for ln in open(os.path.join(P, "multibase/allbases_units.jsonl")):
+        try:
+            u = json.loads(ln)
+            ab_ledger.append((int(u["first"]), int(u["last"]), int(u["t"]), int(u["primes"]), int(u.get("hits", 0))))
+        except (ValueError, KeyError, TypeError):
+            pass
+except OSError:
+    pass
+ab_batches = [{"t": t, "primes": pr, "x": None, "q": None, "hits": h} for a, b, t, pr, h in ab_ledger]
+in_ledger = lambda k: any(a <= k <= b for a, b, t, pr, h in ab_ledger)
+ab_primes = sum(pr for a, b, t, pr, h in ab_ledger)
+for k, (mt, pr, h, ok) in ab_files.items():
+    if ok and not in_ledger(k):
+        ab_batches.append({"t": mt, "primes": pr, "x": None, "q": None, "hits": h})
+        ab_primes += pr
+ab_blocks = {k for k, v in ab_files.items() if v[3]}
+uni_ab = [u for u in read_unified("allbases")
+          if not range_covered(u.get("lo"), u.get("hi"), 10 ** 9, ab_blocks, [(a, b) for a, b, t, pr, h in ab_ledger])]
+uni["allbases"] = uni_ab
+for u in uni_ab:
+    try:
+        ab_blocks.update(range(int(u["lo"]) // 10 ** 9, (int(u["hi"]) - 1) // 10 ** 9 + 1))
+    except (KeyError, TypeError, ValueError):
+        pass
+stretches = []                      # contiguous stretches of finished blocks
+for k in sorted(ab_blocks):
+    if stretches and k == stretches[-1][1] + 1:
+        stretches[-1][1] = k
+    else:
+        stretches.append([k, k])
+ab_cov = "nothing yet"
+if stretches:
+    s0 = stretches[0]
+    ab_cov = "every prime from %.3f to %.3f × 10^12" % (s0[0] / 1000.0, (s0[1] + 1) / 1000.0)
+    if s0[0] <= 4800 <= s0[1] + 1:
+        ab_cov = "every prime to %.3f × 10^12" % ((s0[1] + 1) / 1000.0)
+    if len(stretches) > 1:
+        ab_cov += ", plus " + ", ".join("%.3f to %.3f × 10^12" % (a / 1000.0, (b + 1) / 1000.0) for a, b in stretches[1:])
+ab_newest = max([b["t"] for b in ab_batches] + [0])
+ab_state = "running" if now - ab_newest < LIVE else "paused"
+ab_pace = sum(pr for a, b, t, pr, h in ab_ledger if now - t < PACE_WIN) / float(PACE_WIN)
+ab_led_sorted = sorted([{"t": t, "primes": pr} for a, b, t, pr, h in ab_ledger], key=lambda b: b["t"])
+searches.append(make(
+    "allbases", "Generalised Wieferich primes, bases 1053 to 10125", "Wieferich",
+    "Tests every prime above 4.8 × 10^12 against 7,522 bases at once, looking for new generalised Wieferich primes.",
+    "whether b^(p-1) ≡ 1 (mod p^2) for each of the 7,522 bases b from 1053 to 10125 whose prime factors are all ≤ 2003",
+    "primes above 4.8 × 10^12", ab_cov, ab_state, ab_batches, ab_primes, gw,
+    "%d new prime%s" % (gw, "" if gw == 1 else "s"),
+    finds_=[{"t": mt, "size": size2(pp)} for pp, mt in finds_gw],
+    pace=ab_pace, pace_text=(fmt_rate(ab_pace) + ", each tested against 7,522 bases") if (ab_pace and ab_state == "running") else None,
+    eta_text="" if ab_state == "running" else "paused while the search is being optimised",
+    next_due_=due_from(ab_led_sorted) if ab_state == "running" else None))
+
+# 3. k-Wall-Sun-Sun, 55 open k: finished to 10^12
+kw_batches, kw_primes = [], 0
+for fn in glob.glob(os.path.join(P, "kwss/out/chunk_*.txt")):
+    pr_, hi_, ok_ = 0, 0, False
+    try:
+        with open(fn) as f:
+            for ln in f:
+                p_ = ln.split()
+                if len(p_) >= 4 and p_[0] == "DONE" and p_[3].isdigit():
+                    pr_, ok_ = int(p_[3]), True
+                elif len(p_) == 2 and p_[0].isdigit() and p_[1].isdigit():
+                    hi_ += 1
+        if ok_:
+            kw_batches.append({"t": int(os.path.getmtime(fn)), "primes": pr_, "x": None, "q": None, "hits": hi_})
+            kw_primes += pr_
+    except OSError:
+        pass
+searches.append(make(
+    "kwss-open", "k-Wall-Sun-Sun primes, 55 open k up to 1024", "Lucas",
+    "Looks for the first prime of each of the 55 values of k up to 1024 for which no such prime was known.",
+    "whether p^2 divides the Lucas number U_(p-(D/p))(k, -1), D = k^2 + 4",
+    "primes below 10^12, then above",
+    "complete to 10^12 for all 55 k (%d solved, %d certified smallest); %d still open above 10^12, continuation planned"
+    % (kw_solved, len(cert), 55 - kw_solved), "finished", kw_batches, kw_primes, kw_solved,
+    "%d of 55 solved, %d certified smallest" % (kw_solved, len(cert)),
+    finds_=[{"t": mt, "size": "10^%d" % int(math.floor(math.log10(pp))),
+             "status": "certified smallest" if c else "smallest so far"} for pp, mt, c in finds_kw],
+    eta_text="continuation above 10^12 planned"))
+
+# 4-8. planned searches (no results yet; picked up from unified/<id>/units.jsonl when they appear)
+PLANNED = [
+    ("kwss-known", "k-Wall-Sun-Sun primes, k = 2, 34, 42", "Lucas",
+     "Extends the search for further k-Wall-Sun-Sun primes for k = 2, 34 and 42, which already have known terms.",
+     "whether p^2 divides U_(p-(D/p))(k, -1), D = k^2 + 4", "primes above 10^12", "not started"),
+    ("kwss-high", "k-Wall-Sun-Sun primes, k = 1025 to 4096", "Lucas",
+     "Looks for the first prime of each of the 193 open values of k from 1025 to 4096.",
+     "whether p^2 divides U_(p-(D/p))(k, -1), D = k^2 + 4", "primes from 2^22 to about 10^10", "not started"),
+    ("lucas-q1", "Lucas sequences U_n(P, 1), 91 open P up to 1024", "Lucas",
+     "Looks for the first Wall-Sun-Sun-type prime of each of the 91 open sequences U_n(P, 1) with P up to 1024.",
+     "whether p^2 divides U_(p-(D/p))(P, 1), D = P^2 - 4", "primes from 10^8 to about 2.5 × 10^10", "not started"),
+    ("kwss-small", "k-Wall-Sun-Sun primes, k = 3, 5, 6, 10", "Lucas",
+     "Completes a full scan to 10^12 for k = 3, 5, 6 and 10 (65% was done earlier, with nothing new).",
+     "whether p^2 divides U_(p-(D/p))(k, -1), D = k^2 + 4", "all primes up to 10^12",
+     "about 65% of the range was scanned earlier, with nothing new; the remainder is planned"),
+    ("lucas-41", "Lucas sequence (P, Q) = (4, 1)", "Lucas",
+     "Looks for a third prime of this kind for the sequence with P = 4, Q = 1.",
+     "whether p^2 divides U_(p-(D/p))(4, 1), D = 12", "primes from 2.5 × 10^10 to 10^12", "not started"),
+]
+for sid, name, fam, blurb, tests, rng, cov in PLANNED:
+    searches.append(make(sid, name, fam, blurb, tests, rng, cov, "planned", [], 0, 0, "none yet"))
+
+status["searches"] = searches
+status["totals"] = {"primes": sum(s["primes"] for s in searches), "finds": sum(s["found"] for s in searches),
+                    "searches_running": sum(1 for s in searches if s["state"] == "running")}
 
 with open(os.path.join(HERE, "discoveries.json"), encoding="utf-8") as f:
     entries = json.load(f)

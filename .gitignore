@@ -6,3 +6,6 @@ live.json
 .push_now
 tools/shot.sh
 tools/NO_BROWSER.txt
+ISSUES.md
+DATA.md
+tools/sitecheck.py

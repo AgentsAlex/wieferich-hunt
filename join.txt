@@ -53,21 +53,22 @@ produces is a careful record of where nothing was found.
 
 The scanner pins the exact version of the code it runs by checksum. It uses
 no network access of its own beyond fetching and returning work, and never
-needs administrator rights. It can be stopped and resumed at any time; at
-most the batch in progress is lost, and it is handed out again.
+needs administrator rights. It can be stopped at any time and started
+again later. Stopping abandons the batch in progress: nothing from it is
+counted, and the coordinator hands it out again after its deadline.
 
 
 4. WHAT YOU WILL NEED
 
 An ordinary modern computer running Linux, macOS or Windows (through its
-Linux subsystem), with a C compiler, Python 3 and git. Faster machines are
-given larger units of work.
+Linux subsystem), with a C compiler, Python 3 and git. Faster computers
+are given larger batches.
 
 
 5. WHAT YOU WILL SEE
 
 Your batches arriving on the site as they are checked, and the near misses
-your machine finds (primes whose Fermat quotient is unusually small for
+your computer finds (primes whose Fermat quotient is unusually small for
 their size). The closest near misses are listed on the front page.
 
 
@@ -81,19 +82,21 @@ before joining opens.
 
 7. PRACTICAL NOTES
 
-  - Heat and electricity: the scanner runs the machine hard for as long as
+  - Heat and electricity: the scanner runs the computer hard for as long as
     it is allowed to. Expect fans and higher power use.
   - Portable computers should be plugged in, on a hard surface with good
     airflow.
-  - You choose how many cores to give it.
-  - It is safe to stop at any moment.
+  - You choose how many parallel threads to give it.
+  - It is safe to stop at any moment. The batch in progress is abandoned
+    and handed out again after its deadline.
 
 
 8. FAQ
 
 Is it safe?
   The scanner is open source and compiled locally from readable code. It
-  needs no administrator rights, works in its own directory, and uses the
+  needs no administrator rights, writes files only inside its own working
+  directory, and uses the
   network only to fetch and return work. The code it runs is pinned by
   checksum.
 
@@ -133,7 +136,7 @@ joining opens. Never guess or substitute values for them.
 
 Steps:
 
-  1. Check prerequisites on the person's machine:
+  1. Check prerequisites on the person's computer:
        git --version
        cc --version        (or gcc / clang)
        python3 --version
@@ -151,8 +154,8 @@ Steps:
      If it does not match exactly, stop and report it.
 
   4. Run it with a nickname the person chooses (this is the name used for
-     credit), and the number of cores they want to give:
-       <RUN COMMAND TO BE PUBLISHED> --name <NICKNAME> --cores <N>
+     credit), and the number of parallel threads they want to give:
+       <RUN COMMAND TO BE PUBLISHED> --name <NICKNAME> --threads <N>
 
   5. Confirm that the built-in self-test passes. The worker prints the
      result before it requests any work.

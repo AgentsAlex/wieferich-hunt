@@ -24,7 +24,7 @@ CSS = r"""
 --s1:.25rem;--s2:.5rem;--s3:.75rem;--s4:1rem;--s5:1.5rem;--s6:2rem;--s7:3rem;--s8:4.5rem;
 --serif:'STIX Two Text','Latin Modern Roman','CMU Serif',Cambria,'Palatino Linotype','Book Antiqua',Georgia,serif;
 --mono:'Latin Modern Mono','CMU Typewriter Text',Consolas,'DejaVu Sans Mono',Menlo,monospace;
---maxw:75rem;color-scheme:light}
+--maxw:72rem;color-scheme:light}
 @media (prefers-color-scheme:dark){:root{--bg:#14161a;--paper:#1a1d22;--fg:#e8e6df;--muted:#a4a198;--rule:#e8e6df;--line:#353941;
 --soft:#20242a;--accent:#e08a93;--blue:#9db8dc;--ok:#6cc08f;--grid:rgba(157,184,220,.045);--grid2:rgba(157,184,220,.075);color-scheme:dark}}
 *,*::before,*::after{box-sizing:border-box}
@@ -56,7 +56,7 @@ pre code{background:none;border:0;padding:0;font-size:1em}
 
 /* masthead */
 .mast,main,.foot{position:relative;z-index:1}
-.mast{background:var(--bg);background:color-mix(in srgb,var(--bg) 93%,transparent);border-bottom:3px double var(--rule)}
+.mast{background:var(--bg);border-bottom:3px double var(--rule)}
 .mast-top{display:flex;justify-content:space-between;gap:var(--s4);font-size:.8rem;color:var(--muted);font-variant:small-caps;
 letter-spacing:.09em;padding:.4rem 0;border-bottom:1px solid var(--line)}
 .mast-top .dots{color:var(--accent)}
@@ -74,8 +74,8 @@ nav.site a.on{color:var(--accent);border-bottom-color:var(--accent)}
 /* the sheet of paper that holds the content */
 main{padding:var(--s5) 0 var(--s7)}
 .sheet{background:var(--paper);background:color-mix(in srgb,var(--paper) 93%,transparent);border:1px solid var(--line);
-padding:var(--s5) var(--s4) var(--s6);counter-reset:sec;box-shadow:0 1px 0 var(--line)}
-@media (max-width:43.99rem){main .wrap{padding:0 var(--s2)}}
+padding:var(--s5) var(--s4) var(--s6);counter-reset:sec;box-shadow:0 1px 0 var(--line),0 6px 24px -14px rgba(0,0,0,.18)}
+@media (max-width:43.99rem){main .wrap{padding:0 var(--s2)}.sheet{background:var(--paper)}}
 @media (min-width:44rem){.sheet{padding:var(--s6) var(--s6) var(--s7)}}
 @media (min-width:69rem){.sheet{padding:3.25rem 3rem var(--s8)}}
 
@@ -104,6 +104,7 @@ p{margin:0 0 var(--s4)}
 @media (min-width:69rem){.hero{grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:4rem}}
 figure{margin:0}
 .fig{border:1px solid var(--line);background:var(--paper);padding:var(--s3)}
+@media (min-width:44rem){.hero{align-items:stretch}.hero .fig{display:flex;flex-direction:column}.hero .fig .spiral{margin:auto 0}}
 .spiral{width:100%;display:block}
 .spiral .p{fill:var(--fg);opacity:.5}
 .spiral .w{fill:var(--accent)}
@@ -124,19 +125,20 @@ figure{margin:0}
 .eq span{font-style:normal}
 
 /* live counter */
-.live{margin:var(--s6) 0 0;border-top:2px solid var(--rule);border-bottom:2px solid var(--rule);padding:var(--s5) 0;display:grid;gap:var(--s2);text-align:center}
-.live .k{font-variant:small-caps;letter-spacing:.09em;color:var(--accent);font-size:.95rem}
-.live .n{font:600 clamp(1.6rem,7vw,3.5rem)/1.1 var(--serif);font-variant-numeric:tabular-nums lining-nums;letter-spacing:.01em;overflow-wrap:anywhere}
-.live .l{font-size:.88rem;color:var(--muted);margin:0}
-.live .rate{font-size:.95rem;margin:0}
-.live .rate b{font-variant-numeric:tabular-nums lining-nums;font-weight:600}
-.dotlive{display:inline-block;width:.5rem;height:.5rem;border-radius:50%;background:var(--ok);margin-right:.45rem;vertical-align:middle;animation:beat 2.4s infinite}
-@keyframes beat{50%{opacity:.25}}
-@media (min-width:69rem){.live{grid-template-columns:auto minmax(18rem,1fr);text-align:left;column-gap:2.5rem;align-items:center;padding:var(--s5) var(--s4)}
-.live .big{border-right:1px solid var(--line);padding-right:2.5rem}.live .n{font-size:clamp(2.4rem,3.6vw,3.1rem)}}
+.live{margin:var(--s6) 0 0;border-top:2px solid var(--rule);border-bottom:2px solid var(--rule);padding:var(--s5) 0 var(--s4);text-align:center}
+.live .k{font-variant:small-caps;letter-spacing:.09em;color:var(--accent);font-size:1rem}
+.live .n{font:600 clamp(1.5rem,7vw,3.6rem)/1.15 var(--serif);overflow-wrap:anywhere;font-variant-numeric:tabular-nums lining-nums;letter-spacing:.01em;margin:.15rem 0 0}
+.facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s3) var(--s4);margin:var(--s4) 0 0;padding:var(--s3) 0 0;border-top:1px solid var(--line)}
+@media (min-width:44rem){.facts{grid-template-columns:repeat(4,minmax(0,1fr))}.facts>div+div{border-left:1px solid var(--line)}}
+.facts dt{font-variant:small-caps;letter-spacing:.08em;color:var(--muted);font-size:.86rem;line-height:1.3}
+.facts dd{margin:.1rem 0 0;font-size:1rem;font-weight:600;font-variant-numeric:tabular-nums lining-nums;line-height:1.35}
+.live .l{font-size:.84rem;color:var(--muted);margin:var(--s3) auto 0;max-width:42rem;line-height:1.45}
+.dotlive{display:inline-block;width:.5rem;height:.5rem;border-radius:50%;background:var(--ok);margin-right:.4rem;vertical-align:.1em;animation:beat 2.4s infinite}
+@keyframes beat{50%{opacity:.35}}
 
 /* dashboard */
 .dash{display:grid;gap:0 var(--s6);grid-template-columns:minmax(0,1fr);grid-template-areas:"status" "closest" "searches"}
+.dash .cell>p:not(.meta){font-size:.97rem}
 .dash .a-status{grid-area:status}.dash .a-closest{grid-area:closest}.dash .a-searches{grid-area:searches}
 @media (min-width:56rem){.dash{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);grid-template-areas:"status closest" "searches searches"}}
 @media (min-width:69rem){.dash{column-gap:4rem}}
@@ -150,7 +152,8 @@ table.stats td:last-child,table.nm td:last-child,table.nm th:last-child{padding-
 table.stats tr:last-child td,table.nm tbody tr:last-child td{border-bottom:0}
 table.stats td:last-child{text-align:right;white-space:nowrap;padding-left:var(--s4)}
 table.stats b{font-weight:600;font-variant-numeric:tabular-nums lining-nums;font-size:1.04rem}
-table.stats span{color:var(--fg)}
+table.stats td:first-child span{display:block;color:var(--fg)}tr.stat td:first-child span::first-letter{text-transform:uppercase}
+table.stats small{display:block;color:var(--muted);font-size:.84rem;line-height:1.35;margin-top:.05rem}
 table.stats tr:first-child b{color:var(--accent)}
 @media (max-width:30rem){table.stats td{display:block;border-bottom:0;padding:0}table.stats tr{display:block;padding:.5rem 0;border-bottom:1px solid var(--line)}
 table.stats tr:last-child{border-bottom:0}table.stats td:last-child{text-align:left;padding:.1rem 0 0;white-space:normal}}
@@ -161,6 +164,9 @@ table.srch td{white-space:normal;vertical-align:top}
 table.srch b{font-weight:600}
 table.srch td:first-child{min-width:11rem}
 table.srch td:not(:first-child){min-width:8.5rem}
+table.srch td:nth-child(3){min-width:12rem}
+.st{display:inline-block;font-variant:small-caps;letter-spacing:.07em;font-size:.86rem;color:var(--muted);margin-left:.35rem;font-weight:400}
+.st-running{color:var(--ok)}.st-paused{color:var(--accent)}
 table.srch .meta{display:inline-block;margin-top:.1rem}
 table.wrap td{white-space:normal}
 @media (max-width:43.99rem){table.srch thead{position:absolute;left:-9999px}table.srch tr{display:block;padding:.6rem 0;border-bottom:1px solid var(--line)}
@@ -171,10 +177,10 @@ table.srch td:nth-child(2)::before{content:"covered"}table.srch td:nth-child(3):
 
 /* closeness gauge */
 .gauge{margin:var(--s4) 0 var(--s1)}
-.gauge svg{width:100%;height:auto;display:block;max-width:34rem}
+.gauge svg{width:100%;height:auto;display:block}
 .gauge .ax{stroke:var(--fg);stroke-width:1}
 .gauge .tk{stroke:var(--fg);stroke-width:1}
-.gauge text{font:11px var(--serif);fill:var(--fg)}
+.gauge text{font:13px var(--serif);fill:var(--fg)}
 .gauge .bar{stroke:var(--accent);stroke-width:3;stroke-linecap:butt}
 .gauge .us{fill:var(--accent)}.gauge .ust{fill:var(--accent);font-style:italic}
 .gauge .hit{fill:var(--blue)}.gauge .hitt{fill:var(--blue);font-style:italic}
@@ -193,6 +199,7 @@ table.srch td:nth-child(2)::before{content:"covered"}table.srch td:nth-child(3):
 .entry{display:grid;grid-template-columns:1fr;gap:.1rem var(--s4);padding:var(--s4) 0;border-bottom:1px solid var(--line)}
 @media (min-width:40rem){.entry{grid-template-columns:8.4rem minmax(0,1fr);grid-template-rows:auto 1fr}.entry .meta{grid-row:1 / span 2}}
 .entry .meta{font-size:.86rem;color:var(--muted);line-height:1.4}
+.doc.right h1{font-size:clamp(1.8rem,3.2vw,2.35rem)}
 .entry h3{margin:0;font-size:1.06rem;line-height:1.35;font-weight:600}
 .entry h3 a{color:var(--fg);text-decoration:none}
 .entry h3 a:hover{color:var(--accent);text-decoration:underline}
@@ -230,7 +237,7 @@ table.srch td:nth-child(2)::before{content:"covered"}table.srch td:nth-child(3):
 @media (min-width:69rem){.cols2{grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:4rem}.cols2>.cell>h2{margin-top:var(--s5)}}
 
 /* footer */
-.foot{background:var(--bg);background:color-mix(in srgb,var(--bg) 93%,transparent);border-top:3px double var(--rule);font-size:.92rem}
+.foot{background:var(--bg);border-top:3px double var(--rule);font-size:.92rem}
 .foot .cols{display:grid;gap:var(--s5);padding:var(--s6) 0 var(--s5)}
 @media (min-width:44rem){.foot .cols{grid-template-columns:1fr 1fr}}
 @media (min-width:69rem){.foot .cols{grid-template-columns:2.2fr 1fr 1fr 1fr;gap:var(--s6)}}
@@ -259,25 +266,32 @@ h2,h3{break-after:avoid}
 tr,.entry,figure,.defn{break-inside:avoid}
 .prose a[href^="http"]::after{content:" <" attr(href) ">";font-size:.8em;color:#444}
 .tw{overflow:visible}}
+.nw{white-space:nowrap}
 """
 
 JS = """
 (function(){
   var el=document.getElementById('live-n'); if(!el) return;
   var S=null, LIVE='https://api.github.com/repos/AgentsAlex/wieferich-hunt/contents/live.json?ref=live';
-  function sup(t){ return String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/\\^(-?\\d+)/g,'<sup>$1</sup>'); }
+  function sup(t){ return String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/\\^(-?\\d+)/g,function(m,a){return '<sup>'+a.replace('-','\\u2212')+'</sup>';}).replace(/U_n/g,'U<sub>n</sub>'); }
+  function xs(x){ var e=x.toExponential(2).split('e'); return '<span class="nw">'+e[0]+' \\u00d7 10<sup>'+String(parseInt(e[1],10)).replace('-','\\u2212')+'</sup></span>'; }
   function fmt(n){return Math.floor(n).toString().replace(/\\B(?=(\\d{3})+(?!\\d))/g,',');}
   function q(n){return (n<0?'\\u2212':'')+fmt(Math.abs(n));}
   function ago(t){var d=Math.max(0,Date.now()/1000-t); if(d<90) return 'just now'; if(d<5400) return Math.round(d/60)+' min ago';
     if(d<129600) return Math.round(d/3600)+' h ago'; return Math.round(d/86400)+' days ago';}
-  function rows(list,rank){ return (list||[]).map(function(r,i){ return '<tr><td>'+(rank?i+1:ago(r.t))+'</td><td>'+r.x.toExponential(2)+
+  function rows(list,rank){ return (list||[]).map(function(r,i){ return '<tr><td>'+(rank?i+1:ago(r.t))+'</td><td>'+xs(r.x)+
     '</td><td class="num">'+q(r.q)+'</td>'+(rank?'<td>'+ago(r.t)+'</td>':'')+'</tr>'; }).join(''); }
-  function big(n){ return n>=1e12?(n/1e12).toFixed(2)+' trillion':n>=1e9?(n/1e9).toFixed(1)+' billion':fmt(n); }
-  function nextLine(){ var n=document.getElementById('next'); if(!n||!S) return; var out='', now=Date.now()/1000;
-    if(S._last_unit) out+='Last unit of results: '+big(S._last_unit.primes)+' primes, checked '+ago(S._last_unit.t)+'. ';
-    if(S._next&&S._next.length){ var d=S._next[0]-now;
-      out+='Next unit expected '+(d>90?'in about '+Math.round(d/60)+' min':d>-600?'any moment now':'(overdue; the search may be paused)')+'.'; }
-    n.textContent=out; }
+  function big(n){ return n>=1e12?(n/1e12).toFixed(2)+' trillion':n>=1e9?(n/1e9).toFixed(2)+' billion':n>=1e6?(n/1e6).toFixed(1)+' million':fmt(n); }
+  function nextLine(){ var n=document.getElementById('next'), l=document.getElementById('last'); if(!S) return; var now=Date.now()/1000;
+    if(l&&S._last_unit) l.textContent=big(S._last_unit.primes)+', '+ago(S._last_unit.t);
+    if(n&&S._next&&S._next.length){ var d=S._next[0]-now;
+      n.textContent=d>90?'in about '+Math.round(d/60)+' min':d>-600?'any moment now':'overdue; may be paused'; } }
+  function lab(t){ t=String(t); var m=t.search(/, | \\(/); if(m<0) return '<span>'+sup(t)+'</span>';
+    var a=t.slice(0,m), b=t.slice(m).replace(/^, /,'').replace(/^ \\((.*)\\)$/,'$1'); return '<span>'+sup(a)+'</span><small>'+sup(b)+'</small>'; }
+  var SP=document.getElementById('searches'), SL=SP&&SP.getAttribute('data-links')==='1', SU=SP?SP.getAttribute('data-up')||'':'';
+  function srow(x){ var nm=sup(x.name); if(SL) nm='<a href="'+SU+'searches/'+x.id+'/">'+nm+'</a>';
+    return '<tr><td><b>'+nm+'</b><span class="st st-'+x.state+'">'+x.state+'</span><br><span class="meta">'+sup(x.range||'')+'</span></td><td>'+sup(x.covered||'')+
+      '</td><td>'+sup(x.pace_text||'')+(x.eta_text&&x.eta_text!==x.pace_text?'<br><span class="meta">'+sup(x.eta_text)+'</span>':'')+'</td><td>'+sup(x.found_text||'')+'</td></tr>'; }
   setInterval(nextLine,15000);
   var shown=0;
   function tick(){ if(!S||!S._primes) return;
@@ -286,21 +300,24 @@ JS = """
     if(v<shown && v>shown*0.97) v=shown;      /* never tick backwards for small corrections */
     shown=v; el.textContent=fmt(v); }
   function apply(s){ if(!s||!s._epoch||(S&&s._epoch<S._epoch)) return; S=s;
-    var c=document.querySelectorAll('.stat b'), l=document.querySelectorAll('.stat span');
-    (s.stats||[]).forEach(function(x,i){ if(c[i]) c[i].innerHTML=sup(x.value); if(l[i]) l[i].innerHTML=sup(x.label); });
+    var c=document.querySelectorAll('.stat b'), l=document.querySelectorAll('.stat td:first-child');
+    (s.stats||[]).forEach(function(x,i){ if(c[i]) c[i].innerHTML=sup(x.value); if(l[i]) l[i].innerHTML=lab(x.label); });
     var u=document.getElementById('upd'); if(u) u.textContent=s.updated;
     var a=document.getElementById('nm-top'), b=document.getElementById('nm-recent');
     if(a) a.innerHTML=rows(s._top,true); if(b) b.innerHTML=rows(s._recent,false);
     var bt=document.getElementById('nm-batch'); if(bt&&s._batches) bt.innerHTML=s._batches.map(function(r){
-      return '<tr><td>'+ago(r.t)+'</td><td>'+(r.primes/1e12).toFixed(2)+' trillion</td><td>'+(r.x?r.x.toExponential(2):'-')+
+      return '<tr><td>'+ago(r.t)+'</td><td>'+(r.primes/1e12).toFixed(2)+' trillion</td><td>'+(r.x?xs(r.x):'-')+
         '</td><td class="num">'+(r.q===null?'':q(r.q))+'</td></tr>'; }).join('');
-    var r=document.getElementById('rate'); if(r) r.textContent=fmt(s._rate||0);
+    var r=document.getElementById('rate'); if(r) r.textContent=big(s._rate||0);
+    var nr=document.getElementById('nrun'); if(nr&&s.searches&&s.searches.length) nr.textContent=s.searches.filter(function(x){return x.state==='running';}).length+' of '+s.searches.length;
     nextLine();
-    var t=document.getElementById('searches'); if(t&&s._searches) t.innerHTML=s._searches.map(function(x){
+    if(SP&&s.searches&&s.searches.length) SP.innerHTML=s.searches.map(srow).join('');
+    else if(SP&&s._searches) SP.innerHTML=s._searches.map(function(x){
       return '<tr><td><b>'+sup(x.name)+'</b><br><span class="meta">'+sup(x.where)+'</span></td><td>'+sup(x.done)+'</td><td>'+sup(x.pace)+(x.eta?'<br><span class="meta">'+sup(x.eta)+'</span>':'')+'</td><td>'+sup(x.found)+'</td></tr>'; }).join('');
     tick(); }
   function load(){ fetch(LIVE,{headers:{Accept:'application/vnd.github.raw+json'},cache:'no-store'})
       .then(function(r){ if(!r.ok) throw 0; return r.json(); })
+      .catch(function(){ return fetch('https://raw.githubusercontent.com/AgentsAlex/wieferich-hunt/live/live.json?t='+Date.now()).then(function(r){ if(!r.ok) throw 0; return r.json(); }); })
       .catch(function(){ return fetch('status.json?t='+Date.now()).then(function(r){return r.json();}); })
       .then(apply).catch(function(){}); }
   load(); setInterval(load,70000); setInterval(tick,90);
@@ -314,7 +331,21 @@ def esc(s):
 
 def sup(t):
     """Escape, then show exponents written with ^ as superscripts (2^64, 10^-14)."""
-    return re.sub(r"\^(-?\d+)", r"<sup>\1</sup>", esc(t))
+    t = re.sub(r"\^(-?\d+)", lambda m: "<sup>%s</sup>" % m.group(1).replace("-", "\u2212"), esc(t))
+    t = re.sub(r"(\d(?:\.\d+)?) × (10<sup>[^<]*</sup>)", r'<span class="nw">\1 × \2</span>', t)
+    return t.replace("U_n", "U<sub>n</sub>")
+
+
+def xsci(x):
+    """A closeness such as 3.86e-14 as 3.86 × 10^-14 (HTML)."""
+    m, e = ("%.2e" % x).split("e")
+    return '<span class="nw">%s × 10<sup>%s</sup></span>' % (m, str(int(e)).replace("-", "\u2212"))
+
+
+def uni_exp(t):
+    """Plain-text exponents for <title>: 2^64 -> 2⁶⁴."""
+    tr = str.maketrans("0123456789-", "⁰¹²³⁴⁵⁶⁷⁸⁹⁻")
+    return re.sub(r"\^(-?\d+)", lambda m: m.group(1).translate(tr), t)
 
 
 def md_inline(s, up=""):
@@ -498,12 +529,40 @@ def nm_rows(lst, rank):
     for i, r in enumerate(lst or []):
         when = datetime.fromtimestamp(r["t"]).strftime("%-d %b %H:%M")
         qq = ("−" if r["q"] < 0 else "") + "{:,}".format(abs(r["q"]))
-        out.append("<tr><td>%s</td><td>%.2e</td><td class=\"num\">%s</td>%s</tr>"
-                   % (i + 1 if rank else when, r["x"], qq, ("<td>%s</td>" % when) if rank else ""))
+        out.append("<tr><td>%s</td><td>%s</td><td class=\"num\">%s</td>%s</tr>"
+                   % (i + 1 if rank else when, xsci(r["x"]), qq, ("<td>%s</td>" % when) if rank else ""))
     return "".join(out)
 
 
-def search_rows(lst):
+def stat_label(t):
+    """Split a status label into a short main label and a small secondary line."""
+    t = str(t)
+    m = re.search(r", | \(", t)
+    if not m:
+        return "<span>%s</span>" % sup(t)
+    a, b = t[:m.start()], t[m.start():]
+    b = re.sub(r"^, ", "", b)
+    b = re.sub(r"^ \((.*)\)$", r"\1", b)
+    return "<span>%s</span><small>%s</small>" % (sup(a), sup(b))
+
+
+def search_rows_new(lst, up=""):
+    out = []
+    for x in lst:
+        nm = sup(x.get("name", ""))
+        if HAS_SRCH:
+            nm = '<a href="%ssearches/%s/">%s</a>' % (up, esc(x["id"]), nm)
+        eta = x.get("eta_text") or ""
+        out.append('<tr><td><b>%s</b><span class="st st-%s">%s</span><br><span class="meta">%s</span></td><td>%s</td><td>%s%s</td><td>%s</td></tr>'
+                   % (nm, esc(x.get("state", "")), esc(x.get("state", "")), sup(x.get("range", "")), sup(x.get("covered", "")),
+                      sup(x.get("pace_text", "")), ('<br><span class="meta">%s</span>' % sup(eta)) if eta and eta != x.get("pace_text") else "",
+                      sup(x.get("found_text", ""))))
+    return "".join(out)
+
+
+def search_rows(lst, up="", status=None):
+    if status and status.get("searches"):
+        return search_rows_new(status["searches"], up)
     return "".join("<tr><td><b>%s</b><br><span class=\"meta\">%s</span></td><td>%s</td><td>%s%s</td><td>%s</td></tr>"
                    % (sup(x["name"]), sup(x["where"]), sup(x["done"]), sup(x["pace"]),
                       ("<br><span class=\"meta\">%s</span>" % sup(x["eta"])) if x.get("eta") else "", sup(x["found"]))
@@ -516,7 +575,7 @@ def batch_rows(lst):
         when = datetime.fromtimestamp(r["t"]).strftime("%-d %b %H:%M")
         qq = "" if r["q"] is None else ("−" if r["q"] < 0 else "") + "{:,}".format(abs(r["q"]))
         out.append("<tr><td>%s</td><td>%.2f trillion</td><td>%s</td><td class=\"num\">%s</td></tr>"
-                   % (when, r["primes"] / 1e12, "%.2e" % r["x"] if r["x"] else "-", qq))
+                   % (when, r["primes"] / 1e12, xsci(r["x"]) if r["x"] else "-", qq))
     return "".join(out)
 
 
@@ -529,6 +588,7 @@ FAVICON = ("data:image/svg+xml," + "%3Csvg xmlns='http://www.w3.org/2000/svg' vi
            "%3Ccircle cx='24' cy='25' r='2.2' fill='%237a1f2b'/%3E%3C/svg%3E")
 HAS_JOIN = False      # set in main()
 HAS_BG = False
+HAS_SRCH = False
 
 
 def table(head, body_id, rows, cls="nm"):
@@ -543,8 +603,10 @@ SEARCH_HEAD = ["search", "covered", "pace", "found"]
 
 def page(path, title, body, active="", script="", desc=DESC):
     up = "../" * path.count("/")
-    nav = [("", "Home", "home"), ("discoveries/", "Discoveries", "disc"), ("primes/", "New primes", "pr"),
-           ("coverage/", "Coverage", "cov"), ("about/", "How it works", "about")]
+    nav = [("", "Home", "home"), ("discoveries/", "Discoveries", "disc"), ("primes/", "New primes", "pr")]
+    if HAS_SRCH:
+        nav.append(("searches/", "Searches", "srch"))
+    nav += [("coverage/", "Coverage", "cov"), ("about/", "How it works", "about")]
     if HAS_JOIN:
         nav.append(("join/", "Join", "join"))
     links = "".join('<a href="%s"%s>%s</a>' % ((up + href) or "./", ' class="on" aria-current="page"' if key == active else "", name)
@@ -555,6 +617,7 @@ def page(path, title, body, active="", script="", desc=DESC):
         data.append('<li><a href="%sjoin.txt">Join instructions (text)</a></li>' % up)
     data.append('<li><a href="%s">Source repository</a></li>' % esc(REPO_URL))
     now = datetime.now(timezone.utc).strftime("%-d %B %Y, %H:%M")
+    title = uni_exp(title)
     full_title = title if title == TITLE else title + " · " + TITLE
     doc = """<!doctype html>
 <html lang="en"><head><meta charset="utf-8">
@@ -627,7 +690,7 @@ def entry_card(e, up):
     return ('<div class="entry %s"><div class="meta">%s<span class="tag">%s</span></div>'
             '<h3><a href="%s%s/%s/">%s</a></h3><p>%s</p></div>'
             % (kind_class(e), esc(nice_date(e["date"])), esc(e.get("kind", "result")), up, section(e), esc(e["id"]),
-               esc(e["title"]), md_inline(e["summary"], up)))
+               sup(e["title"]), md_inline(e["summary"], up)))
 
 
 def toc_rail(toc, title="Contents", extra=""):
@@ -656,6 +719,18 @@ def main():
         status = json.load(f)
     HAS_JOIN = os.path.exists(os.path.join(ROOT, "join.md"))
     HAS_BG = os.path.exists(os.path.join(ROOT, "assets", "bg.js"))
+    global HAS_SRCH
+    ps = None
+    if os.path.exists(os.path.join(ROOT, "pages_search.py")):
+        try:
+            import importlib
+            import sys
+            sys.path.insert(0, ROOT)
+            ps = importlib.import_module("pages_search")
+            HAS_SRCH = hasattr(ps, "build")
+        except Exception as ex:
+            print("warning: pages_search.py did not import (%s); building without search pages" % ex)
+            ps, HAS_SRCH = None, False
 
     ids = set()
     for i, e in enumerate(entries):
@@ -675,8 +750,18 @@ def main():
 
     shutil.rmtree(OUT, ignore_errors=True)
     os.makedirs(OUT)
+    css = CSS
+    if HAS_SRCH:
+        try:
+            ps.build(status, {"page": page, "esc": esc, "sup": sup, "md_inline": md_inline, "table": table, "OUT": OUT})
+            if hasattr(ps, "css"):
+                css += "\n" + ps.css()
+        except Exception as ex:
+            print("warning: pages_search.build failed (%s); building without search pages" % ex)
+            HAS_SRCH = False
+            shutil.rmtree(os.path.join(OUT, "searches"), ignore_errors=True)
     with open(os.path.join(OUT, "style.css"), "w", encoding="utf-8") as f:
-        f.write(CSS)
+        f.write(css)
     open(os.path.join(OUT, ".nojekyll"), "w").close()
     shutil.copy(os.path.join(ROOT, "status.json"), os.path.join(OUT, "status.json"))
     if os.path.isdir(os.path.join(ROOT, "assets")):
@@ -685,18 +770,26 @@ def main():
         shutil.copy(os.path.join(ROOT, "join.txt"), os.path.join(OUT, "join.txt"))
 
     # ---- home
-    stats = "".join('<tr class="stat"><td><span>%s</span></td><td><b>%s</b></td></tr>' % (sup(s["label"]), sup(s["value"]))
+    stats = "".join('<tr class="stat"><td>%s</td><td><b>%s</b></td></tr>' % (stat_label(s["label"]), sup(s["value"]))
                     for s in status.get("stats", []))
     primes = status.get("_primes")
     live = ""
     if primes:
-        live = ('<section class="live" aria-label="Live count"><div class="big"><div class="k">Primes above 2<sup>64</sup> tested</div>'
-                '<div class="n" id="live-n">{:,}</div></div>'
-                '<div><p class="rate"><span class="dotlive"></span>Current pace: about <b id="rate">{:,}</b> primes per second.</p>'
-                '<p class="l">Every checked result, plus an estimate of the unit each contributor is working on now, at its '
-                'measured pace. The estimate is replaced by the exact count as each unit is checked.</p>'
-                '<p class="l" id="next"></p></div></section>').format(primes + int(status.get('_inflight', 0)),
-                                                                     int(status.get("_rate", 0)))
+        rate = float(status.get("_rate", 0) or 0)
+        lu = status.get("_last_unit") or {}
+        srs = status.get("searches") or []
+        live = ('<section class="live" aria-label="Live count"><div class="k">Primes above 2<sup>64</sup> tested</div>'
+                '<div class="n" id="live-n">{n:,}</div>'
+                '<dl class="facts"><div><dt><span class="dotlive"></span>Current pace</dt><dd><span id="rate">{rate}</span> per second</dd></div>'
+                '<div><dt>Last batch checked</dt><dd id="last">{last}</dd></div>'
+                '<div><dt>Next batch expected</dt><dd id="next">soon</dd></div>'
+                '<div><dt>Searches running</dt><dd id="nrun">{nrun}</dd></div></dl>'
+                '<p class="l">The count is every checked result plus an estimate of the batch each contributor is working on now, '
+                'at its measured pace; the estimate is replaced by the exact count as each batch is checked.</p></section>').format(
+                    n=primes + int(status.get('_inflight', 0)),
+                    rate=("%.2f billion" % (rate / 1e9)) if rate >= 1e9 else "{:,}".format(int(rate)),
+                    last=("%.2f trillion" % (lu["primes"] / 1e12)) if lu.get("primes") else "&ndash;",
+                    nrun=("%d of %d" % (sum(1 for x in srs if x.get("state") == "running"), len(srs))) if srs else "1")
     nm = status.get("_best_nm")
     gauge = ""
     if nm:
@@ -741,7 +834,8 @@ the most recent close calls, and the nearest miss in each batch of results. &ldq
 <p class="more"><a href="discoveries/">All {ndisc} discoveries &rarr;</a> &nbsp;&middot;&nbsp; <a href="coverage/">Coverage log &rarr;</a>{joinlink}</p>
 """.format(headline=esc(status.get("headline", TITLE)), intro=paragraphs(status.get("intro", "")), spiral=spiral_svg(),
            live=live, upd=esc(status.get("updated", "")), stats=stats, note=note, gauge=gauge,
-           searches=table(SEARCH_HEAD, "searches", search_rows(status.get("_searches")), "nm srch"),
+           searches=table(SEARCH_HEAD, "searches", search_rows(status.get("_searches"), "", status), "nm srch").replace(
+               '<tbody id="searches"', '<tbody id="searches" data-links="%d"' % (1 if HAS_SRCH else 0), 1),
            top=table(["#", "closeness", "=quotient", "found"], "nm-top", nm_rows(status.get("_top"), True), "nm rank"),
            recent=table(["when", "closeness", "=quotient"], "nm-recent", nm_rows(status.get("_recent"), False)),
            batch=table(["checked", "primes", "closeness", "=quotient"], "nm-batch", batch_rows(status.get("_batches"))),
@@ -754,7 +848,7 @@ the most recent close calls, and the nearest miss in each batch of results. &ldq
         body, last, months = [], None, []
         if key == "cov":
             body.append('<h2 id="searches-h">Searches</h2>%s<h2 id="milestones">Milestones</h2>'
-                        % table(SEARCH_HEAD, None, search_rows(status.get("_searches")), "nm srch"))
+                        % table(SEARCH_HEAD, None, search_rows(status.get("_searches"), "../", status), "nm srch"))
         body.append('<div class="tl">')
         for e in lst:
             dt = datetime.strptime(e["date"], "%Y-%m-%d")
@@ -790,13 +884,13 @@ the most recent close calls, and the nearest miss in each batch of results. &ldq
             newer = lst[i - 1] if i > 0 else None
             older = lst[i + 1] if i + 1 < len(lst) else None
             pager = '<nav class="pager" aria-label="Neighbouring entries"><span>%s</span><span>%s</span></nav>' % (
-                '<a href="../%s/">&larr; Newer: %s</a>' % (newer["id"], esc(newer["title"])) if newer else "",
-                '<a href="../%s/">Older: %s &rarr;</a>' % (older["id"], esc(older["title"])) if older else "")
+                '<a href="../%s/">&larr; Newer: %s</a>' % (newer["id"], sup(newer["title"])) if newer else "",
+                '<a href="../%s/">Older: %s &rarr;</a>' % (older["id"], sup(older["title"])) if older else "")
             b = """<p class="meta crumb"><a href="../">{name}</a> / {date}</p>
 <div class="doc right"><article class="prose"><h1>{title}</h1><p class="lead">{summary}</p>{details}{pager}</article>
 <aside class="rail"><dl><dt>Date</dt><dd>{date}</dd><dt>Kind</dt><dd><span class="tag">{kind}</span></dd>
 <dt>Recorded in</dt><dd><a href="{url}">{label}</a></dd></dl><p><a href="../">&larr; All {lname}</a></p></aside></div>""".format(
-                name=name, date=esc(nice_date(e["date"])), kind=esc(e.get("kind", "result")), title=esc(e["title"]),
+                name=name, date=esc(nice_date(e["date"])), kind=esc(e.get("kind", "result")), title=sup(e["title"]),
                 summary=md_inline(e["summary"], "../../"), details=paragraphs(e.get("details", "")), url=esc(url),
                 label=esc(label), pager=pager, lname=name.lower())
             page("%s/%s/index.html" % (sec, e["id"]), e["title"], b, key, desc=re.sub(r"[*`]", "", e["summary"])[:200])
@@ -807,10 +901,10 @@ the most recent close calls, and the nearest miss in each batch of results. &ldq
     def when(t):
         return datetime.fromtimestamp(t, timezone.utc).strftime("%-d %b %Y, %H:%M UTC")
 
-    gw_rows = "".join("<tr><td>%d</td><td>%s</td><td>about %s</td></tr>" % (r["n"], when(r["t"]), esc(r["size"]))
+    gw_rows = "".join("<tr><td>%d</td><td>%s</td><td>about %s</td></tr>" % (r["n"], when(r["t"]), sup(r["size"]))
                       for r in reversed(fd.get("gw", [])))
     kw_rows = "".join("<tr><td>%d</td><td>%s</td><td>%s to 10&times; that</td><td>%s</td></tr>"
-                      % (r["n"], when(r["t"]), esc(r["size"]), "certified smallest" if r["smallest"] else "smallest so far; re-scan under way")
+                      % (r["n"], when(r["t"]), sup(r["size"]), "certified smallest" if r["smallest"] else "smallest so far; re-scan under way")
                       for r in reversed(fd.get("kw", [])))
     pr = """<h1>New primes</h1>
 <div class="hero"><div><p class="lead">Every individual prime the searches have found, as it is found. A third Wieferich prime would head this page.</p>
@@ -823,7 +917,7 @@ and roughly how large it is.</div></div>
 <tr><td><span>k-Wall-Sun-Sun primes</span></td><td><b>{nkw}</b></td></tr></tbody></table></div></div>
 <h2 id="base2">Wieferich primes, base 2</h2>
 <p>None yet. Known: 1093 and 3511.</p>
-<div class="cols2">
+<div>
 <div class="cell"><h2 id="gw">Generalised Wieferich primes</h2>
 <p>Primes <i>p</i> with <i>b</i><sup><i>p</i>&minus;1</sup> &equiv; 1 (mod <i>p</i><sup>2</sup>) for some base <i>b</i> from 1053 to 10125, beyond the limit of the
 published tables. {ngw} found.</p>
