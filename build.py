@@ -398,7 +398,7 @@ def main():
         gauge = ('<h2>How close is the closest?</h2><p>Each prime gets a score between 0 and 1. A Wieferich prime scores '
                  'exactly 0. With this many primes tested, chance alone should produce a score about this small, so a '
                  'near miss is a sign the search is working, not a sign that a hit is near.</p>'
-                 '<div class="gauge">%s</div>' % gauge_svg(nm))
+                 '<div class="gauge">%s</div>%s' % (gauge_svg(nm), ('<p class="cap">Closest so far: Fermat quotient <b>{:,}</b> on a prime of about 1.8 × 10<sup>19</sup>.</p>'.format(status["_best_q"]) if status.get("_best_q") else "")))
     home = """<div class="hero"><div>
 <div class="eyebrow">Two known since 1922</div>
 <h1>%s</h1>

@@ -66,16 +66,18 @@ def sci(x):
 
 
 def best_near_miss():
+    """(closeness, quotient) of the closest near miss in every checked result held here."""
     best = None
-    for fn in glob.glob(os.path.join(P, "frontier/out/chunk_*.txt")):
-        with open(fn) as f:
-            for ln in f:
-                if ln.startswith("NM"):
-                    _, d, a = ln.split()[:3]
-                    x = 2 * abs(int(a)) / (TWO64 + int(d))
-                    if best is None or x < best:
-                        best = x
-    return best
+    for pat in ("frontier/out/chunk_*.txt", "dist/data/results/frontier/chunk*_a*.txt", "frontier/forge/chunk_*.txt"):
+        for fn in glob.glob(os.path.join(P, pat)):
+            with open(fn) as f:
+                for ln in f:
+                    if ln.startswith("NM"):
+                        _, d, a = ln.split()[:3]
+                        x = 2 * abs(int(a)) / (TWO64 + int(d))
+                        if best is None or x < best[0]:
+                            best = (x, int(a))
+    return best if best else (None, None)
 
 
 frontier_d = contiguous("frontier/out/chunk_%d.txt", 2 ** 32)
@@ -92,7 +94,7 @@ try:
             cert.add(m.group(1))
 except OSError:
     pass
-nm = best_near_miss()
+nm, nm_q = best_near_miss()
 today = datetime.now().strftime("%Y-%m-%d")
 
 status = {
@@ -105,7 +107,7 @@ status = {
     "stats": [
         {"value": "No" if frontier_hits == 0 else "YES", "label": "third Wieferich prime found yet"},
                 {"value": "2^64 + " + sci(frontier_d), "label": "every prime tested up to here"},
-        {"value": sci(nm) if nm else "-", "label": "closest near miss (0 would be a hit)"},
+        {"value": sci(nm) if nm else "-", "label": "closest near miss, quotient {:,} (0 would be a hit)".format(nm_q) if nm_q else "closest near miss"},
         {"value": str(kw_solved), "label": "open k-Wall-Sun-Sun cases solved (%d certified smallest)" % len(cert)},
         {"value": str(gw), "label": "new generalised Wieferich primes"},
     ],
@@ -152,9 +154,10 @@ except (OSError, ValueError):
 if nm and prev and nm < prev * 0.999:
     add("nm-" + ("%.2e" % nm).replace(".", "p").replace("e-", "e-"), "near miss",
         "New closest near miss: %s" % sci(nm),
-        "A prime above 2^64 came within %s of being a Wieferich prime, relative to its size. The previous best was %s."
-        % (sci(nm), sci(prev)))
+        "A prime above 2^64 came within %s of being a Wieferich prime, relative to its size. Its Fermat quotient is "
+        "**%s**; a Wieferich prime has quotient 0. The previous best was %s." % (sci(nm), "{:,}".format(nm_q), sci(prev)))
 status["_best_nm"] = nm
+status["_best_q"] = nm_q
 # live counter: every chunk whose result has been received and checked, from this computer and from the others.
 # Rate = primes in results that arrived in the last 20 minutes, per second.
 import time

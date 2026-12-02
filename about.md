@@ -25,3 +25,7 @@ For a prime p, the test produces a remainder between 0 and p. A Wieferich prime 
 ## How this site updates
 
 Everything on the site is generated from two small files in the repository: `discoveries.json` (the log) and `status.json` (the current numbers). Every push rebuilds and publishes the site automatically.
+
+## The Fermat quotient
+
+For a prime p, the number 2^(p-1) - 1 is always divisible by p. Divide it by p and take the remainder modulo p, written as a number between -p/2 and p/2: that is the Fermat quotient. A Wieferich prime is exactly a prime whose quotient is 0. The log gives the quotient for every near miss. For primes near 2^64 a typical quotient has 19 digits, so one with six or seven digits is a very close call.

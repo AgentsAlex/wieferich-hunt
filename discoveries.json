@@ -74,7 +74,7 @@
   "date": "2026-12-01",
   "kind": "near miss",
   "title": "Closest near miss so far: 1.2 parts in a trillion",
-  "summary": "One prime above 2^64 came within about 1.2e-12 of being a Wieferich prime, relative to its size.",
+  "summary": "One prime above 2^64 came within about 1.2e-12 of being a Wieferich prime, relative to its size. Its Fermat quotient is **10,729,591**; a Wieferich prime has quotient 0.",
   "details": "With hundreds of billions of primes tested, a near miss this close is about what chance predicts. It is not a hit, but it shows the test is sensitive at this scale."
  },
  {
@@ -104,6 +104,6 @@
   "date": "2026-12-01",
   "kind": "near miss",
   "title": "New closest near miss: 5.0 × 10^-13",
-  "summary": "A prime above 2^64 came within 5.0 × 10^-13 of being a Wieferich prime, relative to its size. The previous best was 1.2 × 10^-12."
+  "summary": "A prime above 2^64 came within 5.0 × 10^-13 of being a Wieferich prime, relative to its size. Its Fermat quotient is **4,642,013**; a Wieferich prime has quotient 0. The previous best was 1.2 × 10^-12."
  }
 ]
