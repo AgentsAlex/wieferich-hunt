@@ -191,7 +191,7 @@ table.srch td:nth-child(2)::before{content:"covered"}table.srch td:nth-child(3):
 .nmgrid table.nm td,.nmgrid table.nm th{padding-left:.4rem;padding-right:.4rem}
 @media (max-width:30rem){.nmgrid table.nm{font-size:.8rem}.nmgrid table.nm td,.nmgrid table.nm th{padding-left:.25rem;padding-right:.25rem}}
 @media (min-width:56rem){.nmgrid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.nmgrid .wide{grid-column:1 / -1}}
-@media (min-width:75rem){.nmgrid{grid-template-columns:repeat(3,auto);justify-content:space-between;column-gap:1.25rem}.nmgrid .wide{grid-column:auto}.nmgrid table.nm{font-size:.84rem}.nmgrid table.nm td,.nmgrid table.nm th{padding-left:.3rem;padding-right:.3rem}}
+/* three near-miss tables: two side by side, the per-batch table full width beneath (it is the widest) */
 .cell .cap{margin:0 0 var(--s2)}
 
 /* entries */
