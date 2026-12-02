@@ -960,6 +960,42 @@ to the prime. These lists refresh by themselves every couple of minutes.</p>
     kw_rows = "".join("<tr><td>%d</td><td>%s</td><td>%s to 10&times; that</td><td>%s</td></tr>"
                       % (r["n"], when(r["t"]), sup(r["size"]), "certified smallest" if r["smallest"] else "smallest so far; re-scan under way")
                       for r in reversed(fd.get("kw", [])))
+    # finds from the searches that run on Argus (counts, dates and rough sizes only)
+    by_id = {x.get("id"): x for x in (status.get("searches") or []) if isinstance(x, dict)}
+
+    def rough_size(v):
+        v = str(v or "")
+        return sup(v[6:] if v.startswith("about ") else v)
+
+    ARGUS_SECTIONS = [
+        ("kwss-known", "k-Wall-Sun-Sun primes, k = 2, 34, 42", "Further primes for three values of <i>k</i> that already had known ones."),
+        ("kwss-high", "k-Wall-Sun-Sun primes, k = 1025 to 4096", "The first prime found for a value of <i>k</i> in this range that had none known."),
+        ("lucas-q1", "Lucas sequences U<sub>n</sub>(P, 1)", "The first prime of this kind for a sequence that had none known."),
+        ("kwss-small", "k-Wall-Sun-Sun primes, k = 3, 5, 6, 10", "Further primes for four small values of <i>k</i>."),
+        ("lucas-41", "Lucas sequence (P, Q) = (4, 1)", "A further prime of this kind for this one sequence."),
+    ]
+    extra_stats, extra_secs = "", ""
+    for sid_, title_, what_ in ARGUS_SECTIONS:
+        fl_ = [r for r in (by_id.get(sid_, {}).get("finds") or []) if isinstance(r, dict)]
+        if not fl_:
+            continue
+        rows_ = "".join("<tr><td>%d</td><td>%s</td><td>about %s</td></tr>" % (r.get("n", i + 1), when(r["t"]), rough_size(r.get("size")))
+                        for i, r in reversed(list(enumerate(fl_))))
+        extra_stats += "<tr><td><span>%s</span></td><td><b>%d</b></td></tr>" % (title_, len(fl_))
+        extra_secs += '<div class="cell"><h2 id="%s">%s</h2><p>%s %d found.</p>%s</div>' % (
+            sid_, title_, what_, len(fl_), table(["#", "found", "size of the prime"], None, rows_, "nm wrap"))
+    # finds the Argus runs add to the two older searches appear after the older ones
+    for sid_, key_ in (("allbases", "gw"), ("kwss-open", "kw")):
+        more_ = [r for r in (by_id.get(sid_, {}).get("finds") or []) if isinstance(r, dict)][len(fd.get(key_, [])):]
+        for r in more_:
+            row_ = "<tr><td>%d</td><td>%s</td><td>about %s</td>%s</tr>" % (
+                r.get("n", 0), when(r["t"]), rough_size(r.get("size")), "<td>first found</td>" if key_ == "kw" else "")
+            if key_ == "gw":
+                gw_rows = row_ + gw_rows
+            else:
+                kw_rows = row_ + kw_rows
+    n_gw = len(fd.get("gw", [])) + max(0, len(by_id.get("allbases", {}).get("finds") or []) - len(fd.get("gw", [])))
+    n_kw = len(fd.get("kw", [])) + max(0, len(by_id.get("kwss-open", {}).get("finds") or []) - len(fd.get("kw", [])))
     pr = """<h1>New primes</h1>
 <div class="hero"><div><p class="lead">Every individual prime the searches have found, as it is found. A third Wieferich prime would head this page.</p>
 <div class="note">Each prime here has been verified independently with exact arithmetic. The primes themselves, and the
@@ -968,7 +1004,7 @@ and roughly how large it is.</div></div>
 <div class="tw"><table class="stats"><tbody>
 <tr><td><span>Wieferich primes, base 2 (new)</span></td><td><b>0</b></td></tr>
 <tr><td><span>Generalised Wieferich primes</span></td><td><b>{ngw}</b></td></tr>
-<tr><td><span>k-Wall-Sun-Sun primes</span></td><td><b>{nkw}</b></td></tr></tbody></table></div></div>
+<tr><td><span>k-Wall-Sun-Sun primes, k up to 1024</span></td><td><b>{nkw}</b></td></tr>{xstats}</tbody></table></div></div>
 <h2 id="base2">Wieferich primes, base 2</h2>
 <p>None yet. Known: 1093 and 3511.</p>
 <div>
@@ -979,8 +1015,8 @@ published tables. {ngw} found.</p>
 <div class="cell"><h2 id="kw">k-Wall-Sun-Sun primes</h2>
 <p>The analogue of a Wieferich prime for a family of Fibonacci-like sequences. Each of these settles a value of
 <i>k</i> for which no such prime was known. {nkw} found.</p>
-{kwt}</div></div>
-""".format(ngw=len(fd.get("gw", [])), nkw=len(fd.get("kw", [])),
+{kwt}</div>{xsecs}</div>
+""".format(ngw=n_gw, nkw=n_kw, xstats=extra_stats, xsecs=extra_secs,
            gwt=table(["#", "found", "size of the prime"], None, gw_rows, "nm wrap"),
            kwt=table(["#", "found", "size of the prime", "status"], None, kw_rows, "nm wrap"))
     page("primes/index.html", "New primes", pr, "pr")

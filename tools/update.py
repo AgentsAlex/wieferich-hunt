@@ -366,6 +366,32 @@ def due_from(blist):
     return None
 
 
+def num_txt(x, ref=0):
+    """A bound in plain text: 2^22, 10^12, 6.5 × 10^11; more digits when it would otherwise equal ref."""
+    x = int(x)
+    if x == 4194304:
+        return "2^22"
+    for digits in (1, 2, 3, 5, 8):
+        m, e = ("%.*e" % (digits, x)).split("e")
+        m = m.rstrip("0").rstrip(".") if "." in m else m
+        t = "10^%d" % int(e) if m == "1" else "%s × 10^%d" % (m, int(e))
+        if not ref or abs(float("%.*e" % (digits, x)) - ref) > 0 or x == ref:
+            return t
+    return t
+
+
+# planned range of each search that runs only on Argus: start, end, number of open cases (first-prime searches), text
+UNI_PLAN = {
+    "kwss-known": (10 ** 12, 10 ** 13, None, "every prime from 10^12 to %s"),
+    "kwss-high": (4194304, 10 ** 10, 193, "every prime from 2^22 to %s"),
+    "lucas-q1": (10 ** 8, 25 * 10 ** 9, 91, "every prime from 10^8 to %s"),
+    "kwss-small": (65 * 10 ** 10, 10 ** 12, None, "every prime up to %s"),
+    "lucas-41": (25 * 10 ** 9, 10 ** 12, None, "every prime from 2.5 × 10^10 to %s"),
+    "kwss-open": (10 ** 12, 10 ** 13, None,
+                  "complete to 10^12 for all 55 k (21 solved); above that, every prime to %s for the 34 open k"),
+}
+
+
 def uni_parts(us):
     """batches / top / recent / finds contributed by unified ledger lines."""
     b, tp, rc, fd = [], [], [], []
@@ -414,22 +440,37 @@ def make(sid, name, family, blurb, tests, rng, covered, state, batches, primes, 
     rc = sorted([list(r) for r in recent_] + urc, reverse=True)[:10]
     for i, f_ in enumerate(finds_):
         f_["n"] = i + 1
-    if us and covered == "not started":
-        rs = sorted((int(u["lo"]), int(u["hi"])) for u in us
-                    if isinstance(u.get("lo"), (int, float)) and isinstance(u.get("hi"), (int, float)))
-        if rs:
-            a0, b0 = rs[0]
-            for a, b in rs[1:]:
-                if a <= b0:
-                    b0 = max(b0, b)
-            covered = "every prime from %s to %s" % (sci(a0) if a0 else "0", sci(b0))
-            if b0 < max(b for a, b in rs):
+    plan = UNI_PLAN.get(sid)
+    rs = sorted((int(u["lo"]), int(u["hi"])) for u in us
+                if isinstance(u.get("lo"), (int, float)) and isinstance(u.get("hi"), (int, float)))
+    if us and plan and rs:
+        start, end, npar, lead = plan
+        b0 = start                                  # contiguous coverage from the planned start
+        for a_, b_ in rs:
+            if a_ <= b0:
+                b0 = max(b0, b_)
+        more = any(a_ > b0 for a_, b_ in rs)
+        if b0 > start:
+            covered = lead % num_txt(min(b0, end), start)
+            if b0 >= end:
+                covered += " (the planned range is complete)"
+                if state != "running":
+                    state, pace_text = "finished", "finished"
+            elif more:
                 covered += ", plus later stretches"
         else:
             covered = "%d batches checked" % len(us)
-    if ufd:
-        found_text = ("%s (%d from the scanner)" % (found_text, len(ufd)) if found > len(ufd)
-                      else "%d find%s" % (found, "" if found == 1 else "s"))
+        if ufd and npar:
+            found_text = "a first prime found for %d of the %d open cases" % (min(len(ufd), npar), npar)
+        elif ufd:
+            found_text = ("%s (%d from Argus)" % (found_text, len(ufd)) if found > len(ufd)
+                          else "%d find%s" % (found, "" if found == 1 else "s"))
+    elif us:
+        if covered == "not started":
+            covered = "%d batches checked" % len(us)
+        if ufd:
+            found_text = ("%s (%d from Argus)" % (found_text, len(ufd)) if found > len(ufd)
+                          else "%d find%s" % (found, "" if found == 1 else "s"))
     return {
         "id": sid, "name": name, "family": family, "state": state, "blurb": blurb, "tests": tests,
         "range": rng, "covered": covered, "primes": int(primes), "pace": round(float(pace), 1),
@@ -622,6 +663,26 @@ have_c = max([int(i.split("-")[-1]) for i in ids if i.startswith("kwss-certified
 if len(cert) > have_c:
     add("kwss-certified-%d" % len(cert), "verification", "%d new primes now certified smallest" % len(cert),
         "An independent re-scan of the range below each prime found nothing smaller.")
+# Argus: one entry when its first checked results arrive, and one entry per day for the finds it brings
+uni_now = [x for x in searches if x["id"] != "wieferich2" and read_unified(x["id"])]
+if uni_now:
+    add("argus-first-results", "milestone", "A speed-up: several searches now run together",
+        "A new scanner, Argus, has delivered its first checked results. It runs the related searches side by side "
+        "and much faster than before, so searches that were only planned now have results.")
+    nf = sum(len(u["finds"]) for x in uni_now for u in read_unified(x["id"])
+             if time.strftime("%Y-%m-%d", time.localtime(u["t"])) == today)
+    if nf:
+        eid = "argus-finds-" + today
+        title = "%d new prime%s from the related searches today" % (nf, "" if nf == 1 else "s")
+        summ = ("Argus found and the coordinator verified %d new prime%s of Wieferich-like kinds today "
+                "(k-Wall-Sun-Sun and related Lucas sequences). Values are withheld for now; the New primes page "
+                "lists dates and rough sizes." % (nf, "" if nf == 1 else "s"))
+        old = [e for e in entries if e["id"] == eid]
+        if not old:
+            add(eid, "discovery", title, summ)
+        elif old[0]["title"] != title:
+            old[0]["title"], old[0]["summary"] = title, summ
+            added.append(eid + " (updated)")
 step = int(frontier_d // 10 ** 13)
 if step >= 1:
     add("frontier-%de13" % step, "coverage", "Every prime up to 2^64 + %d × 10^13 tested" % step,
