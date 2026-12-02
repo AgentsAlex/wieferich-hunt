@@ -316,7 +316,8 @@ def search_rows(lst):
 
 def page(path, title, body, active="", script=""):
     up = "../" * path.count("/")
-    nav = [("", "Home", "home"), ("discoveries/", "Discoveries", "disc"), ("about/", "How it works", "about")]
+    nav = [("", "Home", "home"), ("discoveries/", "Discoveries", "disc"), ("coverage/", "Coverage", "cov"),
+           ("about/", "How it works", "about")]
     links = "".join('<a href="%s"%s>%s</a>' % ((up + href) or "./", ' class="on"' if key == active else "", name)
                     for href, name, key in nav)
     now = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M")
@@ -353,10 +354,14 @@ def kind_class(e):
     return "k-" + re.sub(r"[^a-z]+", "-", e.get("kind", "result").lower())
 
 
+def section(e):
+    return "coverage" if e.get("kind") == "coverage" else "discoveries"
+
+
 def entry_card(e, up):
     return ('<div class="entry %s"><div class="meta">%s<span class="tag">%s</span></div>'
-            '<h3><a href="%sdiscoveries/%s/">%s</a></h3><p>%s</p></div>'
-            % (kind_class(e), esc(nice_date(e["date"])), esc(e.get("kind", "result")), up, esc(e["id"]),
+            '<h3><a href="%s%s/%s/">%s</a></h3><p>%s</p></div>'
+            % (kind_class(e), esc(nice_date(e["date"])), esc(e.get("kind", "result")), up, section(e), esc(e["id"]),
                esc(e["title"]), md_inline(e["summary"])))
 
 
@@ -378,6 +383,9 @@ def main():
         ids.add(e["id"])
         e["_n"] = i
     entries.sort(key=lambda e: (e["date"], e["_n"]), reverse=True)   # newest first; later in the file = newer
+
+    disc = [e for e in entries if section(e) == "discoveries"]
+    cov = [e for e in entries if section(e) == "coverage"]
 
     shutil.rmtree(OUT, ignore_errors=True)
     os.makedirs(OUT)
@@ -429,42 +437,53 @@ most recent close calls as results come in. "Closeness" is the quotient's size r
 <table class="nm"><thead><tr><th>when</th><th>closeness</th><th>quotient</th></tr></thead><tbody id="nm-recent">%s</tbody></table></div></div>
 <p class="meta">Refreshes about once a minute. Results appear here after they have been checked. Current pace:
 about <span id="rate">%s</span> primes per second.</p>
-<h2>Recent log entries</h2>
+<h2>Recent discoveries</h2>
 <div class="tl">%s</div>
-<p><a href="discoveries/">All %d entries →</a></p>
+<p><a href="discoveries/">All %d discoveries →</a> &nbsp;·&nbsp; <a href="coverage/">Coverage log →</a></p>
 """ % (esc(status.get("headline", TITLE)), paragraphs(status.get("intro", "")), spiral_svg(), live,
        esc(status.get("updated", "")), stats, search_rows(status.get("_searches")),
        ('<p class="note">%s</p>' % md_inline(status["note"])) if status.get("note") else "", gauge,
        nm_rows(status.get("_top"), True), nm_rows(status.get("_recent"), False), "{:,}".format(int(status.get("_rate", 0))),
-       "".join(entry_card(e, "") for e in entries[:5]), len(entries))
+       "".join(entry_card(e, "") for e in disc[:5]), len(disc))
     page("index.html", TITLE, home, "home", JS)
 
-    # ---- discoveries index
-    body, last = ["<h1>Discoveries</h1><p class=\"muted\">Every result, however small, newest first. %d entries. "
-                  "<a href=\"../feed.xml\">Feed</a></p><div class=\"tl\">" % len(entries)], None
-    for e in entries:
-        month = datetime.strptime(e["date"], "%Y-%m-%d").strftime("%B %Y").upper()
-        if month != last:
-            body.append('<div class="month">%s</div>' % month)
-            last = month
-        body.append(entry_card(e, "../"))
-    body.append("</div>")
-    page("discoveries/index.html", "Discoveries", "".join(body), "disc")
+    # ---- discoveries index (results) and coverage index (how far each search has reached)
+    def index_page(lst, path, title, intro, key):
+        body, last = ["<h1>%s</h1><p class=\"muted\">%s</p>" % (title, intro)], None
+        if key == "cov":
+            body.append('<table class="nm srch"><thead><tr><th>search</th><th>covered</th><th>pace</th><th>found</th></tr></thead>'
+                        '<tbody>%s</tbody></table><h2>Milestones</h2>' % search_rows(status.get("_searches")))
+        body.append('<div class="tl">')
+        for e in lst:
+            month = datetime.strptime(e["date"], "%Y-%m-%d").strftime("%B %Y").upper()
+            if month != last:
+                body.append('<div class="month">%s</div>' % month)
+                last = month
+            body.append(entry_card(e, "../"))
+        body.append("</div>")
+        page(path, title, "".join(body), key)
 
-    # ---- one page per entry
-    for i, e in enumerate(entries):
-        url, label = entry_link(e)
-        newer = entries[i - 1] if i > 0 else None
-        older = entries[i + 1] if i + 1 < len(entries) else None
-        pager = '<div class="pager"><span>%s</span><span>%s</span></div>' % (
-            '<a href="../%s/">← Newer: %s</a>' % (newer["id"], esc(newer["title"])) if newer else "",
-            '<a href="../%s/">Older: %s →</a>' % (older["id"], esc(older["title"])) if older else "")
-        b = """<p class="meta"><a href="../">Discoveries</a> / %s<span class="tag">%s</span></p>
+    index_page(disc, "discoveries/index.html", "Discoveries",
+               "New primes, near misses, verifications and other results, newest first. %d entries. "
+               "<a href=\"../feed.xml\">Feed</a>" % len(disc), "disc")
+    index_page(cov, "coverage/index.html", "Coverage",
+               "How far each search has reached. Coverage milestones are recorded here, separately from discoveries.", "cov")
+
+    # ---- one page per entry, with newer/older links inside its own section
+    for lst, sec, name, key in ((disc, "discoveries", "Discoveries", "disc"), (cov, "coverage", "Coverage", "cov")):
+        for i, e in enumerate(lst):
+            url, label = entry_link(e)
+            newer = lst[i - 1] if i > 0 else None
+            older = lst[i + 1] if i + 1 < len(lst) else None
+            pager = '<div class="pager"><span>%s</span><span>%s</span></div>' % (
+                '<a href="../%s/">← Newer: %s</a>' % (newer["id"], esc(newer["title"])) if newer else "",
+                '<a href="../%s/">Older: %s →</a>' % (older["id"], esc(older["title"])) if older else "")
+            b = """<p class="meta"><a href="../">%s</a> / %s<span class="tag">%s</span></p>
 <h1>%s</h1><p class="lead">%s</p>%s
 <p class="meta">Recorded in: <a href="%s">%s</a></p>%s""" % (
-            esc(nice_date(e["date"])), esc(e.get("kind", "result")), esc(e["title"]), md_inline(e["summary"]),
-            paragraphs(e.get("details", "")), esc(url), esc(label), pager)
-        page("discoveries/%s/index.html" % e["id"], e["title"], b, "disc")
+                name, esc(nice_date(e["date"])), esc(e.get("kind", "result")), esc(e["title"]), md_inline(e["summary"]),
+                paragraphs(e.get("details", "")), esc(url), esc(label), pager)
+            page("%s/%s/index.html" % (sec, e["id"]), e["title"], b, key)
 
     # ---- about
     with open(os.path.join(ROOT, "about.md"), encoding="utf-8") as f:
@@ -483,7 +502,7 @@ about <span id="rate">%s</span> primes per second.</p>
     # ---- feed
     items = "".join(
         "<entry><title>%s</title><id>%s/discoveries/%s/</id><updated>%sT12:00:00Z</updated><summary>%s</summary></entry>"
-        % (esc(e["title"]), REPO_URL, esc(e["id"]), esc(e["date"]), esc(e["summary"])) for e in entries[:30])
+        % (esc(e["title"]), REPO_URL, esc(e["id"]), esc(e["date"]), esc(e["summary"])) for e in disc[:30])
     with open(os.path.join(OUT, "feed.xml"), "w", encoding="utf-8") as f:
         f.write('<?xml version="1.0" encoding="utf-8"?><feed xmlns="http://www.w3.org/2005/Atom"><title>%s</title>'
                 "<id>%s</id><updated>%sZ</updated>%s</feed>"
