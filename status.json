@@ -1,5 +1,5 @@
 {
- "updated": "1 December 2026, 19:55 (Pacific time)",
+ "updated": "1 December 2026, 20:08 (Pacific time)",
  "headline": "Looking for the third Wieferich prime",
  "intro": "Only two Wieferich primes are known: **1093** and **3511**, both found over a century ago. Every prime up to about 2^64 has been checked by earlier searches without finding another.\n\nThis project searches beyond that point, and logs everything it finds along the way, including near misses and new primes of closely related kinds.",
  "stats": [
@@ -8,7 +8,7 @@
    "label": "third Wieferich prime found yet"
   },
   {
-   "value": "2^64 + 4.6 × 10^14",
+   "value": "2^64 + 5.1 × 10^14",
    "label": "every prime tested up to here, without a gap"
   },
   {
@@ -27,17 +27,17 @@
  "note": "New primes are listed by count only. Their values are withheld until they have been reported.",
  "_best_nm": 3.864559128342667e-14,
  "_best_q": 356451,
- "_primes": 10310687457926,
- "_inflight": 19116241601,
- "_rate": 1131964610.5,
- "_epoch": 1796183724,
- "_pieces": 106496,
+ "_primes": 11500381523635,
+ "_inflight": 26555650597,
+ "_rate": 1479718987.2,
+ "_epoch": 1796184529,
+ "_pieces": 118784,
  "_next": [
-  1796184759
+  1796185316
  ],
  "_last_unit": {
-  "t": 1796183708,
-  "primes": 1189694805687,
+  "t": 1796184512,
+  "primes": 1189694065709,
   "n": 12288
  },
  "_finds": {
@@ -229,6 +229,12 @@
  },
  "_batches": [
   {
+   "t": 1796184512,
+   "primes": 1189694065709,
+   "x": 5.07262070914864e-13,
+   "q": 4678784
+  },
+  {
    "t": 1796183708,
    "primes": 1189694805687,
    "x": 3.864559128342667e-14,
@@ -265,14 +271,14 @@
    "q": 11320698
   }
  ],
- "_batch_count": 6,
+ "_batch_count": 7,
  "_searches": [
   {
    "name": "Wieferich primes, base 2",
    "where": "primes 2^64 + d",
-   "done": "every prime to 2^64 + 4.6 × 10^14",
-   "pace": "1.13 billion primes per second",
-   "eta": "about 33 days to reach 2^64 + 2^57 at this pace",
+   "done": "every prime to 2^64 + 5.1 × 10^14",
+   "pace": "1.48 billion primes per second",
+   "eta": "about 25 days to reach 2^64 + 2^57 at this pace",
    "found": "none; closest quotient 356,451"
   },
   {
@@ -329,6 +335,11 @@
    "t": 1796167672
   },
   {
+   "x": 5.07262070914864e-13,
+   "q": 4678784,
+   "t": 1796184512
+  },
+  {
    "x": 5.536879946784453e-13,
    "q": -5106945,
    "t": 1796181213
@@ -337,63 +348,58 @@
    "x": 5.555454386935187e-13,
    "q": -5124123,
    "t": 1796183708
-  },
-  {
-   "x": 6.55200394671261e-13,
-   "q": -6043188,
-   "t": 1796172118
   }
  ],
  "_recent": [
   {
-   "t": 1796183708,
-   "x": 9.948650135457836e-11,
-   "q": 917623327
+   "t": 1796184512,
+   "x": 9.821635653300117e-11,
+   "q": -905909742
   },
   {
-   "t": 1796183708,
-   "x": 9.826685698582865e-11,
-   "q": 906373719
+   "t": 1796184512,
+   "x": 9.721256978914286e-11,
+   "q": 896652320
   },
   {
-   "t": 1796183708,
-   "x": 9.776991917720398e-11,
-   "q": 901788324
+   "t": 1796184512,
+   "x": 9.70977657215052e-11,
+   "q": -895592088
   },
   {
-   "t": 1796183708,
-   "x": 9.75745626150973e-11,
-   "q": -899988360
+   "t": 1796184512,
+   "x": 9.486999340408623e-11,
+   "q": 875043883
   },
   {
-   "t": 1796183708,
-   "x": 9.742284782715553e-11,
-   "q": -898587949
+   "t": 1796184512,
+   "x": 9.472801676449118e-11,
+   "q": 873733677
   },
   {
-   "t": 1796183708,
-   "x": 9.543285030414354e-11,
-   "q": 880233689
+   "t": 1796184512,
+   "x": 9.186477507078792e-11,
+   "q": 847325349
   },
   {
-   "t": 1796183708,
-   "x": 9.471859741477206e-11,
-   "q": -873645725
+   "t": 1796184512,
+   "x": 9.117863200866878e-11,
+   "q": 840997457
   },
   {
-   "t": 1796183708,
-   "x": 9.079159220938837e-11,
-   "q": 837425000
+   "t": 1796184512,
+   "x": 9.022812576251102e-11,
+   "q": -832230050
   },
   {
-   "t": 1796183708,
-   "x": 9.070487789577035e-11,
-   "q": -836625500
+   "t": 1796184512,
+   "x": 8.998974902207343e-11,
+   "q": -830030640
   },
   {
-   "t": 1796183708,
-   "x": 8.935048200247387e-11,
-   "q": 824132563
+   "t": 1796184512,
+   "x": 8.988117800072147e-11,
+   "q": -829030300
   }
  ]
 }
