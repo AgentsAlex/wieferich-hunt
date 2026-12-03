@@ -1,5 +1,5 @@
 {
- "updated": "2 December 2026, 23:17 (Pacific time)",
+ "updated": "3 December 2026, 01:53 (Pacific time)",
  "headline": "Looking for the third Wieferich prime",
  "intro": "Only two Wieferich primes are known: **1093** and **3511**, both found over a century ago. Every prime up to about 2^64 has been checked by earlier searches without finding another.\n\nThis project searches beyond that point, and logs everything it finds along the way, including near misses and new primes of closely related kinds.",
  "stats": [
@@ -28,9 +28,9 @@
  "_best_nm": 2.6624350654815937e-15,
  "_best_q": -24560,
  "_primes": 92529357313697,
- "_inflight": 4460376453,
+ "_inflight": 49550015089,
  "_rate": 4812308.3,
- "_epoch": 1796282220,
+ "_epoch": 1796291590,
  "_pieces": 955712,
  "_next": [
   1796305436
@@ -455,14 +455,14 @@
    "id": "wieferich2",
    "name": "Wieferich primes, base 2",
    "family": "Wieferich",
-   "state": "running",
+   "state": "paused",
    "blurb": "Searches for a third Wieferich prime among the primes just above 2^64, where earlier searches stopped.",
    "tests": "whether 2^(p-1) ≡ 1 (mod p^2); the Fermat quotient of every prime is computed and near misses are kept",
    "range": "primes 2^64 + d, from d = 0 up to d = 2^57",
    "covered": "every prime to 2^64 + 3.6 × 10^15",
    "primes": 92529357313697,
-   "pace": 4812308.3,
-   "pace_text": "4.81 million primes per second",
+   "pace": 0.0,
+   "pace_text": "paused",
    "eta_text": "about 7617 days to reach 2^64 + 2^57 at this pace",
    "found": 0,
    "found_text": "none; closest quotient -24,560",
@@ -681,7 +681,7 @@
     "t": 1796281294,
     "primes": 116178745844
    },
-   "next_due": 1796305436,
+   "next_due": null,
    "finds": []
   },
   {
@@ -3130,14 +3130,14 @@
    "id": "lucas-41",
    "name": "Lucas sequence (P, Q) = (4, 1)",
    "family": "Lucas",
-   "state": "running",
+   "state": "finished",
    "blurb": "Looks for a third prime of this kind for the sequence with P = 4, Q = 1.",
    "tests": "whether p^2 divides U_(p-(D/p))(4, 1), D = 12",
    "range": "primes from 2.5 × 10^10 to 10^15",
    "covered": "every prime from 2.5 × 10^10 to 10^15 (the planned range is complete)",
    "primes": 29843478435264,
-   "pace": 318519778.1,
-   "pace_text": "318.52 million primes per second",
+   "pace": 0.0,
+   "pace_text": "finished",
    "eta_text": "",
    "found": 0,
    "found_text": "none yet",
@@ -3363,6 +3363,6 @@
  "totals": {
   "primes": 122675960462759,
   "finds": 247,
-  "searches_running": 2
+  "searches_running": 0
  }
 }
