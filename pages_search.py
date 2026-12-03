@@ -219,21 +219,26 @@ def _tbl(head, tid, rows, cls="nm", attrs=""):
             % (cls, th, tid, attrs, rows))
 
 
+def _by(m):
+    """Contributor name for a table cell (a dash when the batch predates names)."""
+    return _e(str(m)) if m else "&mdash;"
+
+
 def _top_rows(lst):
-    return "".join('<tr><td>%d</td><td>%s</td><td class="num">%s</td><td>%s</td></tr>' % (i + 1, _x(r.get("x")), _q(r.get("q")),
-                   _utc(r.get("t"))) for i, r in enumerate(lst or []) if isinstance(r, dict))
+    return "".join('<tr><td>%d</td><td>%s</td><td class="num">%s</td><td>%s</td><td>%s</td></tr>' % (i + 1, _x(r.get("x")), _q(r.get("q")),
+                   _utc(r.get("t")), _by(r.get("m"))) for i, r in enumerate(lst or []) if isinstance(r, dict))
 
 
 def _recent_rows(lst):
-    return "".join('<tr><td>%s</td><td>%s</td><td class="num">%s</td></tr>' % (_utc(r.get("t")), _x(r.get("x")), _q(r.get("q")))
-                   for r in lst or [] if isinstance(r, dict))
+    return "".join('<tr><td>%s</td><td>%s</td><td class="num">%s</td><td>%s</td></tr>' % (_utc(r.get("t")), _x(r.get("x")), _q(r.get("q")),
+                   _by(r.get("m"))) for r in lst or [] if isinstance(r, dict))
 
 
 def _batch_rows(lst, hits, nm=True):
-    return "".join('<tr><td>%s</td><td>%s</td>%s%s</tr>'
+    return "".join('<tr><td>%s</td><td>%s</td>%s%s<td>%s</td></tr>'
                    % (_utc(r.get("t")), _big(r.get("primes")),
                       ('<td>%s</td><td class="num">%s</td>' % (_x(r.get("x")), _q(r.get("q")))) if nm else "",
-                      ('<td class="num">%d</td>' % int(_num(r.get("hits")))) if hits else "")
+                      ('<td class="num">%d</td>' % int(_num(r.get("hits")))) if hits else "", _by(r.get("m")))
                    for r in lst or [] if isinstance(r, dict))
 
 
@@ -367,14 +372,14 @@ def _detail(x, lst, i, api):
             "" if (x.get("top") or x.get("recent") or x.get("batches")) else " hidden",
             "Near misses" if nm else "Batches", "" if nm else " sx-solo"))
         for sid, h3, cap, head, rows, attrs in (
-                ("sx-top", "Ten closest so far", "Ranked by closeness.", ["#", "closeness", "=quotient", "found"],
+                ("sx-top", "Ten closest so far", "Ranked by closeness.", ["#", "closeness", "=quotient", "found", "contributor"],
                  _top_rows(x.get("top")), ""),
-                ("sx-recent", "Latest close calls", "Quotient within 15,000,000.", ["when", "closeness", "=quotient"],
+                ("sx-recent", "Latest close calls", "Quotient within 15,000,000.", ["when", "closeness", "=quotient", "contributor"],
                  _recent_rows(x.get("recent")), ""),
                 ("sx-batch", "Closest in each batch" if nm else "Latest batches",
                  ("Nearest miss in each of the latest batches%s." if nm else "The latest checked batches%s.") % (
                     ", and new primes found in it" if hits else ""),
-                 ["checked", "primes"] + (["closeness", "=quotient"] if nm else []) + (["=finds"] if hits else []),
+                 ["checked", "primes"] + (["closeness", "=quotient"] if nm else []) + (["=finds"] if hits else []) + ["contributor"],
                  _batch_rows(x.get("batches"), hits, nm), (' data-hits="1"' if hits else "") + ('' if nm else ' data-nonm="1"'))):
             body.append('<div class="cell%s" id="%s-s"%s><h3>%s</h3><p class="cap">%s Times UTC.</p>%s</div>' % (
                 " wide" if sid == "sx-batch" else "", sid, "" if rows else " hidden", h3, cap,
@@ -440,6 +445,7 @@ function day(t){try{return new Date(t*1000).toISOString().slice(0,16).replace('T
 function size(s){s=String(s||'');var m=/^10\^(\d+)$/.exec(s);return m?sup(s)+' to '+sup('10^'+(+m[1]+1)):/^about/.test(s)?sup(s):s?'about '+sup(s):'';}
 function st(s){if(!s)return '';s=esc(s);return '<span class="sx-st sx-'+s+'">'+s+'</span>';}
 function set(id,h){var e=$(id);if(e&&h!==undefined&&h!==null&&h!=='')e.innerHTML=h;}
+function by(m){return m?esc(m):'\u2014';}
 function fill(id,rows){var e=$(id);if(!e)return;e.innerHTML=rows;var w=$(id+'-s');if(w)w.hidden=!rows;return !!rows;}
 function A(a){return Array.isArray(a)?a.filter(function(r){return r&&typeof r==='object';}):[];}
 function nextLine(){var n=$('sx-next');if(!n||!X)return;var o='',now=Date.now()/1000,u=X.last_unit;
@@ -455,10 +461,10 @@ function detail(x){X=x;
  if(x.found!==undefined&&x.found_text!==undefined)set('sx-h-found',N(x.found)+'<small>'+sup(x.found_text)+'</small>');
  var u=x.last_unit;if(u&&u.t)set('sx-h-last',ago(u.t)+'<small>'+big(u.primes)+' primes</small>');
  if(x.best&&x.best.x){set('sx-best-x',cx(x.best.x));set('sx-best-q',q(x.best.q));}
- var a=fill('sx-top',A(x.top).map(function(r,i){return '<tr><td>'+(i+1)+'</td><td>'+cx(r.x)+'</td><td class="num">'+q(r.q)+'</td><td>'+ago(r.t)+'</td></tr>';}).join(''));
- var b=fill('sx-recent',A(x.recent).map(function(r){return '<tr><td>'+ago(r.t)+'</td><td>'+cx(r.x)+'</td><td class="num">'+q(r.q)+'</td></tr>';}).join(''));
+ var a=fill('sx-top',A(x.top).map(function(r,i){return '<tr><td>'+(i+1)+'</td><td>'+cx(r.x)+'</td><td class="num">'+q(r.q)+'</td><td>'+ago(r.t)+'</td><td>'+by(r.m)+'</td></tr>';}).join(''));
+ var b=fill('sx-recent',A(x.recent).map(function(r){return '<tr><td>'+ago(r.t)+'</td><td>'+cx(r.x)+'</td><td class="num">'+q(r.q)+'</td><td>'+by(r.m)+'</td></tr>';}).join(''));
  var bt=$('sx-batch'),h=bt&&bt.getAttribute('data-hits'),nn=bt&&bt.getAttribute('data-nonm');
- var c=fill('sx-batch',A(x.batches).map(function(r){return '<tr><td>'+ago(r.t)+'</td><td>'+big(r.primes)+'</td>'+(nn?'':'<td>'+cx(r.x)+'</td><td class="num">'+q(r.q)+'</td>')+(h?'<td class="num">'+N(r.hits)+'</td>':'')+'</tr>';}).join(''));
+ var c=fill('sx-batch',A(x.batches).map(function(r){return '<tr><td>'+ago(r.t)+'</td><td>'+big(r.primes)+'</td>'+(nn?'':'<td>'+cx(r.x)+'</td><td class="num">'+q(r.q)+'</td>')+(h?'<td class="num">'+N(r.hits)+'</td>':'')+'<td>'+by(r.m)+'</td></tr>';}).join(''));
  var w=$('sx-nm-wrap');if(w&&(a||b||c))w.hidden=false;
  var f=A(x.finds).slice().reverse();
  fill('sx-finds',f.map(function(r){return '<tr><td>'+N(r.n)+'</td><td>'+day(r.t)+'</td><td>'+size(r.size)+'</td><td>'+esc(r.status||'')+'</td></tr>';}).join(''));

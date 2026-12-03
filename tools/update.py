@@ -416,11 +416,12 @@ def uni_parts(us):
     b, tp, rc, fd = [], [], [], []
     for u in us:
         c0 = u["close"][0] if u["close"] else [None, None]
-        b.append({"t": u["t"], "primes": u["primes"], "x": c0[0], "q": c0[1], "hits": u["hits"]})
+        m = str(u.get("by") or "")
+        b.append({"t": u["t"], "primes": u["primes"], "x": c0[0], "q": c0[1], "hits": u["hits"], "m": m})
         for x, q in u["close"]:
-            tp.append([x, q, u["t"]])
+            tp.append([x, q, u["t"], m])
             if abs(q) <= QMAX:
-                rc.append([u["t"], x, q])
+                rc.append([u["t"], x, q, m])
         for f_ in u["finds"]:
             it = {"t": u["t"], "size": str(f_.get("size", ""))}
             if f_.get("status"):
@@ -455,8 +456,8 @@ def make(sid, name, family, blurb, tests, rng, covered, state, batches, primes, 
     if pace_text is None or (us and state == "running" and upace):
         pace_text = fmt_rate(pace) if pace else {"running": "between batches", "paused": "paused",
                                                   "planned": "not started", "finished": "finished"}[state]
-    tp = sorted([list(t) for t in top_] + utp)[:10]
-    rc = sorted([list(r) for r in recent_] + urc, reverse=True)[:10]
+    tp = sorted([(list(t) + [""])[:4] for t in top_] + utp)[:10]
+    rc = sorted([(list(r) + [""])[:4] for r in recent_] + urc, reverse=True)[:10]
     for i, f_ in enumerate(finds_):
         f_["n"] = i + 1
     plan = UNI_PLAN.get(sid)
@@ -504,8 +505,8 @@ def make(sid, name, family, blurb, tests, rng, covered, state, batches, primes, 
         "pace_text": pace_text, "eta_text": eta_text, "found": int(found),
         "found_text": found_text,
         "best": {"x": tp[0][0], "q": tp[0][1]} if tp else None,
-        "top": [{"x": x, "q": q, "t": t} for x, q, t in tp],
-        "recent": [{"t": t, "x": x, "q": q} for t, x, q in rc],
+        "top": [{"x": x, "q": q, "t": t, "m": m} for x, q, t, m in tp],
+        "recent": [{"t": t, "x": x, "q": q, "m": m} for t, x, q, m in rc],
         "batches": [dict(b) for b in reversed(batches[-10:])],
         "batch_count": len(batches),
         "last_unit": {"t": batches[-1]["t"], "primes": batches[-1]["primes"]} if batches else None,
@@ -518,7 +519,7 @@ searches = []
 
 # 1. base 2 frontier
 w2_batches = [{"t": u["t"], "primes": u["prp"], "x": u["close"][0][0] if u["close"] else None,
-               "q": u["close"][0][1] if u["close"] else None, "hits": int(u.get("hits", 0))}
+               "q": u["close"][0][1] if u["close"] else None, "hits": int(u.get("hits", 0)), "m": u.get("by") or ""}
               for u in ulist]
 w2_newest = max([b["t"] for b in w2_batches] + [a[0] for a in C["arrivals"]] + [0])
 w2_state = "running" if now - w2_newest < LIVE else "paused"
@@ -530,7 +531,7 @@ searches.append(make(
     "every prime to 2^64 + %s" % sci(frontier_d), w2_state, w2_batches, C["primes"] + unit_primes,
     C["hits"], "none; closest quotient {:,}".format(nm_q) if (nm_q and not C["hits"]) else
     ("%d candidate(s) under verification" % C["hits"] if C["hits"] else "none"),
-    top_=[[x, a, t] for x, a, lab, t in top[:10]], recent_=[[t, x, a] for t, x, a, lab in close15[:10]],
+    top_=[[x, a, t, lab or ""] for x, a, lab, t in top[:10]], recent_=[[t, x, a, lab or ""] for t, x, a, lab in close15[:10]],
     pace=rate, pace_text=fmt_rate(rate) if (rate and w2_state == "running") else None,
     eta_text=status["_searches"][0]["eta"], next_due_=min(next_due) if next_due else None))
 
