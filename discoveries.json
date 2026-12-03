@@ -525,5 +525,12 @@
   "kind": "coverage",
   "title": "Every prime up to 2^64 + 265 × 10^13 tested",
   "summary": "The main search has now covered every prime from 2^64 to 2^64 + 265 × 10^13 with no Wieferich prime."
+ },
+ {
+  "id": "frontier-271e13",
+  "date": "2026-12-02",
+  "kind": "coverage",
+  "title": "Every prime up to 2^64 + 271 × 10^13 tested",
+  "summary": "The main search has now covered every prime from 2^64 to 2^64 + 271 × 10^13 with no Wieferich prime."
  }
 ]
