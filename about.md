@@ -23,7 +23,7 @@ Each search below has its own section and its own numbers on the site.
 5. **k-Wall-Sun-Sun primes, larger k.** First examples for the 193 open values of k from 1025 to 4096, from 2^22 to about 10^10.
 6. **The Q = +1 family.** First Wieferich-type primes of the Lucas sequences U(P, 1), for the 91 open values of P ≤ 1024, from 10^8 to about 2.5 × 10^10.
 7. **k-Wall-Sun-Sun primes, k = 3, 5, 6, 10.** All examples up to 10^12. About 65% of this range was done earlier, with nothing new found.
-8. **The sequence U(4, 1).** Two Wieferich-type primes are known; this search looks for a third, from 2.5 × 10^10 to 10^14.
+8. **The sequence U(4, 1).** Two Wieferich-type primes are known; this search looks for a third, from 2.5 × 10^10 to 10^15.
 
 All eight searches can run on Argus (below), which delivered its first checked results on 2 December 2026.
 

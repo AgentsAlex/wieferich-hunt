@@ -83,7 +83,7 @@ STATIC = [
          covered="about 65% done earlier, nothing new", expect="The remaining third or so of the primes below 10^12; a find would be a new term for one of these k."),
     dict(id="lucas-41", name="Lucas sequence (P, Q) = (4, 1): a third term", family="Lucas", state="planned",
          blurb="A third prime for the sequence U_n(4, 1), which has two known.",
-         tests="whether p^2 divides U_(p-(12/p))(4, 1)", range="primes from 2.5 × 10^10 to 10^14",
+         tests="whether p^2 divides U_(p-(12/p))(4, 1)", range="primes from 2.5 × 10^10 to 10^15",
          covered="", expect="A find would be the third known prime for (4, 1)."),
 ]
 _STATIC = {s["id"]: s for s in STATIC}
