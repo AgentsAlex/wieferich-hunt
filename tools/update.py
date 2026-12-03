@@ -192,18 +192,29 @@ uni["wieferich2"] = uni_w2
 # (last unit's primes over the time between its last two units) and an estimate of the work done since its last unit.
 ends, unit_rate, inflight, chunk_rate = {}, 0.0, 0.0, 0.0
 next_due, last_unit = [], None
+back = {}                                             # id(unit) -> the unit it continues
 for u in sorted(ulist, key=lambda u: u["t"]):
     prev = ends.pop(u["first"] - 1, None)
     ends[u["last"]] = (u, prev[0] if prev else None)
+    back[id(u)] = prev[0] if prev else None
 for last, (u, pu) in ends.items():
     if pu is None:
         gap = 900.0 if now - u["t"] < 1200 else None      # first unit of a stream: assume about 15 minutes
+        r_, c_ = (u["prp"] / gap, (u["last"] - u["first"] + 1) / gap) if gap else (0.0, 0.0)
     else:
         gap = float(u["t"] - pu["t"])
+        # pace over the stream's last half hour or so (up to 12 units), not over one gap: checks can land in bursts
+        w, pr_, ch_ = u, 0, 0
+        while back.get(id(w)) is not None and u["t"] - w["t"] < 1800 and ch_ < 12 * (u["last"] - u["first"] + 1):
+            pr_ += w["prp"]; ch_ += w["last"] - w["first"] + 1
+            w = back[id(w)]
+        span = float(u["t"] - w["t"])
+        r_, c_ = (pr_ / span, ch_ / span) if span > 0 else (0.0, 0.0)
+        gap = max(gap, span * (u["last"] - u["first"] + 1) / ch_) if ch_ else gap
     if gap and gap > 0 and now - u["t"] < 3 * gap:
-        r = u["prp"] / gap
+        r = r_
         unit_rate += r
-        chunk_rate += (u["last"] - u["first"] + 1) / gap
+        chunk_rate += c_
         inflight += r * min(now - u["t"], 1.5 * gap)
         next_due.append(int(u["t"] + gap))
 if ulist:

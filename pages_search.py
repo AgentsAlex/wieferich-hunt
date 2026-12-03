@@ -185,8 +185,13 @@ def _x(v):
     return '<span style="white-space:nowrap">%s × 10<sup>%s</sup></span>' % (m, str(int(e)).replace("-", "\u2212"))
 
 
+EXPECT = [(3600, "hour"), (43200, "12 hours"), (86400, "day"), (604800, "week")]
+
+
 def _big(n):
     n = _num(n)
+    if n >= 1e15:
+        return "%.2f quadrillion" % (n / 1e15)
     if n >= 1e12:
         return "%.2f trillion" % (n / 1e12)
     if n >= 1e9:
@@ -316,6 +321,9 @@ def _detail(x, lst, i, api):
     facts = [("range", "Where it searches", sup(x.get("range", ""))),
              ("covered", "Complete", sup(x.get("covered") or "–")),
              ("eta", "To finish", sup(x.get("eta_text") or "–")),
+             ] + ([("exp%d" % sec, "Expected in the next %s, at this pace" % lab,
+                    (_big(_num(x.get("pace")) * sec) + " primes") if _num(x.get("pace")) > 0 else "–")
+                   for sec, lab in EXPECT] if x["id"] == "wieferich2" else []) + [
              ("found", "Found", sup(x.get("found_text") or str(int(_num(x.get("found")))))),
              ("batches", "Batches", "{:,}".format(int(_num(x.get("batch_count")))) if x.get("batch_count") else "–")]
     if st == "planned":
@@ -425,7 +433,7 @@ function N(v){v=Number(v);return isFinite(v)?v:0;}
 function fmt(n){return Math.floor(N(n)).toString().replace(/\B(?=(\d{3})+(?!\d))/g,',');}
 function q(n){return (n===null||n===undefined||!isFinite(n))?'':(n<0?'−':'')+fmt(Math.abs(n));}
 function cx(x){if(!(typeof x==='number'&&x>0))return '–';var e=x.toExponential(2).split('e');return '<span style="white-space:nowrap">'+e[0]+' \u00d7 10<sup>'+String(parseInt(e[1],10)).replace('-','\u2212')+'</sup></span>';}
-function big(n){n=N(n);return n>=1e12?(n/1e12).toFixed(2)+' trillion':n>=1e9?(n/1e9).toFixed(1)+' billion':n>=1e6?(n/1e6).toFixed(1)+' million':fmt(n);}
+function big(n){n=N(n);return n>=1e15?(n/1e15).toFixed(2)+' quadrillion':n>=1e12?(n/1e12).toFixed(2)+' trillion':n>=1e9?(n/1e9).toFixed(1)+' billion':n>=1e6?(n/1e6).toFixed(1)+' million':fmt(n);}
 function ago(t){t=Number(t);if(!t||!isFinite(t))return '';var d=Math.max(0,Date.now()/1000-t);if(d<90)return 'just now';if(d<5400)return Math.round(d/60)+' min ago';
  if(d<129600)return Math.round(d/3600)+' h ago';return Math.round(d/86400)+' days ago';}
 function day(t){try{return new Date(t*1000).toISOString().slice(0,16).replace('T',' ')+' UTC';}catch(e){return '';}}
@@ -441,6 +449,7 @@ function nextLine(){var n=$('sx-next');if(!n||!X)return;var o='',now=Date.now()/
 function detail(x){X=x;
  set('sx-f-state',st(x.state));set('sx-f-range',sup(x.range));set('sx-f-covered',sup(x.covered));
  if(N(x.primes))set('sx-f-primes',fmt(x.primes));set('sx-f-pace',sup(x.pace_text));set('sx-f-eta',sup(x.eta_text));
+ [3600,43200,86400,604800].forEach(function(t){if(document.getElementById('sx-f-exp'+t))set('sx-f-exp'+t,N(x.pace)>0?big(N(x.pace)*t)+' primes':'\u2013');});
  set('sx-f-found',sup(x.found_text||(x.found!==undefined?String(N(x.found)):'')));if(N(x.batch_count))set('sx-f-batches',fmt(x.batch_count));
  if(N(x.primes))set('sx-h-big',fmt(x.primes));set('sx-h-state',st(x.state));set('sx-h-pace',sup(x.pace_text));
  if(x.found!==undefined&&x.found_text!==undefined)set('sx-h-found',N(x.found)+'<small>'+sup(x.found_text)+'</small>');
