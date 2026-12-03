@@ -1,5 +1,5 @@
 {
- "updated": "2 December 2026, 19:54 (Pacific time)",
+ "updated": "2 December 2026, 20:59 (Pacific time)",
  "headline": "Looking for the third Wieferich prime",
  "intro": "Only two Wieferich primes are known: **1093** and **3511**, both found over a century ago. Every prime up to about 2^64 has been checked by earlier searches without finding another.\n\nThis project searches beyond that point, and logs everything it finds along the way, including near misses and new primes of closely related kinds.",
  "stats": [
@@ -30,7 +30,7 @@
  "_primes": 92413178567853,
  "_inflight": 0,
  "_rate": 0.0,
- "_epoch": 1796270048,
+ "_epoch": 1796273955,
  "_pieces": 954512,
  "_next": [],
  "_last_unit": {
@@ -453,14 +453,14 @@
    "id": "wieferich2",
    "name": "Wieferich primes, base 2",
    "family": "Wieferich",
-   "state": "running",
+   "state": "paused",
    "blurb": "Searches for a third Wieferich prime among the primes just above 2^64, where earlier searches stopped.",
    "tests": "whether 2^(p-1) ≡ 1 (mod p^2); the Fermat quotient of every prime is computed and near misses are kept",
    "range": "primes 2^64 + d, from d = 0 up to d = 2^57",
    "covered": "every prime to 2^64 + 3.6 × 10^15",
    "primes": 92413178567853,
    "pace": 0.0,
-   "pace_text": "between batches",
+   "pace_text": "paused",
    "eta_text": "",
    "found": 0,
    "found_text": "none; closest quotient -24,560",
@@ -2952,14 +2952,14 @@
    "id": "lucas-41",
    "name": "Lucas sequence (P, Q) = (4, 1)",
    "family": "Lucas",
-   "state": "running",
+   "state": "paused",
    "blurb": "Looks for a third prime of this kind for the sequence with P = 4, Q = 1.",
    "tests": "whether p^2 divides U_(p-(D/p))(4, 1), D = 12",
    "range": "primes from 2.5 × 10^10 to 10^15",
-   "covered": "every prime from 2.5 × 10^10 to 3.1 × 10^14",
-   "primes": 9466288070553,
-   "pace": 675975190.7,
-   "pace_text": "675.98 million primes per second",
+   "covered": "every prime from 2.5 × 10^10 to 3.2 × 10^14",
+   "primes": 10005477349128,
+   "pace": 0.0,
+   "pace_text": "paused",
    "eta_text": "",
    "found": 0,
    "found_text": "none yet",
@@ -2972,6 +2972,11 @@
      "x": 1.3639779234526432e-13,
      "q": -6,
      "t": 1796260023
+    },
+    {
+     "x": 3.906463510952165e-13,
+     "q": -61,
+     "t": 1796270262
     },
     {
      "x": 4.000851794449508e-13,
@@ -3012,66 +3017,89 @@
      "x": 1.1164932437955425e-12,
      "q": 118,
      "t": 1796265928
-    },
-    {
-     "x": 1.2844370342870128e-12,
-     "q": -43,
-     "t": 1796259154
     }
    ],
    "recent": [
     {
-     "t": 1796269927,
-     "x": 1.4242116297642687e-10,
-     "q": -21685
+     "t": 1796270630,
+     "x": 1.4566693554625262e-10,
+     "q": -23300
     },
     {
-     "t": 1796269927,
-     "x": 1.410585085650024e-10,
-     "q": -21315
+     "t": 1796270630,
+     "x": 1.281627956154137e-10,
+     "q": -20691
     },
     {
-     "t": 1796269927,
-     "x": 1.4046712752819523e-10,
-     "q": 21333
+     "t": 1796270630,
+     "x": 1.2809763670201827e-10,
+     "q": -20466
     },
     {
-     "t": 1796269927,
-     "x": 1.3473576032465394e-10,
-     "q": 20511
+     "t": 1796270630,
+     "x": 1.276915863323193e-10,
+     "q": 20597
     },
     {
-     "t": 1796269927,
-     "x": 1.3012543506901416e-10,
-     "q": 19623
+     "t": 1796270630,
+     "x": 1.2291218644936367e-10,
+     "q": 19854
     },
     {
-     "t": 1796269927,
-     "x": 1.2292328516132522e-10,
-     "q": -18588
+     "t": 1796270630,
+     "x": 1.1392260655507192e-10,
+     "q": 18235
     },
     {
-     "t": 1796269927,
-     "x": 9.711657955269111e-11,
-     "q": 14683
+     "t": 1796270630,
+     "x": 1.021596345878255e-10,
+     "q": 16391
     },
     {
-     "t": 1796269927,
-     "x": 9.542096777992403e-11,
-     "q": -14573
+     "t": 1796270630,
+     "x": 1.0215777556601064e-10,
+     "q": -16546
     },
     {
-     "t": 1796269927,
-     "x": 9.120965064711816e-11,
-     "q": 13818
+     "t": 1796270630,
+     "x": 8.200830347307026e-11,
+     "q": -13235
     },
     {
-     "t": 1796269927,
-     "x": 9.06499624409647e-11,
-     "q": -13790
+     "t": 1796270630,
+     "x": 7.392931433398258e-11,
+     "q": 11877
     }
    ],
    "batches": [
+    {
+     "t": 1796270630,
+     "primes": 134711328904,
+     "x": 1.4466934300902329e-11,
+     "q": 2317,
+     "hits": 0
+    },
+    {
+     "t": 1796270438,
+     "primes": 134768102157,
+     "x": 4.39690221259901e-12,
+     "q": 693,
+     "hits": 0
+    },
+    {
+     "t": 1796270262,
+     "primes": 134825722600,
+     "x": 3.906463510952165e-13,
+     "q": -61,
+     "hits": 0
+    },
+    {
+     "t": 1796270102,
+     "primes": 134884124914,
+     "x": 2.3431286537443707e-12,
+     "q": 361,
+     "hits": 0
+    },
     {
      "t": 1796269927,
      "primes": 134943893383,
@@ -3113,48 +3141,20 @@
      "x": 2.1558018770574733e-12,
      "q": 304,
      "hits": 0
-    },
-    {
-     "t": 1796268698,
-     "primes": 135321442635,
-     "x": 1.1569495990721253e-11,
-     "q": -1599,
-     "hits": 0
-    },
-    {
-     "t": 1796268522,
-     "primes": 135388347137,
-     "x": 1.9398469456289187e-12,
-     "q": 263,
-     "hits": 0
-    },
-    {
-     "t": 1796268348,
-     "primes": 135456248043,
-     "x": 1.0034290432129859e-12,
-     "q": 134,
-     "hits": 0
-    },
-    {
-     "t": 1796268175,
-     "primes": 135525260865,
-     "x": 3.846090681300426e-12,
-     "q": 509,
-     "hits": 0
     }
    ],
-   "batch_count": 134,
+   "batch_count": 138,
    "last_unit": {
-    "t": 1796269927,
-    "primes": 134943893383
+    "t": 1796270630,
+    "primes": 134711328904
    },
-   "next_due": 1796270198,
+   "next_due": null,
    "finds": []
   }
  ],
  "totals": {
-  "primes": 102182591352204,
+  "primes": 102721780630779,
   "finds": 247,
-  "searches_running": 2
+  "searches_running": 0
  }
 }
