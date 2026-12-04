@@ -1,5 +1,5 @@
 {
- "updated": "3 December 2026, 22:07 (Pacific time)",
+ "updated": "3 December 2026, 22:17 (Pacific time)",
  "headline": "Looking for the third Wieferich prime",
  "intro": "Only two Wieferich primes are known: **1093** and **3511**, both found over a century ago. Every prime up to about 2^64 has been checked by earlier searches without finding another.\n\nThis project searches beyond that point, and logs everything it finds along the way, including near misses and new primes of closely related kinds.",
  "stats": [
@@ -8,7 +8,7 @@
    "label": "third Wieferich prime found yet"
   },
   {
-   "value": "2^64 + 5.9 × 10^15",
+   "value": "2^64 + 6.0 × 10^15",
    "label": "every prime tested up to here, without a gap"
   },
   {
@@ -27,17 +27,17 @@
  "note": "New primes are listed by count only. Their values are withheld until they have been reported.",
  "_best_nm": 2.6624350654815937e-15,
  "_best_q": -24560,
- "_primes": 144875629434372,
- "_inflight": 8875251924,
- "_rate": 2337301364.1,
- "_epoch": 1796364473,
- "_pieces": 1496384,
+ "_primes": 146065315443218,
+ "_inflight": 50576026376,
+ "_rate": 2300022180.8,
+ "_epoch": 1796365026,
+ "_pieces": 1508672,
  "_next": [
-  1796364988
+  1796365540
  ],
  "_last_unit": {
-  "t": 1796364470,
-  "primes": 1189685599384,
+  "t": 1796365005,
+  "primes": 1189686008846,
   "n": 12288
  },
  "_finds": {
@@ -229,6 +229,13 @@
  },
  "_batches": [
   {
+   "t": 1796365005,
+   "primes": 1189686008846,
+   "x": 1.2708013308223777e-12,
+   "q": -11724863,
+   "m": "Vega"
+  },
+  {
    "t": 1796364470,
    "primes": 1189685599384,
    "x": 1.5964513802202869e-12,
@@ -290,23 +297,16 @@
    "x": 8.267550226858066e-13,
    "q": 7627197,
    "m": "Vega"
-  },
-  {
-   "t": 1796360800,
-   "primes": 1189688333688,
-   "x": 7.694226385717684e-13,
-   "q": -7098247,
-   "m": "Vega"
   }
  ],
- "_batch_count": 209,
+ "_batch_count": 210,
  "_searches": [
   {
    "name": "Wieferich primes, base 2",
    "where": "primes 2^64 + d",
-   "done": "every prime to 2^64 + 5.9 × 10^15",
-   "pace": "2.34 billion primes per second",
-   "eta": "about 15 days to reach 2^64 + 2^57 at this pace",
+   "done": "every prime to 2^64 + 6.0 × 10^15",
+   "pace": "2.30 billion primes per second",
+   "eta": "about 16 days to reach 2^64 + 2^57 at this pace",
    "found": "none; closest quotient -24,560"
   },
   {
@@ -390,6 +390,12 @@
  ],
  "_recent": [
   {
+   "t": 1796365005,
+   "x": 1.2708013308223777e-12,
+   "q": -11724863,
+   "m": "Vega"
+  },
+  {
    "t": 1796364470,
    "x": 1.6199121712257208e-12,
    "q": 14945819,
@@ -442,12 +448,6 @@
    "x": 9.9002213081501e-15,
    "q": -91342,
    "m": "Vega"
-  },
-  {
-   "t": 1796362434,
-   "x": 1.3102969709478296e-12,
-   "q": 12089096,
-   "m": "Vega"
   }
  ],
  "searches": [
@@ -459,11 +459,11 @@
    "blurb": "Searches for a third Wieferich prime among the primes just above 2^64, where earlier searches stopped.",
    "tests": "whether 2^(p-1) ≡ 1 (mod p^2); the Fermat quotient of every prime is computed and near misses are kept",
    "range": "primes 2^64 + d, from d = 0 up to d = 2^57",
-   "covered": "every prime to 2^64 + 5.9 × 10^15",
-   "primes": 144875629434372,
-   "pace": 2337301364.1,
-   "pace_text": "2.34 billion primes per second",
-   "eta_text": "about 15 days to reach 2^64 + 2^57 at this pace",
+   "covered": "every prime to 2^64 + 6.0 × 10^15",
+   "primes": 146065315443218,
+   "pace": 2300022180.8,
+   "pace_text": "2.30 billion primes per second",
+   "eta_text": "about 16 days to reach 2^64 + 2^57 at this pace",
    "found": 0,
    "found_text": "none; closest quotient -24,560",
    "best": {
@@ -534,6 +534,12 @@
    ],
    "recent": [
     {
+     "t": 1796365005,
+     "x": 1.2708013308223777e-12,
+     "q": -11724863,
+     "m": "Vega"
+    },
+    {
      "t": 1796364470,
      "x": 1.6199121712257208e-12,
      "q": 14945819,
@@ -586,15 +592,17 @@
      "x": 9.9002213081501e-15,
      "q": -91342,
      "m": "Vega"
-    },
-    {
-     "t": 1796362434,
-     "x": 1.3102969709478296e-12,
-     "q": 12089096,
-     "m": "Vega"
     }
    ],
    "batches": [
+    {
+     "t": 1796365005,
+     "primes": 1189686008846,
+     "x": 1.2708013308223777e-12,
+     "q": -11724863,
+     "hits": 0,
+     "m": "Vega"
+    },
     {
      "t": 1796364470,
      "primes": 1189685599384,
@@ -666,22 +674,14 @@
      "q": 7627197,
      "hits": 0,
      "m": "Vega"
-    },
-    {
-     "t": 1796360800,
-     "primes": 1189688333688,
-     "x": 7.694226385717684e-13,
-     "q": -7098247,
-     "hits": 0,
-     "m": "Vega"
     }
    ],
-   "batch_count": 209,
+   "batch_count": 210,
    "last_unit": {
-    "t": 1796364470,
-    "primes": 1189685599384
+    "t": 1796365005,
+    "primes": 1189686008846
    },
-   "next_due": 1796364988,
+   "next_due": 1796365540,
    "finds": []
   },
   {
@@ -3361,7 +3361,7 @@
   }
  ],
  "totals": {
-  "primes": 175022232583434,
+  "primes": 176211918592280,
   "finds": 247,
   "searches_running": 1
  }
