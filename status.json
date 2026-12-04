@@ -1,5 +1,5 @@
 {
- "updated": "3 December 2026, 21:07 (Pacific time)",
+ "updated": "3 December 2026, 21:22 (Pacific time)",
  "headline": "Looking for the third Wieferich prime",
  "intro": "Only two Wieferich primes are known: **1093** and **3511**, both found over a century ago. Every prime up to about 2^64 has been checked by earlier searches without finding another.\n\nThis project searches beyond that point, and logs everything it finds along the way, including near misses and new primes of closely related kinds.",
  "stats": [
@@ -28,13 +28,11 @@
  "_best_nm": 2.6624350654815937e-15,
  "_best_q": -24560,
  "_primes": 137737509579187,
- "_inflight": 1779347005563,
- "_rate": 69981718434.2,
- "_epoch": 1796360837,
+ "_inflight": 0,
+ "_rate": 0.0,
+ "_epoch": 1796361748,
  "_pieces": 1422656,
- "_next": [
-  1796360829
- ],
+ "_next": [],
  "_last_unit": {
   "t": 1796360812,
   "primes": 1189688969430,
@@ -305,8 +303,8 @@
    "name": "Wieferich primes, base 2",
    "where": "primes 2^64 + d",
    "done": "every prime to 2^64 + 5.6 × 10^15",
-   "pace": "69.98 billion primes per second",
-   "eta": "about 1 days to reach 2^64 + 2^57 at this pace",
+   "pace": "between units",
+   "eta": "",
    "found": "none; closest quotient -24,560"
   },
   {
@@ -461,9 +459,9 @@
    "range": "primes 2^64 + d, from d = 0 up to d = 2^57",
    "covered": "every prime to 2^64 + 5.6 × 10^15",
    "primes": 137737509579187,
-   "pace": 69981718434.2,
-   "pace_text": "69.98 billion primes per second",
-   "eta_text": "about 1 days to reach 2^64 + 2^57 at this pace",
+   "pace": 0.0,
+   "pace_text": "between batches",
+   "eta_text": "",
    "found": 0,
    "found_text": "none; closest quotient -24,560",
    "best": {
@@ -681,7 +679,7 @@
     "t": 1796360812,
     "primes": 1189688969430
    },
-   "next_due": 1796360829,
+   "next_due": null,
    "finds": []
   },
   {
