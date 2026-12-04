@@ -1,5 +1,5 @@
 {
- "updated": "3 December 2026, 21:59 (Pacific time)",
+ "updated": "3 December 2026, 22:07 (Pacific time)",
  "headline": "Looking for the third Wieferich prime",
  "intro": "Only two Wieferich primes are known: **1093** and **3511**, both found over a century ago. Every prime up to about 2^64 has been checked by earlier searches without finding another.\n\nThis project searches beyond that point, and logs everything it finds along the way, including near misses and new primes of closely related kinds.",
  "stats": [
@@ -27,17 +27,17 @@
  "note": "New primes are listed by count only. Their values are withheld until they have been reported.",
  "_best_nm": 2.6624350654815937e-15,
  "_best_q": -24560,
- "_primes": 143685943834988,
- "_inflight": 76696914041,
- "_rate": 2341903155.4,
- "_epoch": 1796363984,
- "_pieces": 1484096,
+ "_primes": 144875629434372,
+ "_inflight": 8875251924,
+ "_rate": 2337301364.1,
+ "_epoch": 1796364473,
+ "_pieces": 1496384,
  "_next": [
-  1796364460
+  1796364988
  ],
  "_last_unit": {
-  "t": 1796363952,
-  "primes": 1189686602807,
+  "t": 1796364470,
+  "primes": 1189685599384,
   "n": 12288
  },
  "_finds": {
@@ -229,6 +229,13 @@
  },
  "_batches": [
   {
+   "t": 1796364470,
+   "primes": 1189685599384,
+   "x": 1.5964513802202869e-12,
+   "q": -14729363,
+   "m": "Vega"
+  },
+  {
    "t": 1796363952,
    "primes": 1189686602807,
    "x": 6.753640884129711e-13,
@@ -290,16 +297,9 @@
    "x": 7.694226385717684e-13,
    "q": -7098247,
    "m": "Vega"
-  },
-  {
-   "t": 1796360796,
-   "primes": 1189688813975,
-   "x": 1.9612960264616486e-13,
-   "q": -1809372,
-   "m": "Vega"
   }
  ],
- "_batch_count": 208,
+ "_batch_count": 209,
  "_searches": [
   {
    "name": "Wieferich primes, base 2",
@@ -390,6 +390,18 @@
  ],
  "_recent": [
   {
+   "t": 1796364470,
+   "x": 1.6199121712257208e-12,
+   "q": 14945819,
+   "m": "Vega"
+  },
+  {
+   "t": 1796364470,
+   "x": 1.5964513802202869e-12,
+   "q": -14729363,
+   "m": "Vega"
+  },
+  {
    "t": 1796363952,
    "x": 1.503562562556521e-12,
    "q": 13872327,
@@ -436,18 +448,6 @@
    "x": 1.3102969709478296e-12,
    "q": 12089096,
    "m": "Vega"
-  },
-  {
-   "t": 1796361920,
-   "x": 8.635931200826304e-13,
-   "q": -7967683,
-   "m": "Vega"
-  },
-  {
-   "t": 1796361920,
-   "x": 3.279811795716406e-13,
-   "q": 3026017,
-   "m": "Vega"
   }
  ],
  "searches": [
@@ -460,8 +460,8 @@
    "tests": "whether 2^(p-1) ≡ 1 (mod p^2); the Fermat quotient of every prime is computed and near misses are kept",
    "range": "primes 2^64 + d, from d = 0 up to d = 2^57",
    "covered": "every prime to 2^64 + 5.9 × 10^15",
-   "primes": 143685943834988,
-   "pace": 2341903155.4,
+   "primes": 144875629434372,
+   "pace": 2337301364.1,
    "pace_text": "2.34 billion primes per second",
    "eta_text": "about 15 days to reach 2^64 + 2^57 at this pace",
    "found": 0,
@@ -534,6 +534,18 @@
    ],
    "recent": [
     {
+     "t": 1796364470,
+     "x": 1.6199121712257208e-12,
+     "q": 14945819,
+     "m": "Vega"
+    },
+    {
+     "t": 1796364470,
+     "x": 1.5964513802202869e-12,
+     "q": -14729363,
+     "m": "Vega"
+    },
+    {
      "t": 1796363952,
      "x": 1.503562562556521e-12,
      "q": 13872327,
@@ -580,21 +592,17 @@
      "x": 1.3102969709478296e-12,
      "q": 12089096,
      "m": "Vega"
-    },
-    {
-     "t": 1796361920,
-     "x": 8.635931200826304e-13,
-     "q": -7967683,
-     "m": "Vega"
-    },
-    {
-     "t": 1796361920,
-     "x": 3.279811795716406e-13,
-     "q": 3026017,
-     "m": "Vega"
     }
    ],
    "batches": [
+    {
+     "t": 1796364470,
+     "primes": 1189685599384,
+     "x": 1.5964513802202869e-12,
+     "q": -14729363,
+     "hits": 0,
+     "m": "Vega"
+    },
     {
      "t": 1796363952,
      "primes": 1189686602807,
@@ -666,22 +674,14 @@
      "q": -7098247,
      "hits": 0,
      "m": "Vega"
-    },
-    {
-     "t": 1796360796,
-     "primes": 1189688813975,
-     "x": 1.9612960264616486e-13,
-     "q": -1809372,
-     "hits": 0,
-     "m": "Vega"
     }
    ],
-   "batch_count": 208,
+   "batch_count": 209,
    "last_unit": {
-    "t": 1796363952,
-    "primes": 1189686602807
+    "t": 1796364470,
+    "primes": 1189685599384
    },
-   "next_due": 1796364460,
+   "next_due": 1796364988,
    "finds": []
   },
   {
@@ -3361,7 +3361,7 @@
   }
  ],
  "totals": {
-  "primes": 173832546984050,
+  "primes": 175022232583434,
   "finds": 247,
   "searches_running": 1
  }
