@@ -1,5 +1,5 @@
 {
- "updated": "3 December 2026, 23:09 (Pacific time)",
+ "updated": "4 December 2026, 01:04 (Pacific time)",
  "headline": "Looking for the third Wieferich prime",
  "intro": "Only two Wieferich primes are known: **1093** and **3511**, both found over a century ago. Every prime up to about 2^64 has been checked by earlier searches without finding another.\n\nThis project searches beyond that point, and logs everything it finds along the way, including near misses and new primes of closely related kinds.",
  "stats": [
@@ -28,13 +28,11 @@
  "_best_nm": 2.6624350654815937e-15,
  "_best_q": -24560,
  "_primes": 150824060095036,
- "_inflight": 1949352549423,
- "_rate": 2113119294.8,
- "_epoch": 1796368187,
+ "_inflight": 0,
+ "_rate": 0.0,
+ "_epoch": 1796375078,
  "_pieces": 1557824,
- "_next": [
-  1796367872
- ],
+ "_next": [],
  "_last_unit": {
   "t": 1796367257,
   "primes": 1189685541460,
@@ -305,8 +303,8 @@
    "name": "Wieferich primes, base 2",
    "where": "primes 2^64 + d",
    "done": "every prime to 2^64 + 6.2 × 10^15",
-   "pace": "2.11 billion primes per second",
-   "eta": "about 17 days to reach 2^64 + 2^57 at this pace",
+   "pace": "between units",
+   "eta": "",
    "found": "none; closest quotient -24,560"
   },
   {
@@ -455,15 +453,15 @@
    "id": "wieferich2",
    "name": "Wieferich primes, base 2",
    "family": "Wieferich",
-   "state": "running",
+   "state": "paused",
    "blurb": "Searches for a third Wieferich prime among the primes just above 2^64, where earlier searches stopped.",
    "tests": "whether 2^(p-1) ≡ 1 (mod p^2); the Fermat quotient of every prime is computed and near misses are kept",
    "range": "primes 2^64 + d, from d = 0 up to d = 2^57",
    "covered": "every prime to 2^64 + 6.2 × 10^15",
    "primes": 150824060095036,
-   "pace": 2113119294.8,
-   "pace_text": "2.11 billion primes per second",
-   "eta_text": "about 17 days to reach 2^64 + 2^57 at this pace",
+   "pace": 0.0,
+   "pace_text": "paused",
+   "eta_text": "",
    "found": 0,
    "found_text": "none; closest quotient -24,560",
    "best": {
@@ -681,7 +679,7 @@
     "t": 1796367257,
     "primes": 1189685541460
    },
-   "next_due": 1796367872,
+   "next_due": null,
    "finds": []
   },
   {
@@ -3363,6 +3361,6 @@
  "totals": {
   "primes": 180970663244098,
   "finds": 247,
-  "searches_running": 1
+  "searches_running": 0
  }
 }
